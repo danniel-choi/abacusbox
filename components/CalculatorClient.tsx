@@ -909,6 +909,14 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
           ))}
         </div>
 
+        <div id="result-share-actions" className="mt-5 rounded-[18px] border border-brand/20 bg-[#f0fffa] p-4">
+          <p className="text-sm font-extrabold text-ink">결과 저장·공유</p>
+          <p className="mt-1 text-xs font-semibold text-slate-500">계산 결과를 이미지나 링크로 저장해 두고 다시 확인할 수 있습니다.</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <ShareActions slug={activeCalculator.slug} title={localizedCalculator.title} result={result} fileName={`${activeCalculator.slug}-result.png`} />
+          </div>
+        </div>
+
         <div className="mt-5 rounded-[18px] border border-line bg-paper p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
@@ -1042,7 +1050,6 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
               {activeCalculator.actionLabel}
             </button>
           )}
-          <ShareActions slug={activeCalculator.slug} title={localizedCalculator.title} result={result} fileName={`${activeCalculator.slug}-result.png`} />
         </div>
 
         {activeCalculator.slug === "unpaid-wage" && <UnpaidWageComplaintHelper result={result} values={values as FormValues} />}
