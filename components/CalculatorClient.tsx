@@ -443,7 +443,7 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         resultElementVisibleRef.current = Boolean(entry?.isIntersecting);
-        if (!entry?.isIntersecting || !calculatorInputStartedRef.current || resultViewTrackedRef.current) return;
+        if (!entry?.isIntersecting || resultViewTrackedRef.current) return;
         trackResultView();
       },
       { threshold: 0.35 }
