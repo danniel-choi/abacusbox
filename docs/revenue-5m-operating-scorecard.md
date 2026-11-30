@@ -68,7 +68,7 @@
 
 ## 5. 현재 확인된 출발점
 
-2026-11-28 Google 읽기 전용 스냅샷 기준 최근 28일 Search Console은 클릭 4회, 노출 29회였다. GA4는 세션 101, 활성 사용자 88, 페이지 조회 738으로 확인됐다. 이벤트는 `ad_slot_view` 240, `calculator_start` 103, `calculator_view` 50, `calculator_complete` 24, `calculator_result_view` 1이었다. 페이지별로 리니지 클래식 축캐 계산기 세션 47·시작 45·완료 21, MBTI 궁합 계산기 시작 7이 확인됐다. `share_click`은 이번 변경부터 페이지별로 수집한다. 무료 템플릿·B2B 전환 이벤트는 아직 관측되지 않았고, AdSense 계정 목록 0개와 지정 계정 조회 HTTP 404로 RPM·수익을 산정하지 않았다.
+2026-11-29 Google 읽기 전용 스냅샷 기준 최근 28일 Search Console은 클릭 4회, 노출 29회였다. GA4는 세션 118, 활성 사용자 105, 페이지 조회 874으로 확인됐다. 이벤트는 `ad_slot_view` 257, `calculator_start` 118, `calculator_view` 67, `calculator_complete` 37, `calculator_result_view` 3이었다. 페이지별로 리니지 클래식 축캐 계산기 세션 56·시작 54·완료 32, MBTI 궁합 계산기 시작 7이 확인됐다. `share_click`은 수집 쿼리에 포함됐지만 이번 스냅샷에서는 발생하지 않았다. 무료 템플릿·B2B 전환 이벤트는 아직 관측되지 않았고, AdSense 계정 목록 0개와 지정 계정 조회 HTTP 404로 RPM·수익을 산정하지 않았다.
 
 읽기 전용 Google 데이터 수집과 KPI 리포트 생성은 GitHub Actions에서 성공했으며, 스냅샷과 리포트 아티팩트를 30일 보관한다. Search Console 사이트맵 제출 쓰기 요청은 HTTP 403으로 남아 있으므로 제출 성공이나 색인 요청 성공으로 기록하지 않는다.
 
