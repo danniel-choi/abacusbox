@@ -106,7 +106,8 @@ async function run() {
     } else {
       try {
         await googleRequest(`https://adsense.googleapis.com/v2/${encodeURIComponent(accountName)}`, token);
-        results.push(["AdSense", "PASS", `계정 API 응답 확인, 계정 ${accounts.length}개, 지정 계정 접근 확인`]);
+        const listed = accounts.some((account) => account.name === accountName);
+        results.push(["AdSense", listed ? "PASS" : "REVIEW", `계정 API 응답 확인, 계정 ${accounts.length}개, 지정 계정 ${listed ? "목록·접근 확인" : "접근 확인(목록에는 없음)"}`]);
       } catch (error) {
         results.push(["AdSense", "REVIEW", `목록 ${accounts.length}개, 지정 계정 접근 확인 필요 (${error.message})`]);
       }

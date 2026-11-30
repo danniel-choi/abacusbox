@@ -183,13 +183,17 @@ async function run() {
   try {
     const body = await request("https://adsense.googleapis.com/v2/accounts?pageSize=10", token);
     const accounts = Array.isArray(body.accounts) ? body.accounts : [];
+    const configuredAccountName = configuredAdsenseAccountId ? `accounts/${configuredAdsenseAccountId}` : null;
+    const listedAccountNames = accounts.map((account) => account.name).filter(Boolean);
     const accountName = configuredAdsenseAccountId
-      ? `accounts/${configuredAdsenseAccountId}`
+      ? configuredAccountName
       : accounts[0]?.name;
     if (!accountName) {
       report.adsense = {
         status: "PASS",
         accounts: accounts.length,
+        configuredAccountId: configuredAdsenseAccountId || null,
+        listedAccountNames,
         report: { status: "REVIEW_REQUIRED", reason: "AdSense account list is empty" }
       };
     } else {
@@ -210,12 +214,18 @@ async function run() {
         report.adsense = {
           status: "PASS",
           accounts: accounts.length,
+          configuredAccountId: configuredAdsenseAccountId || null,
+          listedAccountNames,
+          configuredAccountListed: configuredAccountName ? listedAccountNames.includes(configuredAccountName) : null,
           report: { status: "PASS", currencyCode: "KRW", ...summarizeAdsenseReport(reportBody) }
         };
       } catch (error) {
         report.adsense = {
           status: "PASS",
           accounts: accounts.length,
+          configuredAccountId: configuredAdsenseAccountId || null,
+          listedAccountNames,
+          configuredAccountListed: configuredAccountName ? listedAccountNames.includes(configuredAccountName) : null,
           report: { status: "REVIEW_REQUIRED", reason: error.message }
         };
       }
