@@ -39,6 +39,16 @@ export function BusinessRevenueSection() {
             현재는 정해진 가격이나 자동 결제를 운영하지 않습니다. 필요한 도구와 사용 목적을 문의로 남겨주시면 범위·기준·일정을 먼저 확인해 맞는 방식만 제안합니다.
           </p>
         </div>
+        <div className="mt-6 rounded-[20px] border border-white/10 bg-white/5 p-5" aria-labelledby="business-inquiry-guide-title">
+          <p id="business-inquiry-guide-title" className="text-sm font-extrabold text-brand">문의 검토를 빠르게 하는 정보</p>
+          <p className="mt-2 text-sm font-medium leading-6 text-white/65">아래 내용을 함께 알려주시면 계산 기준과 구축 범위를 더 정확하게 확인할 수 있습니다.</p>
+          <div className="mt-4 grid gap-2 text-sm font-bold text-white/85 sm:grid-cols-2 lg:grid-cols-4">
+            <span className="rounded-xl bg-white/8 px-3 py-3">사용 목적·대상 사용자</span>
+            <span className="rounded-xl bg-white/8 px-3 py-3">필요한 입력값·결과값</span>
+            <span className="rounded-xl bg-white/8 px-3 py-3">공식·기준일·출처</span>
+            <span className="rounded-xl bg-white/8 px-3 py-3">적용 위치·예상 사용량</span>
+          </div>
+        </div>
         <div className="mt-6 grid gap-3 md:grid-cols-3">
           {offers.map((offer) => (
             <div key={offer.title} className="rounded-[20px] border border-white/10 bg-white/5 p-5">
