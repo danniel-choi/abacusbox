@@ -12,6 +12,9 @@ const credentials = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON || "{}");
 const propertyId = process.env.GA4_PROPERTY_ID;
 const searchConsoleSiteUrl = process.env.SEARCH_CONSOLE_SITE_URL;
 const adsenseAccountId = String(process.env.ADSENSE_ACCOUNT_ID || "").trim().replace(/^accounts\//, "");
+const adsenseOAuthClientId = String(process.env.GOOGLE_OAUTH_CLIENT_ID || "").trim();
+const adsenseOAuthClientSecret = String(process.env.GOOGLE_OAUTH_CLIENT_SECRET || "").trim();
+const adsenseRefreshToken = String(process.env.GOOGLE_ADSENSE_REFRESH_TOKEN || "").trim();
 
 function base64Url(value) {
   return Buffer.from(value).toString("base64url");
@@ -25,7 +28,6 @@ async function getAccessToken() {
     scope: [
       "https://www.googleapis.com/auth/webmasters.readonly",
       "https://www.googleapis.com/auth/analytics.readonly",
-      "https://www.googleapis.com/auth/adsense.readonly"
     ].join(" "),
     aud: "https://oauth2.googleapis.com/token",
     iat: now,
@@ -43,6 +45,24 @@ async function getAccessToken() {
   if (!response.ok) throw new Error(`token HTTP ${response.status}`);
   const body = await response.json();
   if (!body.access_token) throw new Error("token response missing access_token");
+  return body.access_token;
+}
+
+async function getAdsenseOAuthAccessToken() {
+  if (!adsenseOAuthClientId || !adsenseOAuthClientSecret || !adsenseRefreshToken) return null;
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: adsenseOAuthClientId,
+      client_secret: adsenseOAuthClientSecret,
+      refresh_token: adsenseRefreshToken,
+      grant_type: "refresh_token"
+    })
+  });
+  if (!response.ok) throw new Error(`OAuth token HTTP ${response.status}`);
+  const body = await response.json();
+  if (!body.access_token) throw new Error("OAuth response missing access_token");
   return body.access_token;
 }
 
@@ -98,14 +118,21 @@ async function run() {
   }
 
   try {
-    const body = await googleRequest("https://adsense.googleapis.com/v2/accounts?pageSize=10", token);
+    const adsenseToken = await getAdsenseOAuthAccessToken();
+    if (!adsenseToken) {
+      results.push(["AdSense", "REVIEW", "AdSense Management API는 OAuth 사용자 인증이 필요하며 OAuth refresh token이 설정되지 않음"]);
+      console.log("Google API 읽기 전용 연결 결과");
+      for (const [name, status, detail] of results) console.log(`${status} ${name} - ${detail}`);
+      return;
+    }
+    const body = await googleRequest("https://adsense.googleapis.com/v2/accounts?pageSize=10", adsenseToken);
     const accounts = Array.isArray(body.accounts) ? body.accounts : [];
     const accountName = adsenseAccountId ? `accounts/${adsenseAccountId}` : accounts[0]?.name;
     if (!accountName) {
       results.push(["AdSense", "REVIEW", `계정 API 응답 확인, 계정 ${accounts.length}개`]);
     } else {
       try {
-        await googleRequest(`https://adsense.googleapis.com/v2/${encodeURIComponent(accountName)}`, token);
+        await googleRequest(`https://adsense.googleapis.com/v2/${encodeURIComponent(accountName)}`, adsenseToken);
         const listed = accounts.some((account) => account.name === accountName);
         results.push(["AdSense", listed ? "PASS" : "REVIEW", `계정 API 응답 확인, 계정 ${accounts.length}개, 지정 계정 ${listed ? "목록·접근 확인" : "접근 확인(목록에는 없음)"}`]);
       } catch (error) {

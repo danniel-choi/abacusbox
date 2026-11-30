@@ -52,6 +52,10 @@ add(
   !adsenseAccountId ? "AdSense 계정 ID가 설정되지 않음" : /^(pub-)?\d+$/.test(adsenseAccountId) ? "계정 ID 형식 확인됨" : "pub-숫자 또는 숫자 형식 필요"
 );
 
+for (const name of ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "GOOGLE_ADSENSE_REFRESH_TOKEN"]) {
+  add(name, process.env[name] ? "SET" : "MISSING", process.env[name] ? "값 존재 여부만 확인됨" : "AdSense OAuth 사용자 인증 Secret이 설정되지 않음");
+}
+
 const invalid = checks.filter((check) => check.status === "INVALID");
 const ready = checks.filter((check) => check.status === "VALID").length;
 const report = `# AI 외부 계정 형식 검사
@@ -65,7 +69,7 @@ const report = `# AI 외부 계정 형식 검사
 | --- | --- | --- |
 ${checks.map((check) => `| \`${check.name}\` | ${check.status} | ${check.detail} |`).join("\n")}
 
-실제 Google API 호출은 네 가지 값이 모두 유효하고, 해당 서비스 계정에 Search Console·GA4·AdSense 조회 권한을 부여한 뒤 별도 승인하여 실행합니다.
+Search Console·GA4는 서비스 계정으로 조회하고, AdSense Management API는 OAuth 사용자 인증 Secret 세 가지가 준비된 뒤 별도 승인하여 실행합니다. Secret 원문은 출력하지 않습니다.
 `;
 
 fs.writeFileSync(reportPath, report);

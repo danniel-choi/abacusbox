@@ -10,12 +10,15 @@ GA4 웹 측정 ID는 비밀값이 아니므로 `NEXT_PUBLIC_GA_MEASUREMENT_ID` �
 | `SEARCH_CONSOLE_SITE_URL` | Search Console 속성 | `https://www.abacusbox.com/` |
 | `GA4_PROPERTY_ID` | GA4 Data API | 측정 ID `G-...`가 아니라 숫자 Property ID |
 | `ADSENSE_ACCOUNT_ID` | AdSense Management API | 계정의 `pub-...` 식별자와 API 요구 형식 확인 |
+| `GOOGLE_OAUTH_CLIENT_ID` | AdSense Management API | OAuth 사용자 인증 클라이언트 ID |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | AdSense Management API | OAuth 사용자 인증 클라이언트 Secret |
+| `GOOGLE_ADSENSE_REFRESH_TOKEN` | AdSense Management API | AdSense 계정 사용자가 승인한 refresh token |
 
 연결 전 필요한 권한:
 
 1. Search Console 속성에 서비스 계정 이메일을 사용자로 추가
 2. GA4 속성에 서비스 계정 이메일을 조회자 이상으로 추가
-3. AdSense API 사용 권한과 계정 접근 권한 확인
+3. AdSense API는 서비스 계정이 아닌 OAuth 사용자 인증을 사용하므로 OAuth 동의 및 refresh token 발급
 4. 비밀값은 `.env.local`, Cloudflare Secret 또는 CI Secret에만 저장
 5. 보고서에는 원본 토큰·서비스 계정 JSON·개인정보를 기록하지 않음
 
@@ -31,7 +34,7 @@ npm run ai:integration-status
 
 검사 스크립트는 `.env`, `.env.local`, `.dev.vars`를 자동으로 읽습니다. 서비스 계정 JSON을 로컬 `.env`에 넣을 때는 한 줄 JSON 또는 `\\n`으로 이스케이프한 값으로 저장해야 합니다.
 
-인증과 권한을 확인하는 읽기 전용 테스트는 `AI_ALLOW_EXTERNAL_READ=1 npm run ai:google-readonly-check`로 실행합니다. 테스트는 Search Console 속성 접근, GA4 최근 7일 리포트 응답, AdSense 계정 API 응답만 확인하며 원본 검색어·수익·사용자 데이터는 출력하지 않습니다.
+인증과 권한을 확인하는 읽기 전용 테스트는 `AI_ALLOW_EXTERNAL_READ=1 npm run ai:google-readonly-check`로 실행합니다. 테스트는 Search Console 속성 접근, GA4 최근 7일 리포트 응답, OAuth 사용자로 AdSense 계정 API 응답을 확인하며 원본 검색어·수익·사용자 데이터는 출력하지 않습니다.
 
 집계 스냅샷은 `AI_ALLOW_EXTERNAL_READ=1 npm run ai:google-data-snapshot`으로 생성합니다. 최근 28일의 페이지·랜딩 페이지 집계만 `.ai-reports/`에 저장하며 검색어와 개인 식별 데이터는 저장하지 않습니다.
 
@@ -42,8 +45,9 @@ npm run ai:integration-status
 1. Google Cloud 프로젝트에서 Search Console API, Google Analytics Data API, AdSense Management API를 활성화합니다.
 2. Search Console 속성의 사용자 권한에 서비스 계정 이메일을 추가합니다.
 3. GA4 **관리 → 속성 액세스 관리**에서 서비스 계정 이메일을 조회자 이상으로 추가합니다.
-4. AdSense 계정의 API 사용 및 사용자 접근 권한을 확인합니다.
-5. 권한 반영 후 `AI_ALLOW_EXTERNAL_READ=1 npm run ai:google-readonly-check`를 다시 실행합니다.
+4. Google Cloud에서 OAuth 클라이언트 ID를 만들고 AdSense Management API 동의 흐름으로 사용자가 승인합니다.
+5. 발급된 refresh token, OAuth client ID·Secret을 GitHub Secret에 저장합니다.
+6. 권한 반영 후 `AI_ALLOW_EXTERNAL_READ=1 npm run ai:google-readonly-check`를 다시 실행합니다.
 
 ## 이벤트 데이터 계약
 

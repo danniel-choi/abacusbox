@@ -5,15 +5,15 @@
 - 서비스 계정 JSON 형식: 통과
 - Search Console: `PASS` — 대상 속성 확인
 - GA4 Data API: `PASS` — 최근 7일 리포트 응답 확인
-- AdSense Management API: `PASS` — API 응답 확인, 계정 목록 0개
-- 지정 AdSense 계정 조회: `REVIEW` — 설정된 계정 ID 조회가 HTTP 404로 확인됨
+- AdSense Management API: `REVIEW` — 서비스 계정으로는 일반 AdSense 계정 조회를 진행하지 않도록 OAuth 사용자 인증 구조로 전환
+- 지정 AdSense 계정 조회: `REVIEW` — OAuth refresh token 미설정
 - 데이터 원문 저장·출력: 없음
 
 ## 의미
 
-Search Console과 GA4는 읽기 권한이 정상 확인되어 검색 실적·랜딩·이벤트 스냅샷을 자동 수집할 수 있습니다. AdSense API도 호출은 성공했지만 계정 목록이 0개이고 설정된 계정 ID 조회가 HTTP 404이므로 수익·RPM이 0원이라는 뜻은 아닙니다. AdSense 계정 ID 형식·대상 계정·서비스 계정 연결 및 보고서 접근 권한을 별도로 확인해야 합니다.
+Search Console과 GA4는 읽기 권한이 정상 확인되어 검색 실적·랜딩·이벤트 스냅샷을 자동 수집할 수 있습니다. Google 공식 AdSense Management API 문서에 따르면 일반 AdSense API 요청은 OAuth 2.0 사용자 인증이 필요하고 서비스 계정을 지원하지 않습니다. 따라서 AdSense 수익·RPM 수집은 OAuth client ID·Secret·refresh token을 준비한 뒤에만 실행합니다.
 
-2026-11-30 재점검에서도 AdSense 계정 목록은 0개였고, 설정된 `pub-5568924428249376`은 목록에 포함되지 않은 상태에서 상세 조회가 HTTP 404로 반환됐다. 따라서 광고 수익과 RPM은 계속 `미확인`으로 유지한다. 자동 스냅샷에는 계정 목록 포함 여부와 보고서 조회 상태를 별도 기록하도록 보강했다.
+이전 서비스 계정 방식의 재점검에서는 계정 목록 0개와 지정 `pub-5568924428249376` 상세 조회 HTTP 404가 확인됐다. 이 결과는 광고 수익이 0원이라는 뜻이 아니며, 현재는 서비스 계정으로 AdSense를 호출하지 않고 OAuth 인증 설정 대기 상태로 기록한다.
 
 자동 점검은 계정 목록 응답, 설정된 계정 ID의 목록 포함 여부, 지정 계정 상세 조회 및 보고서 조회를 각각 기록합니다. 계정 목록이 비어 있거나 지정 계정이 404이면 수익·RPM을 `미확인`으로 유지합니다.
 

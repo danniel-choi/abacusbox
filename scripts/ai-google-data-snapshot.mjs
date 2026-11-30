@@ -14,12 +14,15 @@ const credentials = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON || "{}");
 const propertyId = process.env.GA4_PROPERTY_ID;
 const siteUrl = process.env.SEARCH_CONSOLE_SITE_URL;
 const configuredAdsenseAccountId = String(process.env.ADSENSE_ACCOUNT_ID || "").trim().replace(/^accounts\//, "");
+const adsenseOAuthClientId = String(process.env.GOOGLE_OAUTH_CLIENT_ID || "").trim();
+const adsenseOAuthClientSecret = String(process.env.GOOGLE_OAUTH_CLIENT_SECRET || "").trim();
+const adsenseRefreshToken = String(process.env.GOOGLE_ADSENSE_REFRESH_TOKEN || "").trim();
 const reportDir = path.join(process.cwd(), ".ai-reports");
 const reportPath = path.join(reportDir, `google-data-${new Date().toISOString().slice(0, 10)}.json`);
 
 function base64Url(value) { return Buffer.from(value).toString("base64url"); }
 
-async function getAccessToken() {
+async function getServiceAccountAccessToken() {
   const now = Math.floor(Date.now() / 1000);
   const header = base64Url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const payload = base64Url(JSON.stringify({
@@ -27,7 +30,6 @@ async function getAccessToken() {
     scope: [
       "https://www.googleapis.com/auth/webmasters.readonly",
       "https://www.googleapis.com/auth/analytics.readonly",
-      "https://www.googleapis.com/auth/adsense.readonly"
     ].join(" "),
     aud: "https://oauth2.googleapis.com/token",
     iat: now,
@@ -44,6 +46,24 @@ async function getAccessToken() {
   });
   if (!response.ok) throw new Error(`token HTTP ${response.status}`);
   return (await response.json()).access_token;
+}
+
+async function getAdsenseOAuthAccessToken() {
+  if (!adsenseOAuthClientId || !adsenseOAuthClientSecret || !adsenseRefreshToken) return null;
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: adsenseOAuthClientId,
+      client_secret: adsenseOAuthClientSecret,
+      refresh_token: adsenseRefreshToken,
+      grant_type: "refresh_token"
+    })
+  });
+  if (!response.ok) throw new Error(`OAuth token HTTP ${response.status}`);
+  const body = await response.json();
+  if (!body.access_token) throw new Error("OAuth response missing access_token");
+  return body.access_token;
 }
 
 async function request(url, token, options = {}) {
@@ -81,7 +101,7 @@ function summarizeAdsenseReport(body) {
 }
 
 async function run() {
-  const token = await getAccessToken();
+  const token = await getServiceAccountAccessToken();
   const startDate = new Date(Date.now() - 28 * 86400000).toISOString().slice(0, 10);
   const endDate = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
   const report = { generatedAt: new Date().toISOString(), dateRange: { startDate, endDate }, privacy: "검색어와 개인 식별 데이터는 수집하지 않음", searchConsole: null, urlInspection: null, ga4: null, adsense: null };
@@ -199,7 +219,16 @@ async function run() {
   } catch (error) { report.ga4 = { status: "FAIL", reason: error.message }; }
 
   try {
-    const body = await request("https://adsense.googleapis.com/v2/accounts?pageSize=10", token);
+    const adsenseToken = await getAdsenseOAuthAccessToken();
+    if (!adsenseToken) {
+      report.adsense = {
+        status: "REVIEW",
+        accounts: null,
+        auth: "OAUTH_REQUIRED",
+        report: { status: "REVIEW_REQUIRED", reason: "AdSense requires OAuth user authorization; OAuth refresh token is not configured" }
+      };
+    } else {
+    const body = await request("https://adsense.googleapis.com/v2/accounts?pageSize=10", adsenseToken);
     const accounts = Array.isArray(body.accounts) ? body.accounts : [];
     const configuredAccountName = configuredAdsenseAccountId ? `accounts/${configuredAdsenseAccountId}` : null;
     const listedAccountNames = accounts.map((account) => account.name).filter(Boolean);
@@ -228,7 +257,7 @@ async function run() {
       query.set("endDate.day", end.day);
       query.set("currencyCode", "KRW");
       try {
-        const reportBody = await request(`https://adsense.googleapis.com/v2/${encodeURIComponent(accountName)}/reports:generate?${query.toString()}`, token);
+        const reportBody = await request(`https://adsense.googleapis.com/v2/${encodeURIComponent(accountName)}/reports:generate?${query.toString()}`, adsenseToken);
         report.adsense = {
           status: "PASS",
           accounts: accounts.length,
@@ -247,6 +276,7 @@ async function run() {
           report: { status: "REVIEW_REQUIRED", reason: error.message }
         };
       }
+    }
     }
   } catch (error) { report.adsense = { status: "FAIL", reason: error.message }; }
 
