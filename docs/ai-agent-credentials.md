@@ -36,6 +36,14 @@ npm run ai:integration-status
 
 인증과 권한을 확인하는 읽기 전용 테스트는 `AI_ALLOW_EXTERNAL_READ=1 npm run ai:google-readonly-check`로 실행합니다. 테스트는 Search Console 속성 접근, GA4 최근 7일 리포트 응답, OAuth 사용자로 AdSense 계정 API 응답을 확인하며 원본 검색어·수익·사용자 데이터는 출력하지 않습니다.
 
+OAuth refresh token은 로컬에서 다음 보조 명령으로 발급할 수 있습니다. 먼저 OAuth 클라이언트 ID·Secret을 `.env.local`에 설정하고, OAuth 클라이언트의 loopback callback이 허용되는지 확인합니다. 명령은 토큰을 파일에 저장하지 않습니다.
+
+```bash
+npm run ai:adsense-oauth
+```
+
+터미널에 출력된 refresh token을 GitHub Secret `GOOGLE_ADSENSE_REFRESH_TOKEN`에 등록한 뒤 읽기 전용 점검을 다시 실행합니다. refresh token·client secret은 채팅, 문서, Git 저장소에 붙여 넣지 않습니다.
+
 집계 스냅샷은 `AI_ALLOW_EXTERNAL_READ=1 npm run ai:google-data-snapshot`으로 생성합니다. 최근 28일의 페이지·랜딩 페이지 집계만 `.ai-reports/`에 저장하며 검색어와 개인 식별 데이터는 저장하지 않습니다.
 
 ## 403 권한 오류가 발생할 때

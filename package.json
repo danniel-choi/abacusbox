@@ -16,6 +16,7 @@
     "ai:data-contract": "node scripts/ai-data-contract.mjs",
     "ai:credentials-check": "node scripts/ai-credentials-check.mjs",
     "ai:google-readonly-check": "node scripts/ai-google-readonly-check.mjs",
+    "ai:adsense-oauth": "node scripts/ai-adsense-oauth-local.mjs",
     "ai:google-data-snapshot": "node scripts/ai-google-data-snapshot.mjs",
     "ai:revenue-report": "node scripts/ai-revenue-kpi-report.mjs",
     "ai:submit-sitemap": "node scripts/ai-submit-sitemap.mjs",
