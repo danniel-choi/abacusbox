@@ -26,6 +26,13 @@ function number(value) {
   return Number(value || 0).toLocaleString("ko-KR");
 }
 
+function observedRatio(numerator, denominator) {
+  const top = Number(numerator);
+  const bottom = Number(denominator);
+  if (!Number.isFinite(top) || !Number.isFinite(bottom) || bottom <= 0) return "미확인";
+  return `${((top / bottom) * 100).toFixed(1)}%`;
+}
+
 function list(items, render) {
   return items?.length ? items.map(render).join("\n") : "- 미확인";
 }
@@ -36,6 +43,7 @@ const adsense = snapshot.adsense;
 const adsenseReport = adsense?.report;
 const inspection = snapshot.urlInspection?.items || [];
 const indexIssues = inspection.filter((item) => item.verdict !== "PASS");
+const events = Object.fromEntries((ga4?.events || []).map((item) => [item.eventName, Number(item.eventCount || 0)]));
 
 const markdown = `# AbacusBox 수익화 KPI 자동 보고서
 
@@ -64,6 +72,18 @@ ${list(ga4?.top?.slice(0, 10), (item) => `- \`${item.landingPage}\`: 세션 ${nu
 ## 이벤트 발생량
 
 ${list(ga4?.events?.filter((item) => ["calculator_view", "calculator_start", "calculator_result_view", "calculator_complete", "share_click", "template_download", "business_lead_submit", "ad_slot_view"].includes(item.eventName)), (item) => `- \`${item.eventName}\`: ${number(item.eventCount)}`)}
+
+## 이벤트 수 기준 관측 흐름
+
+| 흐름(이벤트 수 기준) | 관측값 |
+| --- | ---: |
+| 계산기 조회 → 시작 | ${observedRatio(events.calculator_start, events.calculator_view)} |
+| 계산기 시작 → 완료 | ${observedRatio(events.calculator_complete, events.calculator_start)} |
+| 계산 완료 → 결과 보기 | ${observedRatio(events.calculator_result_view, events.calculator_complete)} |
+| 계산 완료 → 공유 | ${observedRatio(events.share_click, events.calculator_complete)} |
+| 템플릿 다운로드 → B2B 문의 제출 | ${observedRatio(events.business_lead_submit, events.template_download)} |
+
+비율은 같은 기간에 수집된 이벤트 수의 단순 비교이며 사용자 단위 전환율이나 매출 예측이 아니다. 이벤트가 중복 수집되면 100%를 넘을 수 있고, 이벤트 순서가 보장되지 않거나 일부 이벤트가 누락되면 \`미확인\` 또는 낮은 값으로 나타날 수 있다.
 
 ## 이벤트별 페이지 경로
 
