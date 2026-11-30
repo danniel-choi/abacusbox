@@ -226,8 +226,8 @@ export const hubContents: Record<HubKey, HubContent> = {
     path: "/game",
     eyebrow: "게임 계산 허브",
     title: "랭크 상승, 전투 방어, 감도와 확률 게임 계산기",
-    description: "랭크 상승에 필요한 경기 수, 방어력·마법저항 유효체력, 뽑기 확률, 디아블로2 공속, 롤 스킬 가속, FPS 감도처럼 게임 플레이 판단에 필요한 도구를 모았습니다.",
-    featuredSlugs: ["rank-climb-calculator", "game-effective-health-calculator", "rank-rarity-calculator", "diablo2-attack-speed", "lol-skill-haste", "edpi-calculator"],
+    description: "랭크 상승에 필요한 경기 수, 방어력·마법저항 유효체력, 리니지 클래식 성장 등급, 뽑기 확률, 디아블로2 공속, 롤 스킬 가속, FPS 감도처럼 게임 플레이 판단에 필요한 도구를 모았습니다.",
+    featuredSlugs: ["lineage-classic-lucky-character", "lineage-classic-hunting-efficiency", "rank-climb-calculator", "game-effective-health-calculator", "rank-rarity-calculator", "diablo2-attack-speed", "lol-skill-haste", "edpi-calculator"],
     blogSlugs: ["draw-probability-checklist-20260901-15-hourly", "poker-equity-calculator-scenario-20260902-18-hourly", "random-number-guide-20260904-05-hourly"],
     sections: [
       {
@@ -276,7 +276,7 @@ export const hubContents: Record<HubKey, HubContent> = {
     eyebrow: "사주 계산 허브",
     title: "띠, 삼재, 만세력, 오행, 타로 탄생 카드 계산기",
     description: "띠, 삼재, 육십갑자, 만세력, 사주 오행, 일간, 시주, 타로 탄생 카드, 별자리 궁합, 신살·귀인 계산기를 한곳에 모았습니다.",
-    featuredSlugs: ["tarot-birth-card-calculator", "manse-ryeok", "saju-five-elements", "samjae-calculator", "korean-zodiac", "zodiac-compatibility"],
+    featuredSlugs: ["mbti-compatibility", "tarot-birth-card-calculator", "manse-ryeok", "saju-five-elements", "samjae-calculator", "korean-zodiac", "zodiac-compatibility"],
     blogSlugs: ["samjae-calculator-solar-lunar-guide-20261109", "one-in-eight-billion-life-calculator", "calcrule-content-hub-launch", "zodiac-sign-guide-20260901-17-hourly", "lunar-solar-converter-checklist-20260902-21-hourly"],
     sections: [
       {
