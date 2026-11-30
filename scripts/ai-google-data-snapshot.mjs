@@ -122,6 +122,8 @@ async function run() {
       `${siteUrl.replace(/\/$/, "")}/calculators/loan-dsr`,
       `${siteUrl.replace(/\/$/, "")}/calculators/loan-interest`,
       `${siteUrl.replace(/\/$/, "")}/calculators/bmi`,
+      `${siteUrl.replace(/\/$/, "")}/calculators/lineage-classic-lucky-character`,
+      `${siteUrl.replace(/\/$/, "")}/calculators/mbti-compatibility`,
       `${siteUrl.replace(/\/$/, "")}/blog/loan-prepayment-before-refinance`,
       `${siteUrl.replace(/\/$/, "")}/resources/business-template`,
       `${siteUrl.replace(/\/$/, "")}/calculators/revenue-goal-planner`,
