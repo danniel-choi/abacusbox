@@ -108,3 +108,5 @@ URL 검사 결과:
 
 2026-12-01 운영 개선 기록: 리니지 클래식 축캐 계산기의 후속 계산기 이동을 `calculator_next_action_click`, 결과 하단 관련 계산기 이동을 `related_calculator_click`로 측정하도록 추가했다. 다음 자동 측정에서 이벤트 발생 여부와 이동 대상별 분포를 확인하되, 이벤트 건수를 사용자 전환이나 매출로 해석하지 않는다.
 
+2026-12-01 측정 기록: 최근 28일 Search Console은 클릭 4회·노출 28회, GA4는 세션 145·활성 사용자 129·페이지 조회 1,065였다. 리니지 클래식 축캐 계산기 세션은 74였고, `calculator_start` 137·`calculator_view` 90·`calculator_complete` 51·`calculator_result_view` 11이 확인됐다. `calculator_next_action_click`과 `related_calculator_click`은 아직 관측되지 않았다. 사이트맵은 마지막 다운로드가 2026-11-22이고 오류 0·경고 0이므로 형식 오류보다 색인 선택·발견 신호를 우선 점검한다. AdSense는 OAuth Secret 미설정으로 수익·RPM 미확인이다.
+
