@@ -38,6 +38,7 @@ async function loadDatabaseEntries(env) {
     FROM posts
     WHERE type = 'blog'
       AND status = 'published'
+        AND COALESCE(visibility, 'public') = 'public'
       AND slug IS NOT NULL
       AND slug NOT LIKE '%-hourly'
     ORDER BY datetime(COALESCE(updated_at, published_at)) DESC, id DESC

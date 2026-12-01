@@ -480,6 +480,7 @@ async function getD1BlogPost(env, slug) {
       WHERE p.slug = ?
         AND p.type = 'blog'
         AND p.status = 'published'
+        AND COALESCE(p.visibility, 'public') = 'public'
       LIMIT 1
     `).bind(slug).first();
 
