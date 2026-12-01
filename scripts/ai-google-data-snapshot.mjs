@@ -183,6 +183,8 @@ async function run() {
       "calculator_start",
       "calculator_result_view",
       "calculator_complete",
+      "calculator_next_action_click",
+      "related_calculator_click",
       "share_click",
       "template_sample_click",
       "template_preview_start",

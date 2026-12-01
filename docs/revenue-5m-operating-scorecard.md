@@ -106,3 +106,5 @@ URL 검사 결과:
 
 2026-11-30 자동 측정 결과(최근 28일)는 Search Console 클릭 4회·노출 28회, GA4 세션 143·활성 사용자 127·페이지 조회 1,054였다. 이벤트 수는 `calculator_start` 136, `calculator_view` 88, `calculator_complete` 51, `calculator_result_view` 11이었다. 리니지 클래식 축캐 계산기가 세션 72·결과 보기 9회로 가장 큰 사용 페이지였다. 이 결과 보기 증가는 추적 조건 수정 이후의 관측값이며 매출이나 사용자 단위 전환율을 의미하지 않는다. AdSense는 OAuth Secret 미설정으로 수익·RPM 미확인이다.
 
+2026-12-01 운영 개선 기록: 리니지 클래식 축캐 계산기의 후속 계산기 이동을 `calculator_next_action_click`, 결과 하단 관련 계산기 이동을 `related_calculator_click`로 측정하도록 추가했다. 다음 자동 측정에서 이벤트 발생 여부와 이동 대상별 분포를 확인하되, 이벤트 건수를 사용자 전환이나 매출로 해석하지 않는다.
+

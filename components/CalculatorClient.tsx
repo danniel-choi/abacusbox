@@ -968,6 +968,7 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
                 <a
                   key={action.title}
                   href={action.href}
+                  onClick={() => trackAnalyticsEvent("calculator_next_action_click", { calculator_slug: activeCalculator.slug, target_path: action.href })}
                   className="flex min-w-0 flex-col justify-between rounded-2xl border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-sm"
                 >
                   <span>
@@ -1066,6 +1067,7 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
                   <a
                     key={item.slug}
                     href={`/calculators/${item.slug}`}
+                    onClick={() => trackAnalyticsEvent("related_calculator_click", { calculator_slug: activeCalculator.slug, related_slug: item.slug })}
                     className="flex min-w-0 items-center gap-3 rounded-2xl bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-sm"
                   >
                     <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-base ${groupMeta.softClass} ${groupMeta.accentClass}`}>
@@ -6262,6 +6264,21 @@ function getNextActions(slug: CalculatorSlug): NextAction[] {
   ];
 
   const actionsBySlug: Partial<Record<CalculatorSlug, NextAction[]>> = {
+    "lineage-classic-lucky-character": [
+      {
+        title: "사냥 효율까지 비교",
+        text: "축캐 성장 결과를 확인했다면 사냥터, 공격력, 시간당 경험치 조건으로 실제 효율을 이어서 비교해 보세요.",
+        href: "/calculators/lineage-classic-hunting-efficiency",
+        label: "사냥 효율 계산"
+      },
+      {
+        title: "게임 아이템 판매 세금 보기",
+        text: "아이템 거래나 판매 수익이 있다면 수수료와 세금 가정을 반영한 예상 정산액도 함께 확인하세요.",
+        href: "/calculators/game-item-sale-tax",
+        label: "판매 세금 계산",
+        tone: "ink"
+      }
+    ],
     severance: [
       {
         title: "실업급여까지 이어서 확인",
