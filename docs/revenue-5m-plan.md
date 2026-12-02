@@ -130,3 +130,5 @@ Google 서비스 계정 기반 읽기 전용 스냅샷과 KPI 리포트는 GitHu
 
 2026-12-01 수동 재실행 스냅샷(최근 28일, 2026-11-03~11-30)은 Search Console 클릭 4회·노출 28회, GA4 세션 145·활성 사용자 129·페이지 조회 1,065였다. 리니지 클래식 축캐 계산기가 세션 74로 가장 큰 랜딩 페이지였고, 이벤트는 `calculator_start` 137, `calculator_view` 90, `calculator_complete` 51, `calculator_result_view` 11이었다. 새 후속 이동 이벤트는 아직 관측되지 않았다. 사이트맵은 제출 상태 정상·오류 0·경고 0이었지만, 핵심 계산기 일부는 크롤링 후 미색인 또는 아직 미발견 상태이므로 Search Console에서 다음 순서로 수동 재검사한다: 리니지 축캐 → MBTI 궁합 → 최저임금 → 실수령액 → 대출 DSR.
 
+2026-12-02 자동 스냅샷(동일 최근 28일 범위)은 GA4 세션 155·활성 사용자 137·페이지 조회 1,126, Search Console 클릭 4회·노출 28회였다. 이벤트는 `calculator_start` 143, `calculator_view` 100, `calculator_complete` 53, `calculator_result_view` 14였고, 전날 배포한 후속 이동 이벤트는 아직 수집되지 않았다. URL 검사에서는 홈페이지만 색인됨, 리니지 축캐·최저임금·BMI는 크롤링 후 미색인, MBTI·사업자 템플릿·위젯 데모 등은 아직 미발견으로 유지됐다. 이는 코드의 robots·canonical·sitemap 오류로 확인된 상태가 아니므로, 다음 조치는 콘텐츠 신호를 바꾸기보다 Search Console 수동 재검사와 새 이벤트 수집을 우선한다.
+

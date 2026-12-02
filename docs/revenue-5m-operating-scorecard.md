@@ -110,3 +110,5 @@ URL 검사 결과:
 
 2026-12-01 측정 기록: 최근 28일 Search Console은 클릭 4회·노출 28회, GA4는 세션 145·활성 사용자 129·페이지 조회 1,065였다. 리니지 클래식 축캐 계산기 세션은 74였고, `calculator_start` 137·`calculator_view` 90·`calculator_complete` 51·`calculator_result_view` 11이 확인됐다. `calculator_next_action_click`과 `related_calculator_click`은 아직 관측되지 않았다. 사이트맵은 마지막 다운로드가 2026-11-22이고 오류 0·경고 0이므로 형식 오류보다 색인 선택·발견 신호를 우선 점검한다. AdSense는 OAuth Secret 미설정으로 수익·RPM 미확인이다.
 
+2026-12-02 자동 측정 기록: GA4 세션 155·활성 사용자 137·페이지 조회 1,126, Search Console 클릭 4회·노출 28회였다. `calculator_start` 143·`calculator_view` 100·`calculator_complete` 53·`calculator_result_view` 14였으며 새 후속 이동 이벤트는 아직 미확인이다. URL 검사에서 홈페이지만 색인되고 핵심 계산기 일부는 크롤링 후 미색인 또는 미발견 상태였다. 코드 점검상 sitemap 오류 0·robots 허용·www canonical을 유지하고 있으므로, 색인 요청 성공으로 기록하지 않고 Search Console 수동 재검사 대상으로 유지한다.
+
