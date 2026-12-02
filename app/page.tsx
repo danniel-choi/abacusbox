@@ -35,6 +35,7 @@ const brandRelatedLinks: Array<{ href: string; label: string; eventName?: string
   { href: "/calculators/lotto-probability", label: "복권 당첨 확률 계산기" },
   { href: "/calculators/lightning-strike-probability", label: "번개 맞을 확률 계산기" },
   { href: "/calculators/si-outsourcing-price", label: "SI 외주 개발 단가 계산기" },
+  { href: "/calculators/lineage-classic-lucky-character", label: "리니지 클래식 축캐 계산기" },
   { href: "/side-income", label: "웹 부업·재테크 가이드" },
   { href: "/business", label: "사업자·B2B 계산기", eventName: "business_hub_click" },
   { href: "/resources/business-template", label: "사업자 마진 템플릿" },
