@@ -828,8 +828,22 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
 
       <section ref={resultRef} className="min-w-0 overflow-hidden rounded-[20px] border border-line bg-white p-5 shadow-float sm:p-6">
         <div className="rounded-[18px] bg-ink p-5 text-white">
-          <p className="text-sm font-extrabold text-brand">{t("calculator.resultEyebrow")}</p>
-          <h2 className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">{result.headline}</h2>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-extrabold text-brand">{t("calculator.resultEyebrow")}</p>
+              <h2 className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">{result.headline}</h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                trackAnalyticsEvent("share_prompt_click", { calculator_slug: activeCalculator.slug });
+                document.getElementById("result-share-actions")?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }}
+              className="rounded-full border border-brand/50 bg-white/10 px-3 py-2 text-xs font-extrabold text-brand transition hover:bg-brand hover:text-white"
+            >
+              결과 공유
+            </button>
+          </div>
           <p className="mt-3 text-sm font-semibold text-white/62">{result.subline}</p>
         </div>
 
