@@ -48,6 +48,7 @@ export function InquiryBoardClient({ fallbackItems = [] }: Props) {
       if (!initialTitle) return;
       setLeadTopic(topic);
       setLeadSource(source && allowedSources.has(source) ? source : null);
+      setVisibility("private");
       setTitle((current) => current || initialTitle);
     }, 0);
     return () => window.clearTimeout(timer);
@@ -132,7 +133,7 @@ export function InquiryBoardClient({ fallbackItems = [] }: Props) {
       setAuthorName("");
       setTitle("");
       setBody("");
-      setVisibility("public");
+      setVisibility(leadTopic ? "private" : "public");
       setNotice(t("contact.success"));
     } catch {
       setNotice(t("contact.failure"));
