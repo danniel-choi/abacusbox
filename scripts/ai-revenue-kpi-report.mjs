@@ -57,6 +57,7 @@ const businessEvents = [
   "business_lead_submit",
   "revenue_goal_planner_click"
 ];
+const toolboxEvents = ["toolbox_hub_click", "toolbox_tool_view"];
 const events = Object.fromEntries((ga4?.events || []).map((item) => [item.eventName, Number(item.eventCount || 0)]));
 
 const markdown = `# AbacusBox 수익화 KPI 자동 보고서
@@ -85,7 +86,7 @@ ${list(ga4?.top?.slice(0, 10), (item) => `- \`${item.landingPage}\`: 세션 ${nu
 
 ## 이벤트 발생량
 
-${list(ga4?.events?.filter((item) => ["calculator_view", "calculator_start", "calculator_result_view", "calculator_complete", "share_click", ...businessEvents, "ad_slot_view"].includes(item.eventName)), (item) => `- \`${item.eventName}\`: ${number(item.eventCount)}`)}
+${list(ga4?.events?.filter((item) => ["calculator_view", "calculator_start", "calculator_result_view", "calculator_complete", "share_click", ...businessEvents, ...toolboxEvents, "ad_slot_view"].includes(item.eventName)), (item) => `- \`${item.eventName}\`: ${number(item.eventCount)}`)}
 
 ## 이벤트 수 기준 관측 흐름
 
@@ -100,6 +101,10 @@ ${list(ga4?.events?.filter((item) => ["calculator_view", "calculator_start", "ca
 ## B2B·상품 흐름 이벤트
 
 ${list(ga4?.events?.filter((item) => businessEvents.includes(item.eventName)), (item) => `- \`${item.eventName}\`: ${number(item.eventCount)}`)}
+
+## 웹툴 사용 이벤트
+
+${list(ga4?.events?.filter((item) => toolboxEvents.includes(item.eventName)), (item) => `- \`${item.eventName}\`: ${number(item.eventCount)}`)}
 
 비율은 같은 기간에 수집된 이벤트 수의 단순 비교이며 사용자 단위 전환율이나 매출 예측이 아니다. 이벤트가 중복 수집되면 100%를 넘을 수 있고, 이벤트 순서가 보장되지 않거나 일부 이벤트가 누락되면 \`미확인\` 또는 낮은 값으로 나타날 수 있다.
 
