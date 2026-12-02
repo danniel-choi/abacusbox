@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PointerEvent, ReactNode } from "react";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { fetchFile, toBlobURL } from "@ffmpeg/util";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 
 type ImageTool = "compress" | "resize" | "crop";
 export type ToolboxTool = "image" | "json" | "text" | "drawing" | "youtube" | "metadata" | "developer" | "audio";
@@ -22,6 +23,10 @@ async function copyToClipboard(value: string, onSuccess: () => void, onFailure: 
 
 export function ToolboxClient({ initialActive = "image" }: { initialActive?: ToolboxTool }) {
   const [active, setActive] = useState<ToolboxTool>(initialActive);
+
+  useEffect(() => {
+    trackAnalyticsEvent("toolbox_tool_view", { tool: active });
+  }, [active]);
 
   return (
     <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
