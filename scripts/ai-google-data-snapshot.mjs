@@ -19,6 +19,7 @@ const adsenseOAuthClientSecret = String(process.env.GOOGLE_OAUTH_CLIENT_SECRET |
 const adsenseRefreshToken = String(process.env.GOOGLE_ADSENSE_REFRESH_TOKEN || "").trim();
 const reportDir = path.join(process.cwd(), ".ai-reports");
 const reportPath = path.join(reportDir, `google-data-${new Date().toISOString().slice(0, 10)}.json`);
+const GOOGLE_REQUEST_TIMEOUT_MS = 30_000;
 
 function base64Url(value) { return Buffer.from(value).toString("base64url"); }
 
@@ -42,7 +43,8 @@ async function getServiceAccountAccessToken() {
   const response = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion })
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
+    signal: AbortSignal.timeout(GOOGLE_REQUEST_TIMEOUT_MS)
   });
   if (!response.ok) throw new Error(`token HTTP ${response.status}`);
   return (await response.json()).access_token;
@@ -58,7 +60,8 @@ async function getAdsenseOAuthAccessToken() {
       client_secret: adsenseOAuthClientSecret,
       refresh_token: adsenseRefreshToken,
       grant_type: "refresh_token"
-    })
+    }),
+    signal: AbortSignal.timeout(GOOGLE_REQUEST_TIMEOUT_MS)
   });
   if (!response.ok) throw new Error(`OAuth token HTTP ${response.status}`);
   const body = await response.json();
@@ -67,7 +70,11 @@ async function getAdsenseOAuthAccessToken() {
 }
 
 async function request(url, token, options = {}) {
-  const response = await fetch(url, { ...options, headers: { authorization: `Bearer ${token}`, ...(options.headers || {}) } });
+  const response = await fetch(url, {
+    ...options,
+    headers: { authorization: `Bearer ${token}`, ...(options.headers || {}) },
+    signal: AbortSignal.timeout(GOOGLE_REQUEST_TIMEOUT_MS)
+  });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
 }
