@@ -27,7 +27,7 @@ import { trackAnalyticsEvent } from "@/lib/analytics";
 
 const brandRelatedLinks: Array<{ href: string; label: string; eventName?: string }> = [
   { href: "/calculators", label: "계산의정석 계산기 모음" },
-  { href: "/toolbox", label: "계산의정석 웹툴 모음" },
+  { href: "/toolbox", label: "계산의정석 웹툴 모음", eventName: "toolbox_hub_click" },
   { href: "/calculators/minimum-wage", label: "최저임금 계산기" },
   { href: "/calculators/net-salary", label: "실수령액 계산기" },
   { href: "/calculators/severance", label: "퇴직금 계산기" },

@@ -198,6 +198,7 @@ async function run() {
       "business_lead_click",
       "business_lead_submit",
       "business_hub_click",
+      "toolbox_hub_click",
       "revenue_goal_planner_click",
       "ad_slot_view"
     ];
