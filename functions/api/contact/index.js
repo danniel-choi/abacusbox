@@ -2,6 +2,7 @@ import { error, json, getPagination, getD1Binding, isMissingTableError, readJson
 import { listPosts } from "../../_lib/posts.js";
 
 const BUSINESS_LEAD_TOPICS = new Set(["widget", "template", "partnership"]);
+const BUSINESS_LEAD_SOURCES = new Set(["business_hub", "widget_demo", "template_page", "calculator_page"]);
 
 export async function onRequestGet(context) {
   try {
@@ -108,6 +109,8 @@ export async function onRequestPost(context) {
     const visibility = payload?.visibility === "private" ? "private" : "public";
     const requestedLeadTopic = String(payload?.lead_topic || "").trim();
     const leadTopic = BUSINESS_LEAD_TOPICS.has(requestedLeadTopic) ? requestedLeadTopic : null;
+    const requestedLeadSource = String(payload?.lead_source || "").trim();
+    const leadSource = BUSINESS_LEAD_SOURCES.has(requestedLeadSource) ? requestedLeadSource : null;
 
     if (!authorName || !title || !body) {
       return error("author_name, title, body are required", 400);
@@ -137,9 +140,9 @@ export async function onRequestPost(context) {
 
     const postResult = await db.prepare(`
       INSERT INTO posts (
-        type, board, slug, title, excerpt, body_md, visibility, status, author_id, published_at, featured, lead_topic
+        type, board, slug, title, excerpt, body_md, visibility, status, author_id, published_at, featured, lead_topic, lead_source
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, 'published', ?, ?, 0, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'published', ?, ?, 0, ?, ?)
     `).bind(
       "community",
       "qna",
@@ -150,7 +153,8 @@ export async function onRequestPost(context) {
       visibility,
       authorId,
       publishedAt,
-      leadTopic
+      leadTopic,
+      leadSource
     ).run();
 
     const postId = postResult.meta?.last_row_id || null;

@@ -33,6 +33,8 @@ type BusinessLeadSummary = {
   latest_at: string | null;
 };
 
+type BusinessLeadSourceSummary = BusinessLeadSummary;
+
 const nodes = [
   { id: "trigger", eyebrow: "01 · Trigger", title: "예약 실행 / 수동 실행", detail: "외부 Cron, 관리자 수동 실행, 예약 발행 요청", icon: "⚡" },
   { id: "generate", eyebrow: "02 · Generate", title: "자동 블로그 생성", detail: "계산기 주제와 글 유형을 선택해 제목·본문·태그 생성", icon: "✦" },
@@ -63,6 +65,7 @@ export function AdminAutomationClient() {
   const [posts, setPosts] = useState<AdminPost[]>([]);
   const [leadSummary, setLeadSummary] = useState<BusinessLeadSummary[]>([]);
   const [leadTotal, setLeadTotal] = useState(0);
+  const [leadSources, setLeadSources] = useState<BusinessLeadSourceSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -96,6 +99,7 @@ export function AdminAutomationClient() {
       setRuns(Array.isArray(runsData.items) ? runsData.items : []);
       setPosts(Array.isArray(postsData.items) ? postsData.items : []);
       setLeadSummary(Array.isArray(leadData.items) ? leadData.items : []);
+      setLeadSources(Array.isArray(leadData.sources) ? leadData.sources : []);
       setLeadTotal(Number(leadData.total || 0));
       setNotice(null);
     } catch {
@@ -185,6 +189,19 @@ export function AdminAutomationClient() {
               <p className="mt-2 text-xs font-semibold text-slate-500">최근 접수 {formatDate(lead.latest_at)}</p>
             </div>
           ))}
+        </div>
+        <div className="mt-6 border-t border-line pt-5">
+          <p className="text-sm font-extrabold text-brand">유입 출처별 문의</p>
+          <p className="mt-2 text-xs font-semibold leading-5 text-slate-500">문의 본문과 개인정보는 표시하지 않고, 허용된 출처값별 접수 건수만 집계합니다.</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {leadSources.map((source) => (
+              <div key={source.key} className="rounded-2xl border border-line bg-white p-4">
+                <p className="text-xs font-extrabold text-slate-500">{source.label}</p>
+                <p className="mt-2 text-2xl font-extrabold text-brand">{source.count}<span className="ml-1 text-xs text-slate-500">건</span></p>
+                <p className="mt-1 text-[11px] font-semibold text-slate-500">최근 {formatDate(source.latest_at)}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

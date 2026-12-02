@@ -109,7 +109,8 @@ export function InquiryBoardClient({ fallbackItems = [] }: Props) {
           title: trimmedTitle,
           body: trimmedBody,
           visibility,
-          lead_topic: leadTopic
+          lead_topic: leadTopic,
+          lead_source: leadSource
         })
       });
 
