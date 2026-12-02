@@ -138,3 +138,5 @@ Google 서비스 계정 기반 읽기 전용 스냅샷과 KPI 리포트는 GitHu
 
 2026-12-02 최신 읽기 전용 스냅샷에서도 Search Console 클릭 4회·노출 28회, GA4 세션 155·활성 사용자 137·페이지 조회 1,126으로 확인됐다. 핵심 URL 중 일부가 크롤링 후 미색인 또는 미발견이고, 일부 과거 apex canonical 선택이 남아 있다. apex→www 301과 www 200 응답은 운영 점검으로 확인했으므로 도메인 설정을 추가 변경하지 않는다. 다음 우선순위는 (1) Search Console에서 리니지 축캐·MBTI·최저임금·실수령액 순서로 수동 재검사, (2) 다음 7일 동안 `calculator_next_action_click`, `business_widget_cta_click`, `toolbox_tool_view` 수집 확인, (3) AdSense OAuth 3개 Secret 등록 후에만 실제 RPM·수익을 반영하는 것이다.
 
+2026-12-03 최신 자동 측정에서는 GA4 세션 174·활성 사용자 154·페이지 조회 1,204, Search Console 클릭 4회·노출 28회가 확인됐다. 리니지 축캐 계산기 세션은 91로 늘었지만, 측정 범위가 12월 1일까지여서 12월 2일 이후 추가한 공유 유도·B2B·웹툴 이벤트는 아직 나타나지 않았다. 다음 측정에서 `share_prompt_click`→`share_click`, `business_widget_cta_click`→`business_lead_submit`을 분리해 확인한다.
+
