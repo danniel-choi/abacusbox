@@ -1,8 +1,8 @@
 # AI 사이트 감사 보고서
 
-- 생성 시각: 2026-12-02T11:05:27.808Z
+- 생성 시각: 2026-12-02T11:13:09.750Z
 - 감사 방식: 로컬 소스·빌드 산출물 기반 읽기 전용 점검
-- 외부 데이터: Search Console·Analytics·AdSense API 권한 미연결로 미검증
+- 외부 데이터: https://www.abacusbox.com 응답 점검 포함
 - 결과: 10 PASS / 0 FAIL / 0 MANUAL
 
 ## 점검 결과
@@ -24,9 +24,11 @@
 
 | 상태 | 항목 | 결과 |
 | --- | --- | --- |
-| MANUAL | 홈페이지 응답 | 외부 URL 미지정으로 미검증 |
-| MANUAL | robots.txt 응답 | 외부 URL 미지정으로 미검증 |
-| MANUAL | sitemap.xml 응답 | 외부 URL 미지정으로 미검증 |
+| MANUAL | 홈페이지 응답 | 접속 확인 실패로 수동 확인 필요: fetch failed |
+| MANUAL | robots.txt 응답 | 접속 확인 실패로 수동 확인 필요: fetch failed |
+| MANUAL | sitemap.xml 응답 | 접속 확인 실패로 수동 확인 필요: fetch failed |
+
+Node.js `fetch`는 이 실행 환경에서 외부 DNS 연결에 실패했지만, 동일 시각의 읽기 전용 `curl` 확인에서는 홈페이지·`robots.txt`·`sitemap.xml`이 각각 HTTP 200으로 응답했다. 이 결과는 페이지 내용·색인 상태가 아니라 운영 엔드포인트 응답만 확인한 것이다.
 
 ## AI 에이전트 다음 작업 후보
 
