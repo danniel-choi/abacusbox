@@ -114,3 +114,5 @@ URL 검사 결과:
 
 2026-12-02 후속 자동 측정 기록: 리니지 클래식 축캐 계산기 세션 80·시작 76·완료 46·결과 보기 12가 확인됐다. 홈페이지 사업자 허브 클릭 이벤트 `business_hub_click`은 아직 발생하지 않았고, 템플릿·B2B 이벤트도 미확인이다. 이벤트가 추가된 시점과 측정 기간이 겹치는 시간이 짧으므로 다음 주기까지 관찰한다. AdSense는 OAuth Secret 미설정으로 수익·RPM 미확인이다.
 
+2026-12-02 배포 후 재측정 기록: 최근 28일 Search Console은 클릭 4회·노출 28회, GA4는 세션 155·활성 사용자 137·페이지 조회 1,126이었다. `calculator_start` 143·`calculator_view` 100·`calculator_complete` 53·`calculator_result_view` 14가 확인됐다. B2B 출처 추적 코드가 운영 배포된 뒤 첫 측정이지만 `business_hub_click`, `business_lead_submit`, 템플릿·위젯 이벤트는 아직 미확인이다. 따라서 B2B 수요나 문의 전환이 없다고 단정하지 않고, 다음 측정 주기에서 `lead_source`별 이벤트가 나타나는지 확인한다. URL 검사에서는 홈페이지 1개만 색인 판정이며, 일부 핵심 계산기는 크롤링 후 미색인 또는 미발견 상태였다. AdSense OAuth Secret 미설정으로 예상 수입·페이지 RPM은 계속 미확인이다.
+
