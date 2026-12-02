@@ -55,7 +55,7 @@ export function BusinessRevenueSection() {
               <h3 className="text-lg font-extrabold">{offer.title}</h3>
               <p className="mt-3 text-sm font-medium leading-6 text-white/65">{offer.text}</p>
               <Link
-                href={`/contact?topic=${offer.topic}`}
+                href={`/contact?topic=${offer.topic}&source=business_hub`}
                 onClick={() => openContact(offer.title)}
                 className="mt-5 inline-flex rounded-full bg-brand px-4 py-2 text-sm font-extrabold text-white transition hover:bg-white hover:text-navy"
               >

@@ -32,10 +32,13 @@ export function InquiryBoardClient({ fallbackItems = [] }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [leadTopic, setLeadTopic] = useState<string | null>(null);
+  const [leadSource, setLeadSource] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const topic = new URLSearchParams(window.location.search).get("topic");
+      const source = new URLSearchParams(window.location.search).get("source");
+      const allowedSources = new Set(["business_hub", "widget_demo", "template_page"]);
       const subjectByTopic: Record<string, string> = {
         widget: "계산기 위젯·맞춤 도구 문의",
         template: "사업자용 계산 템플릿 문의",
@@ -44,6 +47,7 @@ export function InquiryBoardClient({ fallbackItems = [] }: Props) {
       const initialTitle = topic ? subjectByTopic[topic] : undefined;
       if (!initialTitle) return;
       setLeadTopic(topic);
+      setLeadSource(source && allowedSources.has(source) ? source : null);
       setTitle((current) => current || initialTitle);
     }, 0);
     return () => window.clearTimeout(timer);
@@ -122,7 +126,7 @@ export function InquiryBoardClient({ fallbackItems = [] }: Props) {
         setItems(Array.isArray(data.items) ? data.items : []);
       }
 
-      if (leadTopic) trackAnalyticsEvent("business_lead_submit", { lead_topic: leadTopic });
+      if (leadTopic) trackAnalyticsEvent("business_lead_submit", { lead_topic: leadTopic, lead_source: leadSource || "contact_direct" });
 
       setAuthorName("");
       setTitle("");

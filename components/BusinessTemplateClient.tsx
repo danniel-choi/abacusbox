@@ -59,7 +59,7 @@ export function BusinessTemplateClient() {
         <p className="text-sm font-extrabold text-brand">NEXT STEP</p>
         <h2 className="mt-2 text-2xl font-extrabold">업무에 맞는 템플릿이 필요하다면</h2>
         <p className="mt-4 text-sm font-medium leading-7 text-white/70">상품 수가 많거나 부가세·손익분기·광고 효율까지 함께 관리해야 한다면 사용 목적과 필요한 항목을 먼저 문의해 주세요.</p>
-        <Link href="/contact?topic=template" onClick={() => trackAnalyticsEvent("template_lead_click", { template: "business_margin_csv" })} className="mt-6 inline-flex rounded-full bg-white px-5 py-3 text-sm font-extrabold text-navy transition hover:bg-brand hover:text-white">
+        <Link href="/contact?topic=template&source=template_page" onClick={() => trackAnalyticsEvent("template_lead_click", { template: "business_margin_csv" })} className="mt-6 inline-flex rounded-full bg-white px-5 py-3 text-sm font-extrabold text-navy transition hover:bg-brand hover:text-white">
           맞춤 템플릿 문의
         </Link>
       </aside>
