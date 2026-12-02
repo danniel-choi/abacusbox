@@ -5,6 +5,7 @@ const root = process.cwd();
 const outputDir = path.join(root, "out", "calculators");
 const reportPath = path.join(root, "docs", "ai-seo-check.md");
 const siteUrl = "https://www.abacusbox.com";
+const sitemapPath = path.join(root, "out", "sitemap.xml");
 
 if (!fs.existsSync(outputDir)) {
   console.error("out/calculators가 없습니다. 먼저 npm run build를 실행하세요.");
@@ -39,10 +40,24 @@ const results = files.map((file) => {
   return { slug, checks, title, canonical, descriptionLength: description.length };
 });
 
+const sitemapXml = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, "utf8") : "";
+const sitemapUrls = Array.from(sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
+const sitemapUrlSet = new Set(sitemapUrls);
+const missingFromSitemap = files
+  .map((file) => `${siteUrl}/calculators/${file.replace(/\.html$/, "")}`)
+  .filter((url) => !sitemapUrlSet.has(url));
+const duplicateSitemapUrls = sitemapUrls.filter((url, index) => sitemapUrls.indexOf(url) !== index);
+
 const failures = results.flatMap(({ slug, checks }) => Object.entries(checks)
   .filter(([, passed]) => !passed)
   .map(([check]) => `${slug}: ${check}`));
-const passed = results.reduce((total, result) => total + Object.values(result.checks).filter(Boolean).length, 0);
+if (!sitemapXml) failures.push("sitemap: build output missing");
+if (missingFromSitemap.length > 0) failures.push(`sitemap: ${missingFromSitemap.length} calculator URL(s) missing`);
+if (duplicateSitemapUrls.length > 0) failures.push(`sitemap: ${duplicateSitemapUrls.length} duplicate URL(s)`);
+const passed = results.reduce((total, result) => total + Object.values(result.checks).filter(Boolean).length, 0)
+  + (sitemapXml ? 1 : 0)
+  + (missingFromSitemap.length === 0 ? 1 : 0)
+  + (duplicateSitemapUrls.length === 0 ? 1 : 0);
 
 const report = `# 계산기 SEO 정적 검사
 
@@ -58,10 +73,18 @@ const report = `# 계산기 SEO 정적 검사
 - canonical이 \`${siteUrl}/calculators/{slug}\`와 일치
 - H1 존재
 - robots noindex 미설정
+- 모든 계산기 정식 URL이 빌드 sitemap에 포함
+- sitemap URL 중복 없음
 
 ## 실패 항목
 
 ${failures.length ? failures.map((failure) => `- ${failure}`).join("\n") : "없음"}
+
+## Sitemap 점검
+
+- sitemap URL 수: ${sitemapUrls.length}
+- 계산기 URL 누락: ${missingFromSitemap.length}
+- 중복 URL: ${duplicateSitemapUrls.length}
 
 ## 참고
 
