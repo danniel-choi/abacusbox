@@ -116,3 +116,5 @@ URL 검사 결과:
 
 2026-12-02 배포 후 재측정 기록: 최근 28일 Search Console은 클릭 4회·노출 28회, GA4는 세션 155·활성 사용자 137·페이지 조회 1,126이었다. `calculator_start` 143·`calculator_view` 100·`calculator_complete` 53·`calculator_result_view` 14가 확인됐다. B2B 출처 추적 코드가 운영 배포된 뒤 첫 측정이지만 `business_hub_click`, `business_lead_submit`, 템플릿·위젯 이벤트는 아직 미확인이다. 따라서 B2B 수요나 문의 전환이 없다고 단정하지 않고, 다음 측정 주기에서 `lead_source`별 이벤트가 나타나는지 확인한다. URL 검사에서는 홈페이지 1개만 색인 판정이며, 일부 핵심 계산기는 크롤링 후 미색인 또는 미발견 상태였다. AdSense OAuth Secret 미설정으로 예상 수입·페이지 RPM은 계속 미확인이다.
 
+2026-12-02 최신 읽기 전용 스냅샷 재확인: 동일한 최근 28일 범위에서 Search Console 클릭 4회·노출 28회, GA4 세션 155·활성 사용자 137·페이지 조회 1,126으로 유지됐다. AdSense는 OAuth refresh token 미설정으로 예상 수입·페이지 RPM을 확인할 수 없었다. URL 검사에서는 최저임금·BMI·리니지 축캐 계산기가 `크롤링됨 - 현재 색인이 생성되지 않음`, MBTI·사업자 템플릿·위젯 데모·수익 목표 플래너가 `Google에 아직 알려지지 않음`으로 확인됐다. 퇴직금·실수령액·대출 DSR은 운영 canonical이 www인데 Google이 과거 apex URL을 표준으로 선택한 상태다. 운영 도메인은 apex에서 www로 301 리디렉션되고 www 응답은 200이므로 canonical·sitemap·robots를 다시 흔들지 않고, Search Console 수동 재검사와 내부 발견 링크 강화를 우선한다.
+
