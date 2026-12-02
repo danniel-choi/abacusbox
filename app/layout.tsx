@@ -11,10 +11,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: "계산의정석",
   title: {
-    default: "계산의정석(계산의 정석) - 노무·금융·건강·일상·생활 계산기 디렉토리",
+    default: "계산의정석(계산의 정석) - 무료 계산기·웹툴·생활 계산 도구",
     template: "%s | 계산의정석"
   },
-  description: "계산의정석, 계산의 정석은 노무, 금융, 절세, 건강, 일상 도구, 생활, 사업 계산기와 수학 도구를 검색과 필터로 빠르게 찾고 실행할 수 있는 계산기 디렉토리입니다.",
+  description: "계산의정석, 계산의 정석에서 노무·금융·세금·건강·사업 계산기와 무료 웹툴을 바로 사용하세요. 계산 기준과 설명, 관련 도구를 함께 제공합니다.",
   alternates: {
     canonical: SITE_URL
   },
@@ -32,8 +32,8 @@ export const metadata: Metadata = {
     "대출 계산기"
   ],
   openGraph: {
-    title: "계산의정석(계산의 정석) - 노무·금융·건강·일상·생활 계산기 디렉토리",
-    description: "계산의 정석이라는 이름으로 찾을 수 있는 계산기와 수학 도구 플랫폼. 분야별 계산기와 기준 설명을 함께 제공합니다.",
+    title: "계산의정석(계산의 정석) - 무료 계산기·웹툴·생활 계산 도구",
+    description: "계산의 정석에서 노무·금융·세금·건강·사업 계산기와 무료 웹툴을 바로 사용하고 계산 기준을 확인하세요.",
     type: "website",
     locale: "ko_KR",
     url: SITE_URL,
@@ -48,8 +48,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "계산의정석(계산의 정석) - 노무·금융·건강·일상·생활 계산기 디렉토리",
-    description: "계산의 정석이라는 이름으로 찾을 수 있는 계산기와 수학 도구 플랫폼. 분야별 계산기와 기준 설명을 함께 제공합니다.",
+    title: "계산의정석(계산의 정석) - 무료 계산기·웹툴·생활 계산 도구",
+    description: "계산의 정석에서 노무·금융·세금·건강·사업 계산기와 무료 웹툴을 바로 사용하고 계산 기준을 확인하세요.",
     images: [DEFAULT_OG_IMAGE]
   },
   robots: {

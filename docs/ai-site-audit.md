@@ -1,8 +1,8 @@
 # AI 사이트 감사 보고서
 
-- 생성 시각: 2026-12-02T14:09:10.190Z
+- 생성 시각: 2026-12-02T14:43:57.128Z
 - 감사 방식: 로컬 소스·빌드 산출물 기반 읽기 전용 점검
-- 외부 데이터: https://www.abacusbox.com 응답 점검 포함
+- 외부 데이터: Search Console·Analytics·AdSense API 권한 미연결로 미검증
 - 결과: 10 PASS / 0 FAIL / 0 MANUAL
 
 ## 점검 결과
@@ -24,11 +24,9 @@
 
 | 상태 | 항목 | 결과 |
 | --- | --- | --- |
-| MANUAL | 홈페이지 응답 | 접속 확인 실패로 수동 확인 필요: fetch failed |
-| MANUAL | robots.txt 응답 | 접속 확인 실패로 수동 확인 필요: fetch failed |
-| MANUAL | sitemap.xml 응답 | 접속 확인 실패로 수동 확인 필요: fetch failed |
-
-> 보충 확인: 2026-12-02 동일 환경의 읽기 전용 `curl -I -L` 점검에서 `https://abacusbox.com/calculators/net-salary`는 `https://www.abacusbox.com/calculators/net-salary`로 301 이동했고, www URL은 HTTP 200으로 응답했다. Node.js `fetch`의 DNS 실패와 별개로 운영 apex→www 리디렉션은 확인했으며, 이 점검은 색인 생성 여부를 의미하지 않는다.
+| MANUAL | 홈페이지 응답 | 외부 URL 미지정으로 미검증 |
+| MANUAL | robots.txt 응답 | 외부 URL 미지정으로 미검증 |
+| MANUAL | sitemap.xml 응답 | 외부 URL 미지정으로 미검증 |
 
 ## AI 에이전트 다음 작업 후보
 
