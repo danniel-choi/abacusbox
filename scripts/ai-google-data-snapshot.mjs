@@ -104,6 +104,7 @@ async function run() {
   const token = await getServiceAccountAccessToken();
   const startDate = new Date(Date.now() - 28 * 86400000).toISOString().slice(0, 10);
   const endDate = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const dateRanges = [{ startDate, endDate }];
   const report = { generatedAt: new Date().toISOString(), dateRange: { startDate, endDate }, privacy: "검색어와 개인 식별 데이터는 수집하지 않음", searchConsole: null, urlInspection: null, ga4: null, adsense: null };
 
   try {
@@ -175,7 +176,7 @@ async function run() {
   try {
     const body = await request(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(propertyId)}:runReport`, token, {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ dateRanges: [{ startDate: "28daysAgo", endDate: "yesterday" }], dimensions: [{ name: "landingPagePlusQueryString" }], metrics: [{ name: "sessions" }, { name: "activeUsers" }, { name: "screenPageViews" }], limit: "1000" })
+      body: JSON.stringify({ dateRanges, dimensions: [{ name: "landingPagePlusQueryString" }], metrics: [{ name: "sessions" }, { name: "activeUsers" }, { name: "screenPageViews" }], limit: "1000" })
     });
     const rows = (body.rows || []).map((row) => ({ landingPage: row.dimensionValues?.[0]?.value || "", sessions: Number(row.metricValues?.[0]?.value || 0), activeUsers: Number(row.metricValues?.[1]?.value || 0), screenPageViews: Number(row.metricValues?.[2]?.value || 0) })).sort((a, b) => b.sessions - a.sessions || b.screenPageViews - a.screenPageViews);
     const trackedEventNames = [
@@ -209,13 +210,13 @@ async function run() {
     try {
       const eventBody = await request(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(propertyId)}:runReport`, token, {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ dateRanges: [{ startDate: "28daysAgo", endDate: "yesterday" }], dimensions: [{ name: "eventName" }], metrics: [{ name: "eventCount" }], dimensionFilter: { filter: { fieldName: "eventName", inListFilter: { values: trackedEventNames } } }, limit: "100" })
+        body: JSON.stringify({ dateRanges, dimensions: [{ name: "eventName" }], metrics: [{ name: "eventCount" }], dimensionFilter: { filter: { fieldName: "eventName", inListFilter: { values: trackedEventNames } } }, limit: "100" })
       });
       events = (eventBody.rows || []).map((row) => ({ eventName: row.dimensionValues?.[0]?.value || "", eventCount: Number(row.metricValues?.[0]?.value || 0) })).sort((a, b) => b.eventCount - a.eventCount);
 
       const eventPageBody = await request(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(propertyId)}:runReport`, token, {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ dateRanges: [{ startDate: "28daysAgo", endDate: "yesterday" }], dimensions: [{ name: "eventName" }, { name: "pagePath" }], metrics: [{ name: "eventCount" }], dimensionFilter: { filter: { fieldName: "eventName", inListFilter: { values: trackedEventNames } } }, limit: "1000" })
+        body: JSON.stringify({ dateRanges, dimensions: [{ name: "eventName" }, { name: "pagePath" }], metrics: [{ name: "eventCount" }], dimensionFilter: { filter: { fieldName: "eventName", inListFilter: { values: trackedEventNames } } }, limit: "1000" })
       });
       eventPages = (eventPageBody.rows || []).map((row) => ({ eventName: row.dimensionValues?.[0]?.value || "", pagePath: row.dimensionValues?.[1]?.value || "", eventCount: Number(row.metricValues?.[0]?.value || 0) })).sort((a, b) => b.eventCount - a.eventCount);
     } catch (error) {
