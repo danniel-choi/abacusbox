@@ -38,6 +38,7 @@ export function BusinessRevenueSection() {
           <p className="mt-4 text-sm font-medium leading-7 text-white/70 sm:text-base">
             현재는 정해진 가격이나 자동 결제를 운영하지 않습니다. 필요한 도구와 사용 목적을 문의로 남겨주시면 범위·기준·일정을 먼저 확인해 맞는 방식만 제안합니다.
           </p>
+          <p className="mt-3 text-xs font-semibold text-white/55">사업자·제휴 문의는 기본 비공개로 등록되며 관리자만 확인합니다.</p>
         </div>
         <div className="mt-6 rounded-[20px] border border-white/10 bg-white/5 p-5" aria-labelledby="business-inquiry-guide-title">
           <p id="business-inquiry-guide-title" className="text-sm font-extrabold text-brand">문의 검토를 빠르게 하는 정보</p>
