@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 
 export function BusinessWidgetDemoClient() {
+  const searchParams = useSearchParams();
   const [price, setPrice] = useState("100000");
   const [cost, setCost] = useState("45000");
   const [fee, setFee] = useState("10000");
@@ -14,7 +16,7 @@ export function BusinessWidgetDemoClient() {
     const profit = sale - toNumber(cost) - toNumber(fee);
     return { profit, margin: sale ? (profit / sale) * 100 : 0 };
   }, [price, cost, fee]);
-
+  const leadSource = searchParams.get("source") === "calculator_page" ? "calculator_page" : "widget_demo";
   function update(setter: (value: string) => void, value: string) {
     setter(value.replace(/[^0-9]/g, ""));
     if (!started.current) {
@@ -56,7 +58,7 @@ export function BusinessWidgetDemoClient() {
           <p className="font-extrabold text-ink">임베드 구성 예시</p>
           <code className="mt-2 block break-all">&lt;iframe src=&quot;계산기-위젯-주소&quot; title=&quot;판매 마진 계산기&quot; /&gt;</code>
         </div>
-        <Link href="/contact?topic=widget&source=widget_demo" onClick={() => trackAnalyticsEvent("widget_demo_lead_click", { widget: "seller_margin" })} className="mt-6 inline-flex rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#029b72]">위젯 도입 문의</Link>
+        <Link href={`/contact?topic=widget&source=${leadSource}`} onClick={() => trackAnalyticsEvent("widget_demo_lead_click", { widget: "seller_margin", source: leadSource })} className="mt-6 inline-flex rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#029b72]">위젯 도입 문의</Link>
       </aside>
     </div>
   );

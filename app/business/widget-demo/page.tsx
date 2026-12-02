@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { BusinessWidgetDemoClient } from "@/components/BusinessWidgetDemoClient";
 
 export const metadata: Metadata = {
@@ -21,7 +22,9 @@ export default function BusinessWidgetDemoPage() {
         <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-5xl">사이트 안에 계산기를 넣는 방법을 미리 확인하세요.</h1>
         <p className="mt-4 max-w-3xl text-sm font-medium leading-7 text-white/72 sm:text-base">입력 화면과 결과 카드의 기본 흐름을 체험하는 데모입니다. 실제 위젯은 브랜드·공식·사용 환경을 확인한 뒤 별도로 설계합니다.</p>
       </section>
-      <BusinessWidgetDemoClient />
+      <Suspense fallback={<div className="mt-8 rounded-[28px] border border-line bg-white p-8 shadow-panel">위젯 데모를 불러오는 중입니다.</div>}>
+        <BusinessWidgetDemoClient />
+      </Suspense>
       <section className="mt-8 rounded-[28px] border border-line bg-white p-6 shadow-panel sm:p-8">
         <h2 className="text-2xl font-extrabold text-ink">도입 전 확인할 항목</h2>
         <div className="mt-5 grid gap-3 text-sm font-medium leading-7 text-slate-700 md:grid-cols-3">

@@ -38,7 +38,7 @@ export function InquiryBoardClient({ fallbackItems = [] }: Props) {
     const timer = window.setTimeout(() => {
       const topic = new URLSearchParams(window.location.search).get("topic");
       const source = new URLSearchParams(window.location.search).get("source");
-      const allowedSources = new Set(["business_hub", "widget_demo", "template_page"]);
+      const allowedSources = new Set(["business_hub", "widget_demo", "template_page", "calculator_page"]);
       const subjectByTopic: Record<string, string> = {
         widget: "계산기 위젯·맞춤 도구 문의",
         template: "사업자용 계산 템플릿 문의",
