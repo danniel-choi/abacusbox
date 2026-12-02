@@ -23,8 +23,9 @@ import { RelatedSearchTags } from "@/components/RelatedSearchTags";
 import { HomeFormulaCalculator } from "@/components/HomeFormulaCalculator";
 import { FavoriteCalculatorsSection } from "@/components/FavoriteCalculatorsSection";
 import { RecentCalculatorsSection } from "@/components/RecentCalculatorsSection";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 
-const brandRelatedLinks = [
+const brandRelatedLinks: Array<{ href: string; label: string; eventName?: string }> = [
   { href: "/calculators", label: "계산의정석 계산기 모음" },
   { href: "/calculators/minimum-wage", label: "최저임금 계산기" },
   { href: "/calculators/net-salary", label: "실수령액 계산기" },
@@ -35,7 +36,7 @@ const brandRelatedLinks = [
   { href: "/calculators/lightning-strike-probability", label: "번개 맞을 확률 계산기" },
   { href: "/calculators/si-outsourcing-price", label: "SI 외주 개발 단가 계산기" },
   { href: "/side-income", label: "웹 부업·재테크 가이드" },
-  { href: "/business", label: "사업자·B2B 계산기" },
+  { href: "/business", label: "사업자·B2B 계산기", eventName: "business_hub_click" },
   { href: "/resources/business-template", label: "사업자 마진 템플릿" },
   { href: "/business/widget-demo", label: "계산기 위젯 데모" },
   { href: "/calculators/revenue-goal-planner", label: "월 수익 목표 플래너" }
@@ -211,6 +212,9 @@ export default function HomePage() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  onClick={() => {
+                    if (link.eventName) trackAnalyticsEvent(link.eventName, { source: "homepage_related_links" });
+                  }}
                   className="rounded-full border border-line bg-white px-3 py-2 text-xs font-extrabold text-brand transition hover:border-brand hover:text-ink"
                 >
                   {link.label}
