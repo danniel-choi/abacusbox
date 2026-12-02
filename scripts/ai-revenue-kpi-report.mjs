@@ -52,6 +52,7 @@ const businessEvents = [
   "widget_demo_click",
   "widget_demo_start",
   "widget_demo_lead_click",
+  "business_widget_cta_click",
   "business_lead_click",
   "business_lead_submit",
   "revenue_goal_planner_click"

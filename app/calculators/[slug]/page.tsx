@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdSenseAd } from "@/components/AdSenseAd";
 import { CalculatorClient } from "@/components/CalculatorClient";
+import { CalculatorBusinessCta } from "@/components/CalculatorBusinessCta";
 import { LocalizedCalculatorHero } from "@/components/LocalizedCalculatorHero";
 import { LocalizedRelatedBlogSection, LocalizedRelatedCalculatorSection } from "@/components/LocalizedRelatedSections";
 import { LocalizedCalculatorCopy } from "@/components/LocalizedCalculatorCopy";
@@ -315,12 +316,7 @@ export default async function CalculatorPage({ params }: Props) {
             <p className="mt-3 max-w-3xl text-sm font-medium leading-7 text-slate-600">
               게임·커뮤니티·쇼핑몰에 맞는 입력 항목과 계산 기준으로 맞춤 계산기를 구성할 수 있습니다. 위젯 데모에서 결과 화면을 확인한 뒤 도입 범위를 문의해 주세요.
             </p>
-            <Link
-              href="/business/widget-demo?source=calculator_page"
-              className="mt-5 inline-flex rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#029b72]"
-            >
-              위젯 데모 확인하기
-            </Link>
+            <CalculatorBusinessCta calculatorSlug={calculator.slug} />
           </section>
         )}
 
