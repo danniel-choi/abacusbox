@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 type AdminComment = {
   id: number;
@@ -130,7 +130,19 @@ type AdminCommentListResponse = {
   totalPages: number;
 };
 
-type AdminView = "content" | "editor" | "comments" | "automation" | "calculatorIdeas" | "tags";
+type AdminInquiry = {
+  id: number;
+  slug: string;
+  title: string;
+  body_md: string;
+  visibility: string | null;
+  lead_topic: string | null;
+  lead_source: string | null;
+  published_at: string | null;
+  author_name: string | null;
+};
+
+type AdminView = "content" | "editor" | "comments" | "inquiries" | "automation" | "calculatorIdeas" | "tags";
 type PostFilters = {
   type: string;
   status: string;
@@ -148,6 +160,7 @@ export function AdminModerationClient() {
   const [token] = useState("");
   const [commentStatus, setCommentStatus] = useState("pending");
   const [activeView, setActiveView] = useState<AdminView>("content");
+  const [inquiries, setInquiries] = useState<AdminInquiry[]>([]);
   const [comments, setComments] = useState<AdminComment[]>([]);
   const [commentPage, setCommentPage] = useState(1);
   const [commentLimit] = useState(12);
@@ -193,6 +206,7 @@ export function AdminModerationClient() {
   const [ideaMemoText, setIdeaMemoText] = useState("");
   const [ideaStatusFilter, setIdeaStatusFilter] = useState("");
   const [loadingComments, setLoadingComments] = useState(false);
+  const [loadingInquiries, setLoadingInquiries] = useState(false);
   const [loadingPosts, setLoadingPosts] = useState(false);
   const [loadingAutoBlogOptions, setLoadingAutoBlogOptions] = useState(false);
   const [creatingAutoBlog, setCreatingAutoBlog] = useState(false);
@@ -288,6 +302,40 @@ export function AdminModerationClient() {
       setLoadingComments(false);
     }
   }
+
+  const fetchInquiries = useCallback(async () => {
+    if (!isReady) {
+      setNotice("관리자 로그인이 필요합니다.");
+      return;
+    }
+
+    setLoadingInquiries(true);
+    try {
+      const response = await fetch("/api/contact?page=1&limit=30", {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { ...adminHeaders(token), accept: "application/json" }
+      });
+      if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+      const data = await response.json();
+      setInquiries(Array.isArray(data.items) ? data.items : []);
+      setNotice(null);
+    } catch {
+      setNotice("문의 목록을 불러오지 못했습니다. 관리자 세션과 Functions 연결을 확인하세요.");
+    } finally {
+      setLoadingInquiries(false);
+    }
+  }, [isReady, token]);
+
+  useEffect(() => {
+    if (authenticated !== true || typeof window === "undefined") return;
+    if (new URLSearchParams(window.location.search).get("view") !== "inquiries") return;
+    const timer = window.setTimeout(() => {
+      setActiveView("inquiries");
+      void fetchInquiries();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [authenticated, fetchInquiries]);
 
   async function fetchPosts(nextPage = contentPage, overrides: Partial<PostFilters> = {}) {
     if (!isReady) {
@@ -988,6 +1036,14 @@ export function AdminModerationClient() {
           <AdminViewButton active={activeView === "editor"} label="편집기" onClick={() => setActiveView("editor")} />
           <AdminViewButton active={activeView === "comments"} label="댓글" onClick={() => setActiveView("comments")} />
           <AdminViewButton
+            active={activeView === "inquiries"}
+            label="사업 문의"
+            onClick={() => {
+              setActiveView("inquiries");
+              void fetchInquiries();
+            }}
+          />
+          <AdminViewButton
             active={activeView === "automation"}
             label="자동 블로그 생성"
             onClick={() => {
@@ -1006,6 +1062,38 @@ export function AdminModerationClient() {
           <AdminViewButton active={activeView === "tags"} label="태그" onClick={() => setActiveView("tags")} />
         </div>
       </section>
+
+      {activeView === "inquiries" && (
+        <section className="mt-6 rounded-[24px] border border-line bg-white p-6 shadow-panel">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-extrabold text-brand">BUSINESS LEADS</p>
+              <h2 className="mt-1 text-2xl font-extrabold text-ink">사업 문의 원문</h2>
+              <p className="mt-2 text-sm font-semibold leading-6 text-slate-500">관리자 인증 상태에서만 비공개 문의 본문을 확인할 수 있습니다.</p>
+            </div>
+            <button type="button" onClick={() => void fetchInquiries()} className="rounded-full border border-brand px-4 py-2 text-sm font-extrabold text-brand transition hover:bg-brand hover:text-white">
+              새로고침
+            </button>
+          </div>
+          <div className="mt-5 grid gap-3">
+            {loadingInquiries && <p className="text-sm font-semibold text-slate-500">문의 목록을 불러오는 중입니다.</p>}
+            {!loadingInquiries && inquiries.length === 0 && <EmptyState message="등록된 문의가 없습니다." />}
+            {!loadingInquiries && inquiries.map((inquiry) => (
+              <article key={inquiry.id} className="rounded-2xl border border-line bg-paper p-5">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                  <span className="rounded-full bg-ink px-3 py-1 text-white">#{inquiry.id}</span>
+                  <span className="rounded-full bg-brand/10 px-3 py-1 text-brand">{inquiry.visibility === "private" ? "비공개" : "공개"}</span>
+                  {inquiry.lead_topic && <span className="rounded-full bg-white px-3 py-1 text-slate-600">{inquiry.lead_topic}</span>}
+                  <span className="text-slate-500">{formatDateTime(inquiry.published_at || "")}</span>
+                </div>
+                <h3 className="mt-4 text-lg font-extrabold text-ink">{inquiry.title}</h3>
+                <p className="mt-2 text-xs font-semibold text-slate-500">작성자: {inquiry.author_name || "-"} · 유입: {inquiry.lead_source || "직접 문의"}</p>
+                <p className="mt-4 whitespace-pre-wrap text-sm font-medium leading-7 text-slate-700">{inquiry.body_md}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {activeView === "comments" && (
         <section className="mt-6 rounded-[24px] border border-line bg-white p-6 shadow-panel">

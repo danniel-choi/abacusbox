@@ -180,7 +180,7 @@ export function AdminAutomationClient() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-extrabold text-brand">누적 {leadTotal}건</span>
-            <Link href="/admin/moderation" className="rounded-full border border-brand px-3 py-1 text-xs font-extrabold text-brand transition hover:bg-brand hover:text-white">문의 원문 확인 →</Link>
+            <Link href="/admin/moderation?view=inquiries" className="rounded-full border border-brand px-3 py-1 text-xs font-extrabold text-brand transition hover:bg-brand hover:text-white">문의 원문 확인 →</Link>
           </div>
         </div>
         <p className="mt-3 text-sm font-semibold leading-6 text-slate-500">사업 문의 유형별 접수 건수만 집계합니다. 문의 본문·작성자 정보는 이 화면에 표시하지 않습니다.</p>
