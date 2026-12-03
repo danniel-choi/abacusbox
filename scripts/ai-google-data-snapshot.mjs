@@ -183,7 +183,10 @@ async function run() {
   try {
     const body = await request(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(propertyId)}:runReport`, token, {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ dateRanges, dimensions: [{ name: "landingPagePlusQueryString" }], metrics: [{ name: "sessions" }, { name: "activeUsers" }, { name: "screenPageViews" }], limit: "1000" })
+      // The KPI report only needs the highest-traffic landing pages. Keeping
+      // the cardinality bounded prevents the GA4 Data API from timing out on
+      // the full calculator/blog directory.
+      body: JSON.stringify({ dateRanges, dimensions: [{ name: "landingPagePlusQueryString" }], metrics: [{ name: "sessions" }, { name: "activeUsers" }, { name: "screenPageViews" }], limit: "200" })
     });
     const rows = (body.rows || []).map((row) => ({ landingPage: row.dimensionValues?.[0]?.value || "", sessions: Number(row.metricValues?.[0]?.value || 0), activeUsers: Number(row.metricValues?.[1]?.value || 0), screenPageViews: Number(row.metricValues?.[2]?.value || 0) })).sort((a, b) => b.sessions - a.sessions || b.screenPageViews - a.screenPageViews);
     const trackedEventNames = [
@@ -223,7 +226,7 @@ async function run() {
 
       const eventPageBody = await request(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(propertyId)}:runReport`, token, {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ dateRanges, dimensions: [{ name: "eventName" }, { name: "pagePath" }], metrics: [{ name: "eventCount" }], dimensionFilter: { filter: { fieldName: "eventName", inListFilter: { values: trackedEventNames } } }, limit: "1000" })
+        body: JSON.stringify({ dateRanges, dimensions: [{ name: "eventName" }, { name: "pagePath" }], metrics: [{ name: "eventCount" }], dimensionFilter: { filter: { fieldName: "eventName", inListFilter: { values: trackedEventNames } } }, limit: "300" })
       });
       eventPages = (eventPageBody.rows || []).map((row) => ({ eventName: row.dimensionValues?.[0]?.value || "", pagePath: row.dimensionValues?.[1]?.value || "", eventCount: Number(row.metricValues?.[0]?.value || 0) })).sort((a, b) => b.eventCount - a.eventCount);
     } catch (error) {
