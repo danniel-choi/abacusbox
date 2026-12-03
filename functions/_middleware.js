@@ -6,9 +6,11 @@ export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
 
-  // Keep one canonical host so Google does not split signals between the apex
-  // domain and the www domain. Preserve the path and query string.
-  if (url.hostname === "abacusbox.com") {
+  // Keep one canonical host so Google does not split signals between the
+  // legacy host, apex domain, and the www domain. Preserve the path and query
+  // string so old calculator URLs can transfer their signals when the legacy
+  // DNS record is pointed at this Pages project again.
+  if (url.hostname === "calc.soobin.kr" || url.hostname === "abacusbox.com") {
     url.hostname = "www.abacusbox.com";
     return Response.redirect(url.toString(), 301);
   }
