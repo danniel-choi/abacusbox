@@ -241,6 +241,23 @@ export default async function CalculatorPage({ params }: Props) {
         </Suspense>
       </div>
 
+      {(calculator.slug === "lineage-classic-lucky-character" || calculatorGroup === "business") && (
+        <section className="mx-auto mt-6 max-w-6xl px-4" aria-labelledby="calculator-business-cta-title">
+          <div className="rounded-[20px] border border-brand/20 bg-[#f0fffa] p-6 shadow-panel">
+            <p className="text-sm font-extrabold text-brand">BUSINESS USE</p>
+            <h2 id="calculator-business-cta-title" className="mt-2 text-2xl font-extrabold text-ink">
+              {calculatorGroup === "business" ? "사업용 계산기를 내 사이트에도 넣고 싶다면" : "이 계산기를 내 사이트에도 넣고 싶다면"}
+            </h2>
+            <p className="mt-3 max-w-3xl text-sm font-medium leading-7 text-slate-600">
+              {calculatorGroup === "business"
+                ? "판매·마진·세금·광고 지표에 맞는 입력 항목과 계산 기준으로 맞춤 계산기를 구성할 수 있습니다. 위젯 데모에서 결과 화면을 확인한 뒤 도입 범위를 문의해 주세요."
+                : "게임·커뮤니티·쇼핑몰에 맞는 입력 항목과 계산 기준으로 맞춤 계산기를 구성할 수 있습니다. 위젯 데모에서 결과 화면을 확인한 뒤 도입 범위를 문의해 주세요."}
+            </p>
+            <CalculatorBusinessCta calculatorSlug={calculator.slug} />
+          </div>
+        </section>
+      )}
+
       <article className="mx-auto mt-10 grid max-w-6xl gap-8 px-4">
         <AdSenseAd placement="calculator" />
 
@@ -309,21 +326,6 @@ export default async function CalculatorPage({ params }: Props) {
         )}
 
         <AdSenseAd placement="inArticle" />
-
-        {(calculator.slug === "lineage-classic-lucky-character" || calculatorGroup === "business") && (
-          <section className="rounded-[20px] border border-brand/20 bg-[#f0fffa] p-6 shadow-panel" aria-labelledby="calculator-business-cta-title">
-            <p className="text-sm font-extrabold text-brand">BUSINESS USE</p>
-            <h2 id="calculator-business-cta-title" className="mt-2 text-2xl font-extrabold text-ink">
-              {calculatorGroup === "business" ? "사업용 계산기를 내 사이트에도 넣고 싶다면" : "이 계산기를 내 사이트에도 넣고 싶다면"}
-            </h2>
-            <p className="mt-3 max-w-3xl text-sm font-medium leading-7 text-slate-600">
-              {calculatorGroup === "business"
-                ? "판매·마진·세금·광고 지표에 맞는 입력 항목과 계산 기준으로 맞춤 계산기를 구성할 수 있습니다. 위젯 데모에서 결과 화면을 확인한 뒤 도입 범위를 문의해 주세요."
-                : "게임·커뮤니티·쇼핑몰에 맞는 입력 항목과 계산 기준으로 맞춤 계산기를 구성할 수 있습니다. 위젯 데모에서 결과 화면을 확인한 뒤 도입 범위를 문의해 주세요."}
-            </p>
-            <CalculatorBusinessCta calculatorSlug={calculator.slug} />
-          </section>
-        )}
 
         <section>
           <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
