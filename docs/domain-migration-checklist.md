@@ -4,7 +4,7 @@
 
 - 애플리케이션의 `SITE_URL`, canonical, robots, sitemap은 `https://www.abacusbox.com`으로 통일되어 있다.
 - 운영 `www` 사이트는 `robots.txt`에서 크롤링을 허용하고 sitemap을 지정한다.
-- `calc.soobin.kr`은 2026-12-03 점검 시 DNS가 해석되지 않아 애플리케이션 레벨의 실제 301 응답은 아직 확인할 수 없다.
+- 2026-12-03 14:05 KST 재점검에서도 `calc.soobin.kr`은 DNS가 해석되지 않아 애플리케이션 레벨의 실제 301 응답을 확인할 수 없다. 반면 `https://www.abacusbox.com/`과 `https://www.abacusbox.com/sitemap.xml`은 모두 HTTP 200으로 응답한다.
 - `functions/_middleware.js`에는 기존 호스트가 이 Pages 프로젝트로 연결될 경우 모든 경로와 query string을 `www.abacusbox.com`으로 301 전환하는 규칙을 둔다.
 
 ## 외부 DNS·Search Console에서 필요한 작업
