@@ -20,6 +20,12 @@ type Props = {
   fallbackItems?: InquiryItem[];
 };
 
+const businessLeadGuidance: Record<string, string[]> = {
+  widget: ["적용할 사이트·화면", "필요한 입력값과 결과값", "계산 공식·기준일", "희망 일정과 예상 사용량"],
+  template: ["관리할 상품·항목", "현재 사용하는 표나 파일", "필요한 계산 기준", "희망 결과 형식과 일정"],
+  partnership: ["소개하려는 서비스·자료", "공개된 공식 출처", "검토를 원하는 방식", "연락 가능한 일정"]
+};
+
 export function InquiryBoardClient({ fallbackItems = [] }: Props) {
   const { locale, t } = useLanguage();
   const [items, setItems] = useState<InquiryItem[]>(fallbackItems);
@@ -188,6 +194,16 @@ export function InquiryBoardClient({ fallbackItems = [] }: Props) {
         <p className="mt-3 text-sm font-medium leading-7 text-slate-600">
           {t("contact.registerDescription")}
         </p>
+
+        {leadTopic && businessLeadGuidance[leadTopic] && (
+          <div className="mt-5 rounded-2xl border border-brand/20 bg-[#f0fffa] p-4">
+            <p className="text-xs font-extrabold text-brand">빠른 검토를 위한 정보</p>
+            <p className="mt-2 text-xs font-semibold leading-5 text-slate-600">아래 내용을 본문에 함께 적어 주시면 필요한 범위와 일정을 더 정확히 확인할 수 있습니다.</p>
+            <ul className="mt-3 grid gap-2 text-xs font-bold text-slate-700 sm:grid-cols-2">
+              {businessLeadGuidance[leadTopic].map((item) => <li key={item} className="rounded-xl bg-white px-3 py-2">{item}</li>)}
+            </ul>
+          </div>
+        )}
 
           <div className="mt-6 grid gap-3">
           <input
