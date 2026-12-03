@@ -23,4 +23,16 @@
 - 새 URL의 canonical이 `www.abacusbox.com`인지 확인한다.
 - Search Console URL 검사에서 이전 URL이 아닌 새 URL을 기준으로 색인 상태를 확인한다.
 
+## DNS 복구 후 빠른 검증 명령
+
+아래 명령에서 경로는 실제로 이전에 사용하던 핵심 URL로 바꿔 확인한다. 첫 번째 응답은 `301`이어야 하며, `Location`은 동일한 경로를 유지한 `www.abacusbox.com` URL이어야 한다.
+
+```sh
+curl -sS -I --max-redirs 0 https://calc.soobin.kr/
+curl -sS -I --max-redirs 0 https://calc.soobin.kr/calculators/net-salary
+curl -sS -I https://www.abacusbox.com/calculators/net-salary
+```
+
+검증이 끝나면 기존 도메인과 새 도메인의 Search Console 속성을 모두 확인하고, 도메인 이전을 적용한 경우 새 sitemap을 다시 제출한다. DNS가 해석되지 않거나 기존 URL이 `404`·`200`으로 직접 제공되면 301 이전 신호가 전달되지 않은 상태다.
+
 DNS를 복구하거나 기존 도메인을 이 Pages 프로젝트에 연결하지 않으면 이 저장소의 middleware만으로 Google에 이전 신호를 전달할 수 없다.
