@@ -18,6 +18,7 @@ export async function onRequestGet(context) {
         type: "community",
         board: "qna",
         includeSlugPrefix: "contact-",
+        includeLeadFields: true,
         page,
         limit,
         offset

@@ -16,9 +16,16 @@ const PUBLIC_POST_FIELDS = `
   a.name AS author_name
 `;
 
+const ADMIN_LEAD_FIELDS = `
+  ${PUBLIC_POST_FIELDS},
+  p.lead_topic,
+  p.lead_source,
+  COALESCE(p.lead_status, 'new') AS lead_status
+`;
+
 export async function listPosts(
   db,
-  { type, board, sort = "latest", page, limit, offset, includeSlugPrefix, excludeSlugPrefix, excludeSlugSuffix, visibility }
+  { type, board, sort = "latest", page, limit, offset, includeSlugPrefix, excludeSlugPrefix, excludeSlugSuffix, visibility, includeLeadFields = false }
 ) {
   const clauses = [`p.status = 'published'`];
   const params = [];
@@ -61,7 +68,7 @@ export async function listPosts(
 
   const [itemsResult, countResult] = await Promise.all([
     db.prepare(`
-      SELECT ${PUBLIC_POST_FIELDS}
+      SELECT ${includeLeadFields ? ADMIN_LEAD_FIELDS : PUBLIC_POST_FIELDS}
       FROM posts p
       LEFT JOIN authors a ON a.id = p.author_id
       WHERE ${where}

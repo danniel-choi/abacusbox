@@ -138,6 +138,7 @@ type AdminInquiry = {
   visibility: string | null;
   lead_topic: string | null;
   lead_source: string | null;
+  lead_status: "new" | "reviewing" | "won" | "closed";
   published_at: string | null;
   author_name: string | null;
 };
@@ -207,6 +208,7 @@ export function AdminModerationClient() {
   const [ideaStatusFilter, setIdeaStatusFilter] = useState("");
   const [loadingComments, setLoadingComments] = useState(false);
   const [loadingInquiries, setLoadingInquiries] = useState(false);
+  const [updatingInquiryId, setUpdatingInquiryId] = useState<number | null>(null);
   const [loadingPosts, setLoadingPosts] = useState(false);
   const [loadingAutoBlogOptions, setLoadingAutoBlogOptions] = useState(false);
   const [creatingAutoBlog, setCreatingAutoBlog] = useState(false);
@@ -326,6 +328,30 @@ export function AdminModerationClient() {
       setLoadingInquiries(false);
     }
   }, [isReady, token]);
+
+  async function updateInquiryStatus(inquiryId: number, leadStatus: AdminInquiry["lead_status"]) {
+    if (!isReady) {
+      setNotice("관리자 로그인이 필요합니다.");
+      return;
+    }
+
+    setUpdatingInquiryId(inquiryId);
+    try {
+      const response = await fetch(`/api/admin/lead-status/${inquiryId}`, {
+        method: "PATCH",
+        credentials: "same-origin",
+        headers: { ...adminHeaders(token), "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ lead_status: leadStatus })
+      });
+      if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+      setInquiries((current) => current.map((item) => item.id === inquiryId ? { ...item, lead_status: leadStatus } : item));
+      setNotice(`문의 #${inquiryId} 상태를 변경했습니다.`);
+    } catch {
+      setNotice(`문의 #${inquiryId} 상태 변경에 실패했습니다.`);
+    } finally {
+      setUpdatingInquiryId(null);
+    }
+  }
 
   useEffect(() => {
     if (authenticated !== true || typeof window === "undefined") return;
@@ -1089,6 +1115,21 @@ export function AdminModerationClient() {
                 <h3 className="mt-4 text-lg font-extrabold text-ink">{inquiry.title}</h3>
                 <p className="mt-2 text-xs font-semibold text-slate-500">작성자: {inquiry.author_name || "-"} · 유입: {inquiry.lead_source || "직접 문의"}</p>
                 <p className="mt-4 whitespace-pre-wrap text-sm font-medium leading-7 text-slate-700">{inquiry.body_md}</p>
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+                  <span className="text-xs font-extrabold text-slate-500">상담 상태</span>
+                  <select
+                    value={inquiry.lead_status || "new"}
+                    disabled={updatingInquiryId === inquiry.id}
+                    onChange={(event) => void updateInquiryStatus(inquiry.id, event.target.value as AdminInquiry["lead_status"])}
+                    className="h-9 rounded-full border border-line bg-white px-3 text-xs font-extrabold text-ink outline-none focus:border-brand disabled:opacity-60"
+                    aria-label={`문의 ${inquiry.id} 상담 상태`}
+                  >
+                    <option value="new">신규</option>
+                    <option value="reviewing">검토 중</option>
+                    <option value="won">계약·진행</option>
+                    <option value="closed">종료</option>
+                  </select>
+                </div>
               </article>
             ))}
           </div>
