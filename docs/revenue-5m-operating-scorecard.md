@@ -142,3 +142,5 @@ URL 검사 결과:
 
 2026-12-03 14:15 KST 최신 읽기 전용 스냅샷(2026-11-05~12-02): Search Console 클릭 4회·노출 28회, GA4 세션 178·활성 사용자 158·페이지 조회 1,219로 확인됐다. 이벤트는 `ad_slot_view` 290·`calculator_start` 156·`calculator_view` 123·`calculator_complete` 61·`calculator_result_view` 21이었다. 리니지 클래식 축캐 계산기가 세션 96·페이지 조회 769로 가장 큰 랜딩이었다. B2B·템플릿·공유 이벤트는 해당 기간에 미확인이고, AdSense OAuth 사용자 인증이 없어 예상 수입·페이지 RPM은 미확인이다. 사이트맵은 오류 0·경고 0이며 URL 검사 13개 중 홈페이지 1개만 색인 판정, 12개는 추가 확인 필요로 남아 있다. 이 수치는 매출이나 사용자 단위 전환율을 의미하지 않는다.
 
+2026-12-04 09:08 KST 최신 읽기 전용 스냅샷(2026-11-06~12-03): Search Console 클릭 4회·노출 32회, GA4 세션 205·활성 사용자 181·페이지 조회 1,401로 확인됐다. 이벤트는 `ad_slot_view` 301·`calculator_start` 174·`calculator_view` 152·`calculator_complete` 76·`calculator_result_view` 33·`share_prompt_click` 1이었다. 리니지 클래식 축캐 계산기가 세션 114·페이지 조회 932로 가장 큰 랜딩이었다. B2B·템플릿 이벤트는 미확인이고, AdSense OAuth 사용자 인증이 없어 예상 수입·페이지 RPM은 미확인이다. URL 검사 결과는 홈페이지 1개 색인, 12개 추가 확인 필요로 유지됐다. 전일 대비 유입 증가를 매출 증가나 사용자 단위 전환율로 해석하지 않는다.
+
