@@ -1406,7 +1406,7 @@ function ShareActions({
         onClick={shareResult}
         className="w-full rounded-full bg-[#FEE500] px-5 py-3 text-sm font-extrabold text-[#191919] transition hover:bg-[#f2d900] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FEE500] sm:w-auto"
       >
-        카카오/앱 공유
+        결과 공유하기
       </button>
       <button
         type="button"
