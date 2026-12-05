@@ -35,6 +35,15 @@ type BusinessLeadSummary = {
 
 type BusinessLeadSourceSummary = BusinessLeadSummary;
 
+type IntegrationStatus = {
+  google: {
+    serviceAccount: boolean;
+    searchConsole: boolean;
+    ga4: boolean;
+    adsenseRevenue: boolean;
+  };
+};
+
 const nodes = [
   { id: "trigger", eyebrow: "01 · Trigger", title: "예약 실행 / 수동 실행", detail: "외부 Cron, 관리자 수동 실행, 예약 발행 요청", icon: "⚡" },
   { id: "generate", eyebrow: "02 · Generate", title: "자동 블로그 생성", detail: "계산기 주제와 글 유형을 선택해 제목·본문·태그 생성", icon: "✦" },
@@ -66,6 +75,7 @@ export function AdminAutomationClient() {
   const [leadSummary, setLeadSummary] = useState<BusinessLeadSummary[]>([]);
   const [leadTotal, setLeadTotal] = useState(0);
   const [leadSources, setLeadSources] = useState<BusinessLeadSourceSummary[]>([]);
+  const [integrationStatus, setIntegrationStatus] = useState<IntegrationStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -77,11 +87,12 @@ export function AdminAutomationClient() {
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     try {
-      const [sessionResponse, runsResponse, postsResponse, leadResponse] = await Promise.all([
+      const [sessionResponse, runsResponse, postsResponse, leadResponse, integrationResponse] = await Promise.all([
         fetch("/api/admin/session", { credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" } }),
         fetch("/api/admin/scheduler-run", { credentials: "same-origin", headers: { accept: "application/json" } }),
         fetch("/api/admin/content?type=blog&status=published&sort=latest&page=1&limit=6", { credentials: "same-origin", headers: { accept: "application/json" } }),
-        fetch("/api/admin/lead-summary", { credentials: "same-origin", headers: { accept: "application/json" } })
+        fetch("/api/admin/lead-summary", { credentials: "same-origin", headers: { accept: "application/json" } }),
+        fetch("/api/admin/integration-status", { credentials: "same-origin", headers: { accept: "application/json" } })
       ]);
 
       const session = await sessionResponse.json().catch(() => null);
@@ -91,16 +102,18 @@ export function AdminAutomationClient() {
         return;
       }
 
-      if (!runsResponse.ok || !postsResponse.ok || !leadResponse.ok) throw new Error("dashboard request failed");
+      if (!runsResponse.ok || !postsResponse.ok || !leadResponse.ok || !integrationResponse.ok) throw new Error("dashboard request failed");
       const runsData = await runsResponse.json();
       const postsData = await postsResponse.json();
       const leadData = await leadResponse.json();
+      const integrationData = await integrationResponse.json();
       setAuthenticated(true);
       setRuns(Array.isArray(runsData.items) ? runsData.items : []);
       setPosts(Array.isArray(postsData.items) ? postsData.items : []);
       setLeadSummary(Array.isArray(leadData.items) ? leadData.items : []);
       setLeadSources(Array.isArray(leadData.sources) ? leadData.sources : []);
       setLeadTotal(Number(leadData.total || 0));
+      setIntegrationStatus(integrationData);
       setNotice(null);
     } catch {
       setNotice("자동화 상태를 불러오지 못했습니다. 관리자 세션과 Functions 연결을 확인하세요.");
@@ -170,6 +183,27 @@ export function AdminAutomationClient() {
         <Metric label="최근 자동 글" value={latestRun?.draft_slug || "없음"} hint={latestRun?.draft_created ? "공개 처리" : "생성 기록 없음"} compact />
         <Metric label="최근 로그" value={`${runs.length}건`} hint={`정상 ${successfulRuns}건`} />
         <Metric label="공개 블로그" value={`${posts.length}건`} hint="최근 목록 기준" />
+      </section>
+
+      <section className="mt-6 rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-sm font-extrabold text-brand">MEASUREMENT READINESS</p>
+            <h2 className="mt-1 text-2xl font-extrabold text-ink">Google 측정 연결 상태</h2>
+          </div>
+          <p className="text-xs font-semibold text-slate-500">Secret 원문은 표시하지 않습니다.</p>
+        </div>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <IntegrationCard label="서비스 계정" ready={Boolean(integrationStatus?.google.serviceAccount)} />
+          <IntegrationCard label="Search Console 읽기" ready={Boolean(integrationStatus?.google.searchConsole)} />
+          <IntegrationCard label="GA4 읽기" ready={Boolean(integrationStatus?.google.ga4)} />
+          <IntegrationCard label="AdSense 수익·RPM" ready={Boolean(integrationStatus?.google.adsenseRevenue)} />
+        </div>
+        {!integrationStatus?.google.adsenseRevenue && (
+          <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold leading-5 text-amber-800">
+            AdSense 수익·RPM은 OAuth Client ID, Client Secret, Refresh Token이 모두 등록된 뒤에만 측정됩니다. 현재 상태를 수익 0원으로 해석하지 않습니다.
+          </p>
+        )}
       </section>
 
       <section className="mt-6 rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
@@ -291,4 +325,13 @@ export function AdminAutomationClient() {
 
 function Metric({ label, value, hint, compact = false }: { label: string; value: string; hint: string; compact?: boolean }) {
   return <div className="rounded-[22px] border border-line bg-white p-5 shadow-panel"><p className="text-xs font-extrabold text-slate-500">{label}</p><p className={`mt-2 truncate font-extrabold text-ink ${compact ? "text-sm" : "text-xl"}`}>{value}</p><p className="mt-2 text-xs font-semibold text-slate-500">{hint}</p></div>;
+}
+
+function IntegrationCard({ label, ready }: { label: string; ready: boolean }) {
+  return (
+    <div className={`rounded-2xl border p-4 ${ready ? "border-brand/20 bg-[#f0fffa]" : "border-amber-200 bg-amber-50"}`}>
+      <p className="text-sm font-extrabold text-ink">{label}</p>
+      <p className={`mt-3 text-sm font-extrabold ${ready ? "text-brand" : "text-amber-700"}`}>{ready ? "연결됨" : "설정 대기"}</p>
+    </div>
+  );
 }
