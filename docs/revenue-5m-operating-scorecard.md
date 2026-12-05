@@ -148,3 +148,5 @@ URL 검사 결과:
 
 2026-12-05 11:12 KST 인증 형식 점검: `GOOGLE_SERVICE_ACCOUNT_JSON`, `SEARCH_CONSOLE_SITE_URL`, `GA4_PROPERTY_ID`, `ADSENSE_ACCOUNT_ID`는 형식이 확인됐다. `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_ADSENSE_REFRESH_TOKEN`은 미등록 상태이므로 AdSense Management API의 예상 수입·페이지 RPM을 수집하지 않는다. 인증값 원문은 저장하거나 보고서에 출력하지 않는다.
 
+2026-12-05 13:39 KST 최신 읽기 전용 스냅샷(2026-11-07~12-04): Search Console 클릭 4회·노출 33회, GA4 세션 227·활성 사용자 198·페이지 조회 1,498로 확인됐다. 이벤트는 `ad_slot_view` 303·`calculator_start` 185·`calculator_view` 170·`calculator_complete` 83·`calculator_result_view` 40·`share_prompt_click` 1이었다. 리니지 클래식 축캐 계산기가 세션 129·페이지 조회 1,018로 가장 큰 랜딩이었다. URL 검사 13개 중 홈페이지 1개만 색인 판정이며, 12개는 크롤링 후 미색인·중복 canonical·미발견 상태로 추가 확인이 필요하다. AdSense 계정 응답은 0개이고 OAuth Secret 3개가 미등록이므로 예상 수입·페이지 RPM은 미확인이다. 이 수치는 매출이나 사용자 단위 전환율을 의미하지 않는다.
+
