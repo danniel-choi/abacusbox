@@ -18,6 +18,7 @@
     "ai:google-readonly-check": "node scripts/ai-google-readonly-check.mjs",
     "ai:adsense-oauth": "node scripts/ai-adsense-oauth-local.mjs",
     "ai:google-data-snapshot": "node scripts/ai-google-data-snapshot.mjs",
+    "ai:search-console-queue": "node scripts/ai-search-console-queue.mjs",
     "ai:revenue-report": "node scripts/ai-revenue-kpi-report.mjs",
     "ai:submit-sitemap": "node scripts/ai-submit-sitemap.mjs",
     "ai:quality": "npm run ai:audit && npm run ai:data-contract && npm run typecheck && npm run lint && npm run build && npm run ai:seo-check && npm run ai:preflight",
