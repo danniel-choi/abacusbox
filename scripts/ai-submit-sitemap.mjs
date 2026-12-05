@@ -44,7 +44,17 @@ async function submit() {
   const token = await getAccessToken();
   const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/sitemaps/${encodeURIComponent(sitemapUrl)}`;
   const response = await fetch(endpoint, { method: "PUT", headers: { authorization: `Bearer ${token}` } });
-  if (!response.ok) throw new Error(`sitemap submit HTTP ${response.status}`);
+  if (!response.ok) {
+    const responseText = await response.text();
+    let detail = "";
+    try {
+      const body = JSON.parse(responseText);
+      detail = body.error?.message || body.error?.status || "";
+    } catch {
+      detail = responseText.slice(0, 240).replace(/\s+/g, " ");
+    }
+    throw new Error(`sitemap submit HTTP ${response.status}${detail ? `: ${detail}` : ""}`);
+  }
   console.log(`Search Console 사이트맵 제출 완료: ${sitemapUrl}`);
 }
 
