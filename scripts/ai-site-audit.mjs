@@ -7,6 +7,7 @@ const outputPath = path.join(root, "docs", "ai-site-audit.md");
 const baseUrl = process.argv.find((value) => value.startsWith("--base-url="))?.split("=").slice(1).join("=")
   || process.env.SITE_AUDIT_BASE_URL
   || "https://www.abacusbox.com";
+const legacyUrl = "https://calc.soobin.kr/";
 
 async function read(relativePath) {
   try {
@@ -29,6 +30,28 @@ async function checkUrl(relativePath, label) {
     return status(response.ok, label, `${response.status} ${response.url}`);
   } catch (error) {
     return status(null, label, `접속 확인 실패로 수동 확인 필요: ${error instanceof Error ? error.message : String(error)}`);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function checkLegacyRedirect() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(legacyUrl, { signal: controller.signal, redirect: "manual" });
+    const location = response.headers.get("location") || "";
+    const redirectsToCanonical = response.status >= 300 && response.status < 400
+      && location.startsWith("https://www.abacusbox.com/");
+    return status(
+      redirectsToCanonical,
+      "레거시 도메인 301 이전",
+      redirectsToCanonical
+        ? `${response.status} ${location}`
+        : `${response.status} 응답 또는 canonical 이전 대상 불일치: ${location || "Location 없음"}`
+    );
+  } catch (error) {
+    return status(null, "레거시 도메인 301 이전", `DNS/접속 확인 필요: ${error instanceof Error ? error.message : String(error)}`);
   } finally {
     clearTimeout(timer);
   }
@@ -61,6 +84,7 @@ const urlChecks = await Promise.all([
   checkUrl("/robots.txt", "robots.txt 응답"),
   checkUrl("/sitemap.xml", "sitemap.xml 응답")
 ]);
+const legacyCheck = await checkLegacyRedirect();
 
 const formatStatus = (value) => value === true ? "PASS" : value === false ? "FAIL" : "MANUAL";
 const generatedAt = new Date().toISOString();
@@ -86,14 +110,16 @@ ${checks.map((item) => `| ${formatStatus(item.ok)} | ${item.label} | ${item.deta
 | 상태 | 항목 | 결과 |
 | --- | --- | --- |
 ${urlChecks.map((item) => `| ${formatStatus(item.ok)} | ${item.label} | ${item.detail} |`).join("\n")}
+| ${formatStatus(legacyCheck.ok)} | ${legacyCheck.label} | ${legacyCheck.detail} |
 
 ## AI 에이전트 다음 작업 후보
 
-1. Search Console 읽기 전용 스냅샷으로 색인 제외 URL과 검색 CTR을 계속 비교합니다.
-2. GA4 랜딩·계산 완료 이벤트와 B2B 후속 이벤트를 다음 측정 주기에서 비교합니다.
-3. AdSense OAuth Secret 등록 후에만 페이지 RPM·예상 수입을 수집합니다.
-4. 계산 공식·법률 기준·광고 설정은 자동 배포 금지 목록으로 유지합니다.
-5. typecheck·lint·build와 계산 회귀 테스트를 통과한 변경만 Preview 배포합니다.
+1. 레거시 도메인이 301 → https://www.abacusbox.com/으로 이전되는지 확인하고, DNS가 끊긴 경우 DNS 레코드를 복구합니다.
+2. Search Console 읽기 전용 스냅샷으로 색인 제외 URL과 검색 CTR을 계속 비교합니다.
+3. GA4 랜딩·계산 완료 이벤트와 B2B 후속 이벤트를 다음 측정 주기에서 비교합니다.
+4. AdSense OAuth Secret 등록 후에만 페이지 RPM·예상 수입을 수집합니다.
+5. 계산 공식·법률 기준·광고 설정은 자동 배포 금지 목록으로 유지합니다.
+6. typecheck·lint·build와 계산 회귀 테스트를 통과한 변경만 Preview 배포합니다.
 
 ## 안전 정책
 

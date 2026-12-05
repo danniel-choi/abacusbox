@@ -1,6 +1,6 @@
 # AI 사이트 감사 보고서
 
-- 생성 시각: 2026-12-05T11:37:37.758Z
+- 생성 시각: 2026-12-05T13:27:23.679Z
 - 감사 방식: 로컬 소스·빌드 산출물 기반 읽기 전용 점검
 - 외부 URL: https://www.abacusbox.com 응답 점검 포함
 - Google 데이터: Search Console·GA4 읽기 전용 스냅샷은 별도 수집하며, AdSense 수익·RPM은 OAuth 인증 전까지 미확인
@@ -25,17 +25,19 @@
 
 | 상태 | 항목 | 결과 |
 | --- | --- | --- |
-| PASS | 홈페이지 응답 | 200 https://www.abacusbox.com/ |
-| PASS | robots.txt 응답 | 200 https://www.abacusbox.com/robots.txt |
-| PASS | sitemap.xml 응답 | 200 https://www.abacusbox.com/sitemap.xml |
+| MANUAL | 홈페이지 응답 | 접속 확인 실패로 수동 확인 필요: fetch failed |
+| MANUAL | robots.txt 응답 | 접속 확인 실패로 수동 확인 필요: fetch failed |
+| MANUAL | sitemap.xml 응답 | 접속 확인 실패로 수동 확인 필요: fetch failed |
+| MANUAL | 레거시 도메인 301 이전 | DNS/접속 확인 필요: fetch failed |
 
 ## AI 에이전트 다음 작업 후보
 
-1. Search Console 읽기 전용 스냅샷으로 색인 제외 URL과 검색 CTR을 계속 비교합니다.
-2. GA4 랜딩·계산 완료 이벤트와 B2B 후속 이벤트를 다음 측정 주기에서 비교합니다.
-3. AdSense OAuth Secret 등록 후에만 페이지 RPM·예상 수입을 수집합니다.
-4. 계산 공식·법률 기준·광고 설정은 자동 배포 금지 목록으로 유지합니다.
-5. typecheck·lint·build와 계산 회귀 테스트를 통과한 변경만 Preview 배포합니다.
+1. 레거시 도메인이 301 → https://www.abacusbox.com/으로 이전되는지 확인하고, DNS가 끊긴 경우 DNS 레코드를 복구합니다.
+2. Search Console 읽기 전용 스냅샷으로 색인 제외 URL과 검색 CTR을 계속 비교합니다.
+3. GA4 랜딩·계산 완료 이벤트와 B2B 후속 이벤트를 다음 측정 주기에서 비교합니다.
+4. AdSense OAuth Secret 등록 후에만 페이지 RPM·예상 수입을 수집합니다.
+5. 계산 공식·법률 기준·광고 설정은 자동 배포 금지 목록으로 유지합니다.
+6. typecheck·lint·build와 계산 회귀 테스트를 통과한 변경만 Preview 배포합니다.
 
 ## 안전 정책
 
