@@ -56,6 +56,10 @@ jobs:
         if: hashFiles('.ai-reports/google-data-*.json') != ''
         run: npm run ai:revenue-report
 
+      - name: Generate Search Console reinspection queue
+        if: hashFiles('.ai-reports/google-data-*.json') != ''
+        run: npm run ai:search-console-queue
+
       - name: Upload sanitized snapshot artifact
         if: hashFiles('.ai-reports/google-data-*.json') != ''
         uses: actions/upload-artifact@v4
@@ -74,4 +78,13 @@ jobs:
           path: .ai-reports/revenue-kpi-*.md
           if-no-files-found: error
           include-hidden-files: true
+          retention-days: 30
+
+      - name: Upload Search Console reinspection queue
+        if: hashFiles('docs/search-console-reinspection-queue.md') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: search-console-queue-${{ github.run_id }}
+          path: docs/search-console-reinspection-queue.md
+          if-no-files-found: error
           retention-days: 30
