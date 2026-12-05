@@ -1040,6 +1040,7 @@ export const calculatorSeoContent: Partial<Record<CalculatorSlug, CalculatorSeoC
       }
     ],
     internalLinks: [
+      { href: "/calculators/lineage-classic-hunting-efficiency", label: "리니지 클래식 사냥 효율 계산기", text: "사냥터별 경험치·아데나·비용을 비교해 성장 계획을 세웁니다." },
       { href: "/calculators/draw-probability", label: "뽑기 확률 계산기", text: "게임 확률과 기대값을 함께 확인합니다." },
       { href: "/calculators/diablo3-gem-calculator", label: "디아블로3 보석 계산기", text: "보석 제작 재료와 비용을 계산합니다." },
       { href: "/game", label: "게임 계산기 모음", text: "게임 확률, 제작, 수수료 계산기를 함께 확인합니다." }
