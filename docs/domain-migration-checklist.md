@@ -4,7 +4,7 @@
 
 - 애플리케이션의 `SITE_URL`, canonical, robots, sitemap은 `https://www.abacusbox.com`으로 통일되어 있다.
 - 운영 `www` 사이트는 `robots.txt`에서 크롤링을 허용하고 sitemap을 지정한다.
-- 2026-12-05 13:49 KST 재점검에서도 `calc.soobin.kr`은 DNS가 해석되지 않아 애플리케이션 레벨의 실제 301 응답을 확인할 수 없다. 반면 `https://www.abacusbox.com/`은 HTTP 200으로 응답한다.
+- 2026-12-05 13:49 KST 재점검에서도 `calc.soobin.kr`은 DNS가 해석되지 않아 애플리케이션 레벨의 실제 301 응답을 확인할 수 없다. 반면 `https://www.abacusbox.com/`은 HTTP 200으로 응답한다. DNS가 복구되기 전에는 기존 도메인을 중지하면 안 된다.
 - `functions/_middleware.js`에는 기존 호스트가 이 Pages 프로젝트로 연결될 경우 모든 경로와 query string을 `www.abacusbox.com`으로 301 전환하는 규칙을 둔다.
 
 ## 외부 DNS·Search Console에서 필요한 작업
@@ -18,8 +18,8 @@
 
 ## 검증 기준
 
-- 기존 URL의 응답 상태가 301인지 확인한다.
-- `Location` 헤더가 동일 경로의 `www.abacusbox.com` URL을 가리키는지 확인한다.
+- 기존 URL의 응답 상태가 정확히 301인지 확인한다. 302·307·308 또는 404는 이전 완료로 보지 않는다.
+- `Location` 헤더가 동일 경로와 query string을 유지한 `www.abacusbox.com` URL을 가리키는지 확인한다.
 - 새 URL의 canonical이 `www.abacusbox.com`인지 확인한다.
 - Search Console URL 검사에서 이전 URL이 아닌 새 URL을 기준으로 색인 상태를 확인한다.
 
@@ -28,8 +28,7 @@
 아래 명령에서 경로는 실제로 이전에 사용하던 핵심 URL로 바꿔 확인한다. 첫 번째 응답은 `301`이어야 하며, `Location`은 동일한 경로를 유지한 `www.abacusbox.com` URL이어야 한다.
 
 ```sh
-curl -sS -I --max-redirs 0 https://calc.soobin.kr/
-curl -sS -I --max-redirs 0 https://calc.soobin.kr/calculators/net-salary
+curl -sS -I --max-redirs 0 'https://calc.soobin.kr/calculators/net-salary?utm_source=legacy-check'
 curl -sS -I https://www.abacusbox.com/calculators/net-salary
 ```
 

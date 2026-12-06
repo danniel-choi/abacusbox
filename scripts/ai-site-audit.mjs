@@ -39,16 +39,17 @@ async function checkLegacyRedirect() {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const response = await fetch(legacyUrl, { signal: controller.signal, redirect: "manual" });
+    const legacyProbe = `${legacyUrl}calculators/net-salary?utm_source=legacy-check`;
+    const response = await fetch(legacyProbe, { signal: controller.signal, redirect: "manual" });
     const location = response.headers.get("location") || "";
-    const redirectsToCanonical = response.status >= 300 && response.status < 400
-      && location.startsWith("https://www.abacusbox.com/");
+    const expectedLocation = "https://www.abacusbox.com/calculators/net-salary?utm_source=legacy-check";
+    const redirectsToCanonical = response.status === 301 && location === expectedLocation;
     return status(
       redirectsToCanonical,
       "레거시 도메인 301 이전",
       redirectsToCanonical
         ? `${response.status} ${location}`
-        : `${response.status} 응답 또는 canonical 이전 대상 불일치: ${location || "Location 없음"}`
+        : `${response.status} 응답 또는 경로·쿼리 보존 불일치: ${location || "Location 없음"}`
     );
   } catch (error) {
     return status(null, "레거시 도메인 301 이전", `DNS/접속 확인 필요: ${error instanceof Error ? error.message : String(error)}`);
