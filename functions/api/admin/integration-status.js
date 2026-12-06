@@ -37,6 +37,11 @@ export async function onRequestGet(context) {
       && String(context.env.GOOGLE_OAUTH_CLIENT_SECRET || "").trim()
       && String(context.env.GOOGLE_ADSENSE_REFRESH_TOKEN || "").trim()
   );
+  const adsenseOAuthFields = [
+    ["GOOGLE_OAUTH_CLIENT_ID", context.env.GOOGLE_OAUTH_CLIENT_ID],
+    ["GOOGLE_OAUTH_CLIENT_SECRET", context.env.GOOGLE_OAUTH_CLIENT_SECRET],
+    ["GOOGLE_ADSENSE_REFRESH_TOKEN", context.env.GOOGLE_ADSENSE_REFRESH_TOKEN]
+  ];
 
   const legacyRedirect = await checkLegacyRedirect();
 
@@ -46,6 +51,9 @@ export async function onRequestGet(context) {
       searchConsole: hasServiceAccount && hasSearchConsoleProperty,
       ga4: hasServiceAccount && hasGa4Property,
       adsenseRevenue: hasAdsenseAccount && hasAdsenseOAuth
+    },
+    adsense: {
+      missingOAuthFields: adsenseOAuthFields.filter(([, value]) => !String(value || "").trim()).map(([name]) => name)
     },
     migration: {
       legacyRedirect

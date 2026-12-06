@@ -42,6 +42,9 @@ type IntegrationStatus = {
     ga4: boolean;
     adsenseRevenue: boolean;
   };
+  adsense: {
+    missingOAuthFields: string[];
+  };
   migration: {
     legacyRedirect: {
       ready: boolean;
@@ -206,9 +209,11 @@ export function AdminAutomationClient() {
           <IntegrationCard label="AdSense 수익·RPM" ready={Boolean(integrationStatus?.google.adsenseRevenue)} />
         </div>
         {!integrationStatus?.google.adsenseRevenue && (
-          <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold leading-5 text-amber-800">
-            AdSense 수익·RPM은 OAuth Client ID, Client Secret, Refresh Token이 모두 등록된 뒤에만 측정됩니다. 현재 상태를 수익 0원으로 해석하지 않습니다.
-          </p>
+          <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold leading-5 text-amber-800">
+            <p>AdSense 수익·RPM은 OAuth 값이 모두 등록된 뒤에만 측정됩니다. 현재 상태를 수익 0원으로 해석하지 않습니다.</p>
+            <p className="mt-2 break-words">등록 필요: {(integrationStatus?.adsense.missingOAuthFields || ["확인 중"]).join(", ")}</p>
+            <p className="mt-2 text-amber-700">설정 절차: 저장소 `docs/adsense-oauth-setup.md` 참고</p>
+          </div>
         )}
         <div className="mt-4 rounded-2xl border border-line bg-paper p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
