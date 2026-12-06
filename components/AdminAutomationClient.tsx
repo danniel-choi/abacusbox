@@ -42,6 +42,12 @@ type IntegrationStatus = {
     ga4: boolean;
     adsenseRevenue: boolean;
   };
+  migration: {
+    legacyRedirect: {
+      ready: boolean;
+      status: "connected" | "misconfigured" | "unreachable";
+    };
+  };
 };
 
 const nodes = [
@@ -204,6 +210,18 @@ export function AdminAutomationClient() {
             AdSense 수익·RPM은 OAuth Client ID, Client Secret, Refresh Token이 모두 등록된 뒤에만 측정됩니다. 현재 상태를 수익 0원으로 해석하지 않습니다.
           </p>
         )}
+        <div className="mt-4 rounded-2xl border border-line bg-paper p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-extrabold text-ink">레거시 도메인 301 이전</p>
+              <p className="mt-1 text-xs font-semibold text-slate-500">calc.soobin.kr → www.abacusbox.com</p>
+            </div>
+            <StatusBadge
+              ready={Boolean(integrationStatus?.migration.legacyRedirect.ready)}
+              label={legacyRedirectLabel(integrationStatus?.migration.legacyRedirect.status)}
+            />
+          </div>
+        </div>
       </section>
 
       <section className="mt-6 rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
@@ -334,4 +352,14 @@ function IntegrationCard({ label, ready }: { label: string; ready: boolean }) {
       <p className={`mt-3 text-sm font-extrabold ${ready ? "text-brand" : "text-amber-700"}`}>{ready ? "연결됨" : "설정 대기"}</p>
     </div>
   );
+}
+
+function StatusBadge({ ready, label }: { ready: boolean; label: string }) {
+  return <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${ready ? "bg-brand/10 text-brand" : "bg-amber-100 text-amber-800"}`}>{label}</span>;
+}
+
+function legacyRedirectLabel(status: IntegrationStatus["migration"]["legacyRedirect"]["status"] | undefined) {
+  if (status === "connected") return "301 연결됨";
+  if (status === "misconfigured") return "리디렉션 설정 확인";
+  return "DNS·접속 확인 필요";
 }
