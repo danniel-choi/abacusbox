@@ -60,6 +60,10 @@ jobs:
         if: hashFiles('.ai-reports/google-data-*.json') != ''
         run: npm run ai:search-console-queue
 
+      - name: Publish measurement summary
+        if: hashFiles('.ai-reports/google-data-*.json') != ''
+        run: npm run ai:github-measurement-summary
+
       - name: Upload sanitized snapshot artifact
         if: hashFiles('.ai-reports/google-data-*.json') != ''
         uses: actions/upload-artifact@v4
