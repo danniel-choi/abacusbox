@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BlogPageClient } from "@/components/BlogPageClient";
 import type { ContentListItem } from "@/components/ContentListClient";
-import { getLatestBlogPosts } from "@/lib/content";
+import { getBlogPost, getLatestBlogPosts } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "블로그",
@@ -24,6 +25,7 @@ export default function BlogPage() {
     like_count: 0,
     author_name: "계산의정석"
   }));
+  const refinanceGuide = getBlogPost("loan-prepayment-before-refinance");
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
@@ -47,6 +49,13 @@ export default function BlogPage() {
             </a>
           ))}
         </nav>
+        {refinanceGuide && (
+          <Link href={`/blog/${refinanceGuide.slug}`} className="mt-4 block rounded-[18px] border border-brand/20 bg-brand/5 p-4 transition hover:border-brand hover:bg-white">
+            <p className="text-xs font-extrabold text-brand">금융 판단 전에 읽어볼 가이드</p>
+            <p className="mt-2 text-sm font-extrabold text-ink">{refinanceGuide.title}</p>
+            <p className="mt-1 text-xs font-semibold leading-5 text-slate-600">{refinanceGuide.excerpt}</p>
+          </Link>
+        )}
       </section>
       <BlogPageClient fallbackItems={fallbackItems} />
     </main>
