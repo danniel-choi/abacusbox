@@ -28,7 +28,7 @@ export default function BlogPage() {
   const refinanceGuide = getBlogPost("loan-prepayment-before-refinance");
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-12">
+    <main className="blog-page mx-auto max-w-6xl px-4 py-12">
       <section className="mb-8 rounded-[24px] border border-line bg-white p-5 shadow-panel" aria-labelledby="featured-blog-links">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

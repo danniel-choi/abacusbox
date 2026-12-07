@@ -180,7 +180,7 @@ export function ContentListClient({ apiPath, detailBasePath, fallbackItems, badg
               <Link
                 key={item.slug}
                 href={detailMode === "path" ? `${detailBasePath}/${encodeURIComponent(item.slug)}` : `${detailBasePath}?slug=${encodeURIComponent(item.slug)}`}
-                className="readable-content w-full max-w-full min-w-0 overflow-hidden rounded-[24px] border border-line bg-white p-6 shadow-panel transition hover:-translate-y-1 hover:border-brand hover:shadow-float"
+                className={`content-list-card readable-content w-full max-w-full min-w-0 overflow-hidden rounded-[24px] border border-line bg-white p-6 shadow-panel transition hover:-translate-y-1 hover:border-brand hover:shadow-float ${meta === "blog" ? "blog-list-card" : ""}`}
               >
                 <div className={meta === "blog" ? "grid gap-5 md:grid-cols-[220px_1fr]" : ""}>
                   {meta === "blog" && (

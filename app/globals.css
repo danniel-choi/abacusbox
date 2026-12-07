@@ -367,6 +367,57 @@ input[type="range"] {
   box-shadow: 0 18px 45px rgba(4, 7, 19, 0.11);
 }
 
+.blog-page {
+  background:
+    radial-gradient(circle at 92% 10%, rgba(38, 104, 255, 0.05), transparent 24rem),
+    radial-gradient(circle at 8% 38%, rgba(2, 181, 133, 0.05), transparent 22rem);
+}
+
+.blog-hero {
+  background:
+    radial-gradient(circle at 86% 16%, rgba(38, 104, 255, 0.3), transparent 23rem),
+    radial-gradient(circle at 12% 90%, rgba(2, 181, 133, 0.2), transparent 20rem),
+    linear-gradient(135deg, #030610 0%, #07132e 58%, #063544 100%);
+}
+
+.content-list-card,
+.blog-visual,
+.site-footer {
+  transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.blog-list-card:hover {
+  box-shadow: 0 20px 48px rgba(4, 7, 19, 0.12);
+}
+
+.blog-list-card > div > div:first-child {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.blog-article {
+  position: relative;
+}
+
+.blog-article::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.24rem;
+  background: linear-gradient(90deg, #02b585, #2668ff);
+  content: "";
+}
+
+.blog-article > .blog-visual {
+  box-shadow: 0 16px 42px rgba(4, 7, 19, 0.08);
+}
+
+.site-footer a {
+  transition: color 160ms ease;
+}
+
+.site-footer a:hover {
+  color: #ffffff;
+}
+
 @media (max-width: 767px) {
   .calculator-page-shell {
     margin-top: -2.5rem;

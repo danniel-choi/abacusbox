@@ -9,7 +9,7 @@ export function SiteFooter() {
   const { t } = useLanguage();
 
   return (
-    <footer className="mt-12 border-t border-white/10 bg-ink sm:mt-16">
+    <footer className="site-footer mt-12 border-t border-white/10 bg-ink sm:mt-16">
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="mb-4">
           <VisitorCounter />

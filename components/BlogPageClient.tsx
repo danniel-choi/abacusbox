@@ -10,7 +10,7 @@ export function BlogPageClient({ fallbackItems }: { fallbackItems: ContentListIt
 
   return (
     <>
-      <section className="rounded-[28px] bg-ink px-6 py-10 text-white shadow-panel">
+      <section className="blog-hero rounded-[28px] px-6 py-10 text-white shadow-panel md:px-8 md:py-12">
         <p className="text-sm font-extrabold text-brand">{t("blog.contentHub")}</p>
         <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{t("blog.title")}</h1>
         <p className="mt-4 max-w-3xl text-base font-medium leading-7 text-white/70">{t("blog.description")}</p>

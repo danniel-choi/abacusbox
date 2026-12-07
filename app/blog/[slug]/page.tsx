@@ -102,7 +102,7 @@ export default async function BlogPostPage({ params }: Props) {
   return (
     <main className="mx-auto w-full max-w-4xl min-w-0 px-4 py-8 sm:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <article className="readable-content w-full max-w-full min-w-0 overflow-hidden rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
+      <article className="blog-article readable-content w-full max-w-full min-w-0 overflow-hidden rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
         <LocalizedBlogHeader post={post} />
 
         {linkedCalculator && (
@@ -206,7 +206,7 @@ export default async function BlogPostPage({ params }: Props) {
 
 function BlogVisualBlock({ visual }: { visual: BlogVisual }) {
   return (
-    <section className="mt-7 overflow-hidden rounded-[24px] border border-line bg-paper">
+    <section className="blog-visual mt-7 overflow-hidden rounded-[24px] border border-line bg-paper">
       <div className="grid gap-0 lg:grid-cols-[1fr_1.12fr]">
         <div className="bg-ink p-5 text-white sm:p-6">
           <p className="text-sm font-extrabold text-brand">요약 이미지</p>
