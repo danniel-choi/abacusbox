@@ -5599,7 +5599,7 @@ export const calculators: CalculatorConfig[] = [
     slug: "bmi",
     title: "BMI 계산기",
     description: "키와 몸무게를 기준으로 BMI 지수와 비만도 구간을 계산합니다.",
-    category: "금융",
+    category: "생활",
     keywords: ["BMI 계산기", "비만도 계산", "체질량지수"],
     badge: "건강 지표",
     audience: "체중 관리 사용자, 건강 정보 확인 사용자",
