@@ -100,8 +100,15 @@ export default async function BlogPostPage({ params }: Props) {
   };
 
   return (
-    <main className="mx-auto w-full max-w-4xl min-w-0 px-4 py-8 sm:py-12">
+    <main className="blog-detail-page mx-auto w-full max-w-4xl min-w-0 px-4 py-8 sm:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <nav className="page-breadcrumb mb-5 flex flex-wrap items-center gap-2 text-sm font-bold text-slate-500" aria-label="현재 위치">
+        <Link href="/" className="transition hover:text-brand">홈</Link>
+        <span aria-hidden="true" className="text-slate-300">/</span>
+        <Link href="/blog" className="transition hover:text-brand">블로그</Link>
+        <span aria-hidden="true" className="text-slate-300">/</span>
+        <span className="max-w-[min(70vw,34rem)] truncate text-ink">{post.title}</span>
+      </nav>
       <article className="blog-article readable-content w-full max-w-full min-w-0 overflow-hidden rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
         <LocalizedBlogHeader post={post} />
 

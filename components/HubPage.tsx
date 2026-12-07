@@ -54,9 +54,14 @@ export function HubPage({ hub }: { hub: HubContent }) {
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
+    <main className="hub-page mx-auto max-w-6xl px-4 py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+      <nav className="page-breadcrumb mb-5 flex flex-wrap items-center gap-2 text-sm font-bold text-slate-500" aria-label="현재 위치">
+        <Link href="/" className="transition hover:text-brand">홈</Link>
+        <span aria-hidden="true" className="text-slate-300">/</span>
+        <span className="text-ink">{localizedHub.title}</span>
+      </nav>
       <section className="hub-hero rounded-[28px] bg-ink px-6 py-10 text-white shadow-panel md:px-8 md:py-12">
         <p className="text-sm font-extrabold text-brand">{localizedHub.eyebrow}</p>
         <h1 className="mt-3 text-3xl font-extrabold leading-tight md:text-5xl">{localizedHub.title}</h1>

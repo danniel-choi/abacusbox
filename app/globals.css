@@ -378,6 +378,17 @@ input[type="range"] {
     radial-gradient(circle at 8% 38%, rgba(2, 181, 133, 0.05), transparent 22rem);
 }
 
+.hub-page,
+.blog-detail-page {
+  background:
+    radial-gradient(circle at 94% 12%, rgba(38, 104, 255, 0.04), transparent 22rem),
+    radial-gradient(circle at 6% 42%, rgba(2, 181, 133, 0.04), transparent 20rem);
+}
+
+.page-breadcrumb {
+  min-height: 2rem;
+}
+
 .blog-hero {
   background:
     radial-gradient(circle at 86% 16%, rgba(38, 104, 255, 0.3), transparent 23rem),
