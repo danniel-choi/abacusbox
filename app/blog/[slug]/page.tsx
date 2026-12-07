@@ -98,10 +98,20 @@ export default async function BlogPostPage({ params }: Props) {
     },
     mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`
   };
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "홈", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "블로그", item: `${SITE_URL}/blog` },
+      { "@type": "ListItem", position: 3, name: post.title, item: `${SITE_URL}/blog/${post.slug}` }
+    ]
+  };
 
   return (
     <main className="blog-detail-page mx-auto w-full max-w-4xl min-w-0 px-4 py-8 sm:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <nav className="page-breadcrumb mb-5 flex flex-wrap items-center gap-2 text-sm font-bold text-slate-500" aria-label="현재 위치">
         <Link href="/" className="transition hover:text-brand">홈</Link>
         <span aria-hidden="true" className="text-slate-300">/</span>
