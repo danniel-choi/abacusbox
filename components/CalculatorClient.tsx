@@ -591,11 +591,11 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
 
   return (
     <div className="calculator-workspace grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-      <form className="min-w-0 overflow-hidden rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
+      <form aria-labelledby="calculator-input-panel-title" className="min-w-0 overflow-hidden rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
         <div className="mb-6 flex items-center justify-between">
           <div>
             <p className="text-sm font-extrabold text-brand">{t("calculator.inputEyebrow")}</p>
-            <h2 className="mt-1 text-xl font-extrabold text-ink sm:text-2xl">{t("calculator.inputTitle")}</h2>
+            <h2 id="calculator-input-panel-title" className="mt-1 text-xl font-extrabold text-ink sm:text-2xl">{t("calculator.inputTitle")}</h2>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -826,12 +826,12 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
         </div>
       </form>
 
-      <section ref={resultRef} className="min-w-0 overflow-hidden rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
+      <section ref={resultRef} aria-labelledby="calculator-result-panel-title" className="min-w-0 overflow-hidden rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
         <div className="rounded-[18px] bg-ink p-5 text-white">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-sm font-extrabold text-brand">{t("calculator.resultEyebrow")}</p>
-              <h2 className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">{result.headline}</h2>
+            <h2 id="calculator-result-panel-title" aria-live="polite" className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">{result.headline}</h2>
             </div>
             <button
               type="button"
