@@ -1,10 +1,10 @@
 # AI 사이트 감사 보고서
 
-- 생성 시각: 2026-12-05T13:27:23.679Z
+- 생성 시각: 2026-12-07T03:39:27.407Z
 - 감사 방식: 로컬 소스·빌드 산출물 기반 읽기 전용 점검
 - 외부 URL: https://www.abacusbox.com 응답 점검 포함
 - Google 데이터: Search Console·GA4 읽기 전용 스냅샷은 별도 수집하며, AdSense 수익·RPM은 OAuth 인증 전까지 미확인
-- 결과: 10 PASS / 0 FAIL / 0 MANUAL
+- 결과: 13 PASS / 0 FAIL / 0 MANUAL
 
 ## 점검 결과
 
@@ -17,6 +17,9 @@
 | PASS | robots sitemap 연결 | robots.ts의 sitemap 경로 확인 |
 | PASS | canonical 호스트 고정 | 운영 canonical을 www 호스트로 고정 |
 | PASS | 기본 robots 정책 | layout.tsx index/follow 확인 |
+| PASS | AdSense 공통 스크립트 | 공통 레이아웃에서 식별자 기반 1회 로더 확인 |
+| PASS | AdSense 중복 push 방지 | 광고 슬롯별 push 가드 확인 |
+| PASS | 광고 구분 표시 | 광고 라벨과 placement 메타데이터 확인 |
 | PASS | 홈페이지 H1 | app/page.tsx의 H1 존재 여부 |
 | PASS | 홈페이지 내부 링크 | 계산기·웹툴 링크 확인 |
 | PASS | 빌드 sitemap 결과 | out/sitemap.xml 확인 |

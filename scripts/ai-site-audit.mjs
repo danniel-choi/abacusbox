@@ -63,6 +63,8 @@ const sitemapSource = await read("app/sitemap.ts");
 const sitemapFunction = await read("functions/sitemap.xml.js");
 const robotsSource = await read("app/robots.ts");
 const layoutSource = await read("app/layout.tsx");
+const adsenseLoaderSource = await read("components/AdSenseLoader.tsx");
+const adsenseAdSource = await read("components/AdSenseAd.tsx");
 const homeSource = await read("app/page.tsx");
 const constantsSource = await read("lib/constants.ts");
 const generatedSitemap = await read("out/sitemap.xml");
@@ -75,6 +77,9 @@ const checks = [
   status(robotsSource.includes("/sitemap.xml"), "robots sitemap 연결", "robots.ts의 sitemap 경로 확인"),
   status(constantsSource.includes('SITE_URL = "https://www.abacusbox.com"'), "canonical 호스트 고정", "운영 canonical을 www 호스트로 고정"),
   status(layoutSource.includes('index: true') && layoutSource.includes('follow: true'), "기본 robots 정책", "layout.tsx index/follow 확인"),
+  status(layoutSource.includes("<AdSenseLoader />") && adsenseLoaderSource.includes("ADSENSE_SCRIPT_ID"), "AdSense 공통 스크립트", "공통 레이아웃에서 식별자 기반 1회 로더 확인"),
+  status(adsenseAdSource.includes("calcruleAdPushed") && adsenseAdSource.includes("window.adsbygoogle.push"), "AdSense 중복 push 방지", "광고 슬롯별 push 가드 확인"),
+  status(adsenseAdSource.includes('aria-label="광고"') && adsenseAdSource.includes("data-ad-placement"), "광고 구분 표시", "광고 라벨과 placement 메타데이터 확인"),
   status(/<h1[\s>]/.test(homeSource), "홈페이지 H1", "app/page.tsx의 H1 존재 여부"),
   status(homeSource.includes("/calculators") && homeSource.includes("/toolbox"), "홈페이지 내부 링크", "계산기·웹툴 링크 확인"),
   status(generatedSitemap ? !generatedSitemap.includes("<lastmod>") : null, "빌드 sitemap 결과", generatedSitemap ? "out/sitemap.xml 확인" : "빌드 산출물 없음")
