@@ -44,7 +44,7 @@
 
 ## 미완료·외부 계정 의존 항목
 
-- `calc.soobin.kr`은 DNS가 해석되지 않아 실제 301 응답을 확인하지 못했다.
+- 2026-12-07 Cloudflare `soobin.kr` 존에 `calc.soobin.kr → calcrule.pages.dev` CNAME을 복구했고, 외부 `curl` 검증에서 핵심 계산기 URL의 HTTP 301 및 경로·query string 보존을 확인했다.
 - Search Console 사이트맵 제출 쓰기 요청은 서비스 계정 기준 HTTP 403이며, 수동 재검사·색인 생성 요청 성공으로 기록하지 않았다.
 - URL 검사 13개 중 홈페이지 1개만 색인 판정이고 12개는 미색인·중복·미발견 상태다.
 - AdSense OAuth Client ID·Secret·Refresh Token이 없어 예상 수입과 RPM을 확인하지 못했다.
@@ -52,8 +52,8 @@
 
 ## 사용자가 직접 확인할 항목
 
-1. `calc.soobin.kr` DNS를 기존 서버 또는 Cloudflare Pages에 연결한다.
-2. 기존 핵심 URL이 동일 경로의 `www.abacusbox.com` URL로 HTTP 301 응답하는지 확인한다.
+1. 기존 핵심 URL의 301 응답을 주기적으로 모니터링한다.
+2. Search Console에서 새 도메인 URL을 기준으로 핵심 페이지 재검사를 요청한다.
 3. 기존·신규 도메인을 Search Console에 등록하고 주소 변경 절차를 검토한다.
 4. Search Console에서 리니지 축캐·MBTI·최저임금·실수령액 순으로 URL 재검사를 요청한다.
 5. AdSense OAuth 세 가지 Secret을 배포 환경에 등록한다.

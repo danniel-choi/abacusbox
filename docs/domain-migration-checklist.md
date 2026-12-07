@@ -4,12 +4,12 @@
 
 - 애플리케이션의 `SITE_URL`, canonical, robots, sitemap은 `https://www.abacusbox.com`으로 통일되어 있다.
 - 운영 `www` 사이트는 `robots.txt`에서 크롤링을 허용하고 sitemap을 지정한다.
-- 2026-12-05 13:49 KST 재점검에서도 `calc.soobin.kr`은 DNS가 해석되지 않아 애플리케이션 레벨의 실제 301 응답을 확인할 수 없다. 반면 `https://www.abacusbox.com/`은 HTTP 200으로 응답한다. DNS가 복구되기 전에는 기존 도메인을 중지하면 안 된다.
+- 2026-12-07 13:54 KST Cloudflare `soobin.kr` 존에 `CNAME calc.soobin.kr → calcrule.pages.dev`를 생성했다. 외부 검증에서 계산기 URL이 HTTP 301로 응답하고, `Location`이 동일 경로·query string을 유지한 `www.abacusbox.com` URL을 가리키는 것을 확인했다.
 - `functions/_middleware.js`에는 기존 호스트가 이 Pages 프로젝트로 연결될 경우 모든 경로와 query string을 `www.abacusbox.com`으로 301 전환하는 규칙을 둔다.
 
 ## 외부 DNS·Search Console에서 필요한 작업
 
-1. `calc.soobin.kr` DNS를 기존 호스팅 또는 Cloudflare Pages에 다시 연결한다.
+1. `calc.soobin.kr` DNS와 Pages custom domain 연결 상태를 주기적으로 확인한다.
 2. 기존 도메인 루트와 주요 계산기 URL이 새 도메인의 대응 경로로 301 응답하는지 확인한다.
 3. 기존 도메인과 새 도메인을 Search Console에 등록하고, 가능한 경우 주소 변경 절차를 진행한다.
 4. 새 도메인의 `https://www.abacusbox.com/sitemap.xml`을 제출한다.
@@ -34,4 +34,4 @@ curl -sS -I https://www.abacusbox.com/calculators/net-salary
 
 검증이 끝나면 기존 도메인과 새 도메인의 Search Console 속성을 모두 확인하고, 도메인 이전을 적용한 경우 새 sitemap을 다시 제출한다. DNS가 해석되지 않거나 기존 URL이 `404`·`200`으로 직접 제공되면 301 이전 신호가 전달되지 않은 상태다.
 
-DNS를 복구하거나 기존 도메인을 이 Pages 프로젝트에 연결하지 않으면 이 저장소의 middleware만으로 Google에 이전 신호를 전달할 수 없다.
+현재 DNS와 Pages custom domain 연결은 복구되었으며, middleware와 함께 Google에 이전 신호를 전달할 수 있는 상태다. 리디렉션은 최소 1년 이상 유지한다.
