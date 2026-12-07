@@ -57,7 +57,7 @@ export function HubPage({ hub }: { hub: HubContent }) {
     <main className="mx-auto max-w-6xl px-4 py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
-      <section className="rounded-[28px] bg-ink px-6 py-10 text-white shadow-panel">
+      <section className="hub-hero rounded-[28px] bg-ink px-6 py-10 text-white shadow-panel md:px-8 md:py-12">
         <p className="text-sm font-extrabold text-brand">{localizedHub.eyebrow}</p>
         <h1 className="mt-3 text-3xl font-extrabold leading-tight md:text-5xl">{localizedHub.title}</h1>
         <p className="mt-4 max-w-3xl text-sm font-medium leading-7 text-white/72 md:text-base">{localizedHub.description}</p>

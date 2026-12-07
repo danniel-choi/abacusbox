@@ -118,7 +118,7 @@ export function CalculatorDirectoryClient({
   const visible = compact ? filtered.slice(0, 9) : filtered;
 
   return (
-    <section className="rounded-[28px] border border-line bg-white p-6 shadow-panel">
+    <section className="calculator-directory-panel rounded-[28px] border border-line bg-white p-6 shadow-panel md:p-7">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-sm font-extrabold text-brand">{t("directory.eyebrow")}</p>
@@ -457,7 +457,7 @@ function CalculatorCard({ calculator }: { calculator: CalculatorConfig }) {
   return (
     <Link
       href={`/calculators/${calculator.slug}`}
-      className="rounded-[20px] border border-line bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-brand hover:shadow-float"
+      className="directory-card rounded-[22px] border border-line bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-brand hover:shadow-float"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">

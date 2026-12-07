@@ -10,7 +10,7 @@ export function LocalizedDirectoryIntro() {
       ? { eyebrow: "CALCULATORS", title: "すべての計算機", description: "労務、金融、税金、健康、日常、生活、ゲーム、占い、ビジネス、数学ツールを検索とフィルターで探せます。" }
       : { eyebrow: "CALCULATORS", title: "전체 계산기", description: "노무, 금융, 절세, 건강, 일상 도구, 생활, 게임, 사주, 사업 계산기와 수학 도구를 그룹별로 정리하고 검색과 필터로 바로 찾을 수 있게 구성했습니다." };
   return (
-    <section className="rounded-[28px] bg-ink px-6 py-10 text-white shadow-panel">
+    <section className="directory-hero rounded-[28px] bg-ink px-6 py-10 text-white shadow-panel md:px-8 md:py-12">
       <p className="text-sm font-extrabold text-brand">{copy.eyebrow}</p>
       <h1 className="mt-3 text-3xl font-extrabold md:text-5xl">{copy.title}</h1>
       <p className="mt-4 max-w-3xl text-sm font-medium leading-7 text-white/72 md:text-base">{copy.description}</p>

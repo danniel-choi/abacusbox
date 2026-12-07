@@ -347,6 +347,26 @@ input[type="range"] {
   box-shadow: 0 0 0 4px rgba(2, 181, 133, 0.11);
 }
 
+.directory-hero,
+.hub-hero {
+  background:
+    radial-gradient(circle at 86% 16%, rgba(38, 104, 255, 0.3), transparent 23rem),
+    radial-gradient(circle at 12% 90%, rgba(2, 181, 133, 0.2), transparent 20rem),
+    linear-gradient(135deg, #030610 0%, #07132e 58%, #063544 100%);
+}
+
+.calculator-directory-panel {
+  box-shadow: 0 22px 70px rgba(4, 7, 19, 0.08);
+}
+
+.directory-card {
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.directory-card:hover {
+  box-shadow: 0 18px 45px rgba(4, 7, 19, 0.11);
+}
+
 @media (max-width: 767px) {
   .calculator-page-shell {
     margin-top: -2.5rem;
