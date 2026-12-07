@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack && node scripts/write-pages-routes.mjs",
+    "inventory": "npm run build && node scripts/generate-inventory.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "npx next typegen && tsc --noEmit",
