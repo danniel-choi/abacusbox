@@ -152,3 +152,5 @@ URL 검사 결과:
 
 2026-12-05 13:55 KST 사이트맵 쓰기 권한 재확인: `https://www.abacusbox.com/sitemap.xml` 제출 요청은 HTTP 403과 `User does not have sufficient permission for site 'https://www.abacusbox.com/'` 응답으로 실패했다. 읽기 전용 Search Console 조회와 사이트맵 상태 확인은 가능하지만, 현재 서비스 계정에는 제출 쓰기 권한이 없다. 따라서 사이트맵 제출·색인 생성 요청 성공으로 기록하지 않으며, Search Console 속성에 서비스 계정을 소유자 또는 전체 권한으로 추가한 뒤 재시도한다.
 
+2026-12-07 18:15 KST 최신 읽기 전용 스냅샷(2026-11-09~12-06): Search Console 클릭 2회·노출 24회, GA4 세션 278·활성 사용자 244·페이지 조회 1,691로 확인됐다. 이벤트는 `ad_slot_view` 317·`calculator_view` 220·`calculator_start` 210·`calculator_complete` 96·`calculator_result_view` 52·`calculator_next_action_click` 1·`share_prompt_click` 1이었다. 리니지 클래식 축캐 계산기가 세션 167·페이지 조회 1,174로 가장 큰 랜딩이었다. Search Console sitemap 상태는 마지막 제출·다운로드 기록이 있고 오류 0·경고 0이었다. URL 검사 13개 중 홈페이지 1개만 색인 판정이며, 12개는 크롤링 후 미색인·apex canonical 선택·미발견 상태로 남아 있다. AdSense OAuth가 미설정되어 예상 수입·페이지 RPM은 확인하지 않았다. 이 수치는 매출이나 사용자 단위 전환율을 의미하지 않는다.
+
