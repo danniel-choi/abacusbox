@@ -39,9 +39,33 @@ async function getAccessToken() {
   return (await response.json()).access_token;
 }
 
+async function getSearchConsolePermission(token) {
+  const response = await fetch("https://www.googleapis.com/webmasters/v3/sites", {
+    headers: { authorization: `Bearer ${token}` }
+  });
+  if (!response.ok) throw new Error(`Search Console sites HTTP ${response.status}`);
+  const body = await response.json();
+  const sites = Array.isArray(body.siteEntry) ? body.siteEntry : [];
+  const target = new URL(siteUrl);
+  const host = target.hostname.replace(/^www\./, "");
+  const candidates = new Set([
+    siteUrl,
+    siteUrl.replace(/\/$/, ""),
+    `https://${host}`,
+    `https://${host}/`,
+    `sc-domain:${host}`
+  ]);
+  return sites.find((site) => candidates.has(site.siteUrl)) || null;
+}
+
 async function submit() {
   if (!siteUrl || !credentials.client_email || !credentials.private_key) throw new Error("Google Search Console 제출 설정이 없습니다.");
   const token = await getAccessToken();
+  const property = await getSearchConsolePermission(token);
+  if (!property) throw new Error(`Search Console 속성을 찾을 수 없습니다: ${siteUrl}`);
+  if (property.permissionLevel !== "siteOwner") {
+    throw new Error(`사이트맵 제출에는 Owner 권한이 필요합니다. 현재 권한: ${property.permissionLevel || "unknown"}`);
+  }
   const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/sitemaps/${encodeURIComponent(sitemapUrl)}`;
   const response = await fetch(endpoint, { method: "PUT", headers: { authorization: `Bearer ${token}` } });
   if (!response.ok) {
