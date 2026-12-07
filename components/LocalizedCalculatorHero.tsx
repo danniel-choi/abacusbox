@@ -31,7 +31,7 @@ export function LocalizedCalculatorHero({ calculator }: { calculator: HeroCalcul
   const checkpoint = calculator.checkpoints[0] || (locale === "ko" ? "입력 기준을 확인하세요." : locale === "en" ? "Review the input assumptions." : "入力条件を確認してください。 ");
 
   return (
-    <section className="bg-ink text-white">
+    <section className="calculator-hero bg-ink text-white">
       <div className="mx-auto max-w-6xl px-4 pb-12 pt-8">
         <nav className="text-sm font-semibold text-white/56">
           <Link href="/" className="hover:text-brand">{copy.home}</Link>

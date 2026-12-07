@@ -590,8 +590,8 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-      <form className="min-w-0 overflow-hidden rounded-[20px] border border-line bg-white p-5 shadow-float sm:p-6">
+    <div className="calculator-workspace grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+      <form className="min-w-0 overflow-hidden rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
         <div className="mb-6 flex items-center justify-between">
           <div>
             <p className="text-sm font-extrabold text-brand">{t("calculator.inputEyebrow")}</p>
@@ -826,7 +826,7 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
         </div>
       </form>
 
-      <section ref={resultRef} className="min-w-0 overflow-hidden rounded-[20px] border border-line bg-white p-5 shadow-float sm:p-6">
+      <section ref={resultRef} className="min-w-0 overflow-hidden rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
         <div className="rounded-[18px] bg-ink p-5 text-white">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>

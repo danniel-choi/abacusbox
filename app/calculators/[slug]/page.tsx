@@ -235,7 +235,7 @@ export default async function CalculatorPage({ params }: Props) {
         }}
       />
 
-      <div className="mx-auto -mt-10 max-w-6xl px-4">
+      <div className="calculator-page-shell relative z-10 mx-auto -mt-14 max-w-6xl px-4">
         <Suspense fallback={<div className="rounded-[20px] border border-line bg-white p-6 shadow-panel"><LocalizedCalculatorCopy id="loading" /></div>}>
           <CalculatorClient slug={calculator.slug} />
         </Suspense>
