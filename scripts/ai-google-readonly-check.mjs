@@ -100,8 +100,14 @@ async function run() {
       `https://${host}/`,
       `sc-domain:${host}`
     ]);
-    const matched = sites.some((site) => candidates.has(site.siteUrl));
-    results.push(["Search Console", matched ? "PASS" : "REVIEW", `접근 가능, 대상 속성 ${matched ? "확인" : "미확인"}`]);
+    const matchedSite = sites.find((site) => candidates.has(site.siteUrl));
+    const matched = Boolean(matchedSite);
+    const permission = matchedSite?.permissionLevel || "unknown";
+    results.push([
+      "Search Console",
+      matched ? "PASS" : "REVIEW",
+      `접근 가능, 대상 속성 ${matched ? "확인" : "미확인"}${matched ? `, 권한 ${permission}` : ""}`
+    ]);
   } catch (error) {
     results.push(["Search Console", "FAIL", error.message]);
   }

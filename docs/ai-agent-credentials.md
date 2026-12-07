@@ -65,4 +65,4 @@ npm run ai:adsense-oauth
 
 값을 설정한 뒤 `npm run ai:credentials-check`를 실행하면 원문을 출력하지 않고 JSON 구조, 속성 URL, GA4 숫자 Property ID, AdSense 계정 ID 형식만 검사합니다.
 
-사이트맵 재제출은 읽기 전용 조회와 별개의 외부 쓰기 작업입니다. 현재 서비스 계정으로 `ai:submit-sitemap`을 실행했을 때 Search Console API가 HTTP 403을 반환했으므로, 속성의 사이트맵 제출 권한을 확인한 뒤 명시적으로 외부 쓰기를 다시 실행해야 합니다.
+사이트맵 재제출은 읽기 전용 조회와 별개의 외부 쓰기 작업입니다. 2026-12-07 재점검에서 서비스 계정은 Search Console 속성에 `siteFullUser`로 접근했지만 `ai:submit-sitemap`은 HTTP 403을 반환했습니다. Google은 사이트맵 제출에 Owner 권한을 요구하므로, Search Console의 **설정 → 사용자 및 권한**에서 `abacusbox@abacusbox.iam.gserviceaccount.com`을 Owner로 추가한 뒤 명시적으로 외부 쓰기를 다시 실행해야 합니다.
