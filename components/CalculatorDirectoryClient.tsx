@@ -363,12 +363,15 @@ function MobileFilterSheet({
         onClick={onClose}
       />
       <div
-        className={`absolute inset-x-0 bottom-0 rounded-t-[28px] bg-white p-5 shadow-2xl transition-transform duration-300 ${open ? "translate-y-0" : "translate-y-full"}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="calculator-filter-title"
+        className={`absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl transition-transform duration-300 ${open ? "translate-y-0" : "translate-y-full"}`}
       >
         <div className="mx-auto mb-4 h-1.5 w-14 rounded-full bg-slate-200" />
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h3 className="text-lg font-extrabold text-ink">{t("directory.filter")}</h3>
+            <h3 id="calculator-filter-title" className="text-lg font-extrabold text-ink">{t("directory.filter")}</h3>
             <p className="mt-1 text-xs font-semibold text-slate-500">{t("directory.filterDescription")}</p>
           </div>
           <button

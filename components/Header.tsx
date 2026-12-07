@@ -91,7 +91,7 @@ export function Header() {
         className={`site-mobile-menu fixed inset-0 z-[100] bg-ink md:hidden ${open ? "block" : "hidden"}`}
       >
         <aside className="fixed inset-0 h-dvh w-full overflow-y-auto bg-[#040713]">
-          <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-8 px-4 py-5 sm:px-6">
+          <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-8 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6">
             <div className="flex items-center justify-between">
               <Logo inverted />
 
