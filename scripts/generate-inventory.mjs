@@ -17,9 +17,19 @@ const blogUrls = urls.filter((url) => new URL(url).pathname.startsWith("/blog/")
 const declaredSlugBlock = calculatorSource.match(/export type CalculatorSlug =([\s\S]*?);/u)?.[1] || "";
 const declaredSlugs = [...declaredSlugBlock.matchAll(/"([^"]+)"/gu)].map((match) => match[1]);
 const categoryCounts = new Map();
-const calculatorEntryPattern = /slug:\s*"([^"]+)"[\s\S]{0,1600}?category:\s*"([^"]+)"/gu;
+const calculatorEntryPattern = /slug:\s*"([^"]+)"[\s\S]{0,400}?category:\s*"([^"]+)"/gu;
 for (const match of calculatorSource.matchAll(calculatorEntryPattern)) {
   categoryCounts.set(match[2], (categoryCounts.get(match[2]) || 0) + 1);
+}
+const sajuStart = calculatorSource.indexOf("const sajuCalculators");
+const astronomyStart = calculatorSource.indexOf("const astronomyCalculators");
+const sajuCalculatorBlock = sajuStart >= 0 && astronomyStart > sajuStart
+  ? calculatorSource.slice(sajuStart, astronomyStart)
+  : "";
+const generatedSajuCount = (sajuCalculatorBlock.match(/makeSajuCalculator\(/gu) || []).length
+  + (sajuCalculatorBlock.match(/makeAnnualFortuneCalculator\(/gu) || []).length;
+if (generatedSajuCount > 0) {
+  categoryCounts.set("사주", (categoryCounts.get("사주") || 0) + generatedSajuCount);
 }
 
 const generatedAt = new Intl.DateTimeFormat("ko-KR", {
