@@ -44,6 +44,21 @@ h3 {
   padding-inline: 1rem;
 }
 
+.site-header {
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.site-nav {
+  scrollbar-width: none;
+}
+
+.home-gradient-text {
+  background: linear-gradient(100deg, #7ff5d0 0%, #55b7ff 55%, #bca8ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .section-shell {
   padding-block: 3rem;
 }
@@ -284,9 +299,13 @@ input[type="range"] {
 
 .home-hero {
   background:
-    radial-gradient(circle at 82% 22%, rgba(38, 104, 255, 0.26), transparent 24rem),
-    radial-gradient(circle at 18% 88%, rgba(2, 181, 133, 0.18), transparent 22rem),
-    linear-gradient(135deg, #040713 0%, #081333 58%, #062c3a 100%);
+    radial-gradient(circle at 84% 18%, rgba(38, 104, 255, 0.35), transparent 27rem),
+    radial-gradient(circle at 16% 92%, rgba(2, 181, 133, 0.24), transparent 24rem),
+    linear-gradient(135deg, #030610 0%, #07132e 54%, #063544 100%);
+}
+
+.home-eyebrow {
+  box-shadow: 0 0 40px rgba(2, 181, 133, 0.08);
 }
 
 .home-feature-panel {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 import { Logo } from "@/components/Logo";
 import { HomeFormulaCalculator } from "@/components/HomeFormulaCalculator";
@@ -25,6 +25,7 @@ const navItems: { href: string; labelKey: TranslationKey }[] = [
 export function Header() {
   const [open, setOpen] = useState(false);
   const { t } = useLanguage();
+  const pathname = usePathname();
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -46,18 +47,18 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-ink/95 shadow-[0_12px_32px_rgba(4,7,19,0.32)] backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-3 py-3 sm:px-4 sm:py-4">
-          <Logo inverted />
+      <header className="site-header sticky top-0 z-50 border-b border-line/80 bg-white/90 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-3 sm:px-5 sm:py-3.5">
+          <Logo />
 
           <CalculatorHeaderSearch className="hidden min-w-[240px] max-w-sm flex-1 lg:block" />
 
-          <nav className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 p-2 md:flex">
+          <nav className="site-nav hidden items-center gap-1 rounded-2xl border border-line bg-paper/70 p-1 md:flex">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-full border border-brand/50 bg-white px-5 py-2.5 text-sm font-extrabold text-ink shadow-[0_6px_18px_rgba(255,255,255,0.12)] transition hover:-translate-y-0.5 hover:border-brand hover:bg-brand hover:text-white"
+                className={`rounded-xl px-3.5 py-2 text-sm font-extrabold transition ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "bg-ink text-white shadow-sm" : "text-slate-600 hover:bg-white hover:text-ink"}`}
               >
                 {t(item.labelKey)}
               </Link>
@@ -72,7 +73,7 @@ export function Header() {
               aria-expanded={open}
               aria-controls="mobile-menu-drawer"
               onClick={() => setOpen(true)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-brand/40 bg-white text-ink transition hover:border-brand hover:bg-brand hover:text-white"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-ink text-white shadow-sm transition hover:bg-brand"
             >
               <span className="sr-only">{t("menu.open")}</span>
               <span aria-hidden="true" className="relative block h-5 w-6">
@@ -87,7 +88,7 @@ export function Header() {
 
       <div
         id="mobile-menu-drawer"
-        className={`fixed inset-0 z-[100] bg-[#040713] md:hidden ${open ? "block" : "hidden"}`}
+        className={`site-mobile-menu fixed inset-0 z-[100] bg-ink md:hidden ${open ? "block" : "hidden"}`}
       >
         <aside className="fixed inset-0 h-dvh w-full overflow-y-auto bg-[#040713]">
           <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-8 px-4 py-5 sm:px-6">

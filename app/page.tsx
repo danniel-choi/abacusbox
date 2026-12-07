@@ -67,14 +67,18 @@ export default function HomePage() {
   return (
     <main className="home-page pb-4">
       <section className="home-hero bg-ink text-white">
-        <div className="page-shell grid gap-10 pb-14 pt-10 md:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] md:items-center md:pb-20 md:pt-14">
+        <div className="page-shell grid gap-10 pb-14 pt-10 md:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] md:items-center md:pb-20 md:pt-16">
           <div className="max-w-3xl">
-            <p className="mb-4 inline-flex rounded-full border border-white/12 bg-white/6 px-4 py-2 text-sm font-bold text-brand">
+            <p className="home-eyebrow mb-5 inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/10 px-4 py-2 text-xs font-black uppercase tracking-[0.12em] text-brand">
+              <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_0_4px_rgba(2,181,133,0.16)]" />
               {interpolate(t("home.heroBadge"), { year: legalStandards.year, count: calculators.length })}
             </p>
-            <h1 className="max-w-3xl text-[clamp(2.15rem,10vw,3.75rem)] font-extrabold leading-tight md:text-6xl">계산의정석</h1>
+            <h1 className="max-w-3xl text-[clamp(2.35rem,9vw,4.5rem)] font-extrabold leading-[1.08] tracking-[-0.06em] md:text-7xl">
+              필요한 계산을<br />
+              <span className="home-gradient-text">정확하고 쉽게.</span>
+            </h1>
             <p className="mt-4 max-w-2xl text-base font-medium leading-7 text-white/68 md:mt-5 md:text-lg md:leading-8">
-              {t("footer.description")}
+              계산의정석은 급여·금융·세금·건강·사업에 필요한 계산을 한곳에서 제공하고, 결과를 이해할 수 있는 기준과 설명까지 함께 보여드립니다.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="#directory" className="min-h-12 w-full rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#029b72] sm:w-auto">
