@@ -48,6 +48,10 @@ h3 {
   transition: background-color 180ms ease, box-shadow 180ms ease;
 }
 
+.home-formula-key {
+  height: 2.75rem;
+}
+
 .site-nav {
   scrollbar-width: none;
 }
@@ -128,6 +132,27 @@ input[type="range"] {
   select,
   textarea {
     font-size: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .home-formula-dialog {
+    scrollbar-width: thin;
+  }
+
+  .home-formula-expression {
+    height: clamp(3.5rem, 8vh, 4.5rem);
+    font-size: clamp(1.2rem, 5vw, 1.6rem);
+  }
+
+  .home-formula-keypad {
+    gap: clamp(0.5rem, 2.4vw, 0.75rem);
+  }
+
+  .home-formula-key {
+    height: clamp(3.4rem, 8.5vh, 5rem);
+    border-radius: 1.25rem;
+    font-size: clamp(1rem, 4.5vw, 1.35rem);
   }
 }
 

@@ -196,7 +196,7 @@ export function HomeFormulaCalculator({ trigger = "desktop" }: { trigger?: "desk
             role="dialog"
             aria-modal="true"
             aria-labelledby="home-formula-calculator-title"
-            className="flex min-h-dvh max-h-dvh w-full max-w-none flex-col justify-center overflow-y-auto border-0 bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink shadow-float md:min-h-0 md:max-h-[calc(100dvh-3rem)] md:max-w-md md:rounded-[28px] md:border md:p-6"
+            className="home-formula-dialog flex min-h-dvh max-h-dvh w-full max-w-none flex-col justify-start overflow-y-auto border-0 bg-white px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] text-ink shadow-float md:min-h-0 md:max-h-[calc(100dvh-3rem)] md:max-w-md md:justify-center md:rounded-[28px] md:border md:p-6"
           >
             <div className="mb-4 flex items-start justify-between gap-4">
               <div>
@@ -222,10 +222,10 @@ export function HomeFormulaCalculator({ trigger = "desktop" }: { trigger?: "desk
                 }}
                 inputMode="decimal"
                 placeholder="예: (12500 + 3500) ÷ 2"
-                className="h-12 w-full rounded-xl border border-line bg-paper px-4 text-right text-lg font-extrabold outline-none transition focus:border-brand"
+                className="home-formula-expression h-12 w-full rounded-xl border border-line bg-paper px-4 text-right text-lg font-extrabold outline-none transition focus:border-brand"
                 aria-describedby={`home-formula-result-${trigger}`}
               />
-              <div className="mt-3 grid grid-cols-4 gap-2">
+              <div className="home-formula-keypad mt-3 grid grid-cols-4 gap-2">
                 {[
                   { key: "(", label: "(" },
                   { key: ")", label: ")" },
@@ -252,7 +252,7 @@ export function HomeFormulaCalculator({ trigger = "desktop" }: { trigger?: "desk
                     key={key}
                     type={action === "calculate" ? "submit" : "button"}
                     onClick={action === "clear" ? clear : action === "calculate" ? undefined : () => append(key)}
-                    className={`h-11 rounded-xl border text-sm font-extrabold transition ${action === "calculate" ? "border-brand bg-brand text-white hover:bg-[#029b72]" : action === "clear" ? "border-line bg-slate-200 text-ink hover:border-brand hover:text-brand" : ["÷", "×", "-", "+"].includes(key) ? "border-line bg-slate-100 text-ink hover:border-brand hover:text-brand" : "border-line bg-white text-ink hover:border-brand hover:text-brand"}`}
+                    className={`home-formula-key rounded-xl border text-sm font-extrabold transition ${action === "calculate" ? "border-brand bg-brand text-white hover:bg-[#029b72]" : action === "clear" ? "border-line bg-slate-200 text-ink hover:border-brand hover:text-brand" : ["÷", "×", "-", "+"].includes(key) ? "border-line bg-slate-100 text-ink hover:border-brand hover:text-brand" : "border-line bg-white text-ink hover:border-brand hover:text-brand"}`}
                   >
                     {label}
                   </button>
