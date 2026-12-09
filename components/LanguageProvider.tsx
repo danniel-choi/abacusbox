@@ -19,12 +19,16 @@ type LanguageContextValue = {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+export function LanguageProvider({ children, initialLocale = DEFAULT_LOCALE }: { children: ReactNode; initialLocale?: Locale }) {
+  const [locale, setLocaleState] = useState<Locale>(initialLocale);
 
   useEffect(() => {
     const storedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    const nextLocale = isLocale(storedLocale) ? storedLocale : DEFAULT_LOCALE;
+    const nextLocale = initialLocale !== DEFAULT_LOCALE
+      ? initialLocale
+      : isLocale(storedLocale)
+        ? storedLocale
+        : DEFAULT_LOCALE;
 
     // Older versions used ?lang=... for a client-only preference. Remove that
     // parameter so language variants do not become separate crawlable URLs.
@@ -36,7 +40,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
     const timer = window.setTimeout(() => setLocaleState(nextLocale), 0);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [initialLocale]);
 
   useEffect(() => {
     document.documentElement.lang = localeLabels[locale].htmlLang;

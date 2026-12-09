@@ -6,6 +6,8 @@ import { hubContents, hubOrder } from "@/lib/hub-content";
 
 export const dynamic = "force-static";
 
+const SEO_LOCALES = ["en", "ja"] as const;
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
@@ -14,6 +16,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...calculators.map((calculator) => ({
       url: `${SITE_URL}/calculators/${calculator.slug}`
     })),
+    ...SEO_LOCALES.flatMap((locale) => [
+      { url: `${SITE_URL}/${locale}` },
+      { url: `${SITE_URL}/${locale}/calculators` },
+      ...calculators.map((calculator) => ({
+        url: `${SITE_URL}/${locale}/calculators/${calculator.slug}`
+      }))
+    ]),
     ...blogPosts.map((post) => ({
       url: `${SITE_URL}/blog/${post.slug}`
     })),

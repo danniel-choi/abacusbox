@@ -23,7 +23,7 @@ type HeroCalculator = {
   checkpoints: string[];
 };
 
-export function LocalizedCalculatorHero({ calculator }: { calculator: HeroCalculator }) {
+export function LocalizedCalculatorHero({ calculator, localePrefix = "" }: { calculator: HeroCalculator; localePrefix?: string }) {
   const { locale } = useLanguage();
   const copy = COPY[locale];
   const presentation = getLocalizedCalculatorPresentation(calculator, locale);
@@ -34,9 +34,9 @@ export function LocalizedCalculatorHero({ calculator }: { calculator: HeroCalcul
     <section className="calculator-hero bg-ink text-white">
       <div className="mx-auto max-w-6xl px-4 pb-12 pt-8">
         <nav className="text-sm font-semibold text-white/56">
-          <Link href="/" className="hover:text-brand">{copy.home}</Link>
+          <Link href={localePrefix || "/"} className="hover:text-brand">{copy.home}</Link>
           <span className="mx-2">/</span>
-          <Link href="/calculators" className="hover:text-brand">{copy.calculators}</Link>
+          <Link href={`${localePrefix}/calculators` || "/calculators"} className="hover:text-brand">{copy.calculators}</Link>
           <span className="mx-2">/</span>
           <span>{presentation.title}</span>
         </nav>

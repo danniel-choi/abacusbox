@@ -4,6 +4,7 @@ import { AdSenseAd } from "@/components/AdSenseAd";
 import { CalculatorDirectoryClient } from "@/components/CalculatorDirectoryClient";
 import { LocalizedDirectoryIntro } from "@/components/LocalizedDirectoryIntro";
 import { RelatedSearchTags } from "@/components/RelatedSearchTags";
+import { SITE_URL } from "@/lib/constants";
 
 const discoveryLinks = [
   { href: "/calculators/net-salary", title: "연봉 실수령액 계산기", description: "세전 연봉과 공제 후 예상 월급을 비교합니다." },
@@ -17,7 +18,14 @@ const discoveryLinks = [
 export const metadata: Metadata = {
   title: "전체 계산기",
   description: "계산기와 수학 도구를 검색, 그룹 필터, 정렬 기준으로 빠르게 찾고 바로 실행할 수 있습니다.",
-  alternates: { canonical: "/calculators" }
+  alternates: {
+    canonical: "/calculators",
+    languages: {
+      ko: `${SITE_URL}/calculators`,
+      en: `${SITE_URL}/en/calculators`,
+      ja: `${SITE_URL}/ja/calculators`
+    }
+  }
 };
 
 export default function CalculatorsPage() {

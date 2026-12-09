@@ -128,7 +128,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `${calculator.category} 계산기`
     ],
     alternates: {
-      canonical: `${SITE_URL}/calculators/${calculator.slug}`
+      canonical: `${SITE_URL}/calculators/${calculator.slug}`,
+      languages: {
+        ko: `${SITE_URL}/calculators/${calculator.slug}`,
+        en: `${SITE_URL}/en/calculators/${calculator.slug}`,
+        ja: `${SITE_URL}/ja/calculators/${calculator.slug}`
+      }
     },
     openGraph: {
       title: seoContent?.title || buildSeoTitle(calculator.title),
