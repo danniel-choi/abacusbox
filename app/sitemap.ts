@@ -7,6 +7,7 @@ import { hubContents, hubOrder } from "@/lib/hub-content";
 export const dynamic = "force-static";
 
 const SEO_LOCALES = ["en", "ja"] as const;
+const TOOLBOX_SLUGS = ["image-tools", "json-formatter", "text-counter", "drawing-board", "youtube-thumbnail", "image-metadata", "developer-tools", "audio-converter"] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -21,7 +22,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       { url: `${SITE_URL}/${locale}/calculators` },
       ...calculators.map((calculator) => ({
         url: `${SITE_URL}/${locale}/calculators/${calculator.slug}`
-      }))
+      })),
+      { url: `${SITE_URL}/${locale}/toolbox` },
+      ...TOOLBOX_SLUGS.map((tool) => ({ url: `${SITE_URL}/${locale}/toolbox/${tool}` }))
     ]),
     ...blogPosts.map((post) => ({
       url: `${SITE_URL}/blog/${post.slug}`

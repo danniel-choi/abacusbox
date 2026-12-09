@@ -17,7 +17,10 @@ export const metadata: Metadata = {
   title: "무료 웹툴 모음 | 이미지·JSON·개발자 도구",
   description: "이미지 압축, JSON 정리, 텍스트 카운터, JWT 디코더, Unix timestamp 변환과 Base64 인코딩을 브라우저에서 바로 사용하는 무료 웹툴 모음입니다.",
   keywords: ["웹툴", "이미지 압축", "JSON 정리", "JWT 디코더", "Unix timestamp 변환", "Base64 인코더", "글자수 세기"],
-  alternates: { canonical: `${SITE_URL}/toolbox` },
+  alternates: {
+    canonical: `${SITE_URL}/toolbox`,
+    languages: { ko: `${SITE_URL}/toolbox`, en: `${SITE_URL}/en/toolbox`, ja: `${SITE_URL}/ja/toolbox` }
+  },
   openGraph: { title: "무료 웹툴 모음 | 계산의정석", description: "파일을 서버에 올리지 않고 브라우저에서 바로 쓰는 무료 웹툴 모음입니다.", url: `${SITE_URL}/toolbox`, type: "website" }
 };
 

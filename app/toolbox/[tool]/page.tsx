@@ -27,7 +27,7 @@ export function generateMetadata({ params }: { params: Promise<{ tool: string }>
       title: `${page.title} | 계산의정석 웹툴`,
       description: page.description,
       keywords: page.keywords,
-      alternates: { canonical: `${SITE_URL}/toolbox/${tool}` },
+      alternates: { canonical: `${SITE_URL}/toolbox/${tool}`, languages: { ko: `${SITE_URL}/toolbox/${tool}`, en: `${SITE_URL}/en/toolbox/${tool}`, ja: `${SITE_URL}/ja/toolbox/${tool}` } },
       openGraph: { title: `${page.title} | 계산의정석`, description: page.description, url: `${SITE_URL}/toolbox/${tool}`, type: "website" }
     };
   });
