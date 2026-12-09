@@ -24,11 +24,11 @@ export function LanguageProvider({ children, initialLocale = DEFAULT_LOCALE }: {
 
   useEffect(() => {
     const storedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    const pathLocale = window.location.pathname.split("/").filter(Boolean)[0];
+    const routeLocale = isLocale(pathLocale) ? pathLocale : null;
     const nextLocale = initialLocale !== DEFAULT_LOCALE
       ? initialLocale
-      : isLocale(storedLocale)
-        ? storedLocale
-        : DEFAULT_LOCALE;
+      : routeLocale || (isLocale(storedLocale) ? storedLocale : DEFAULT_LOCALE);
 
     // Older versions used ?lang=... for a client-only preference. Remove that
     // parameter so language variants do not become separate crawlable URLs.
