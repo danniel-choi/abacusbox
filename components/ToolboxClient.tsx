@@ -97,6 +97,12 @@ const PANEL_COPY = {
   }
 } as const;
 
+const IMAGE_ACTION_COPY = {
+  ko: { choose: "이미지 선택 또는 드래그앤드롭", private: "파일은 서버로 전송되지 않습니다.", process: "변환하기", download: "결과 다운로드" },
+  en: { choose: "Choose an image or drag and drop", private: "Files are processed in your browser and are not uploaded.", process: "Process image", download: "Download result" },
+  ja: { choose: "画像を選択またはドラッグ＆ドロップ", private: "ファイルはサーバーへ送信されず、ブラウザで処理されます。", process: "変換する", download: "結果をダウンロード" }
+} as const;
+
 async function copyToClipboard(value: string, onSuccess: () => void, onFailure: () => void) {
   try {
     await navigator.clipboard.writeText(value);
@@ -151,6 +157,7 @@ function ToolTab({ active, onClick, title, description }: { active: boolean; onC
 
 function ImageToolPanel({ initialTool = "compress", locale }: { initialTool?: ImageTool; locale: keyof typeof PANEL_COPY }) {
   const panelCopy = PANEL_COPY[locale].image;
+  const actionCopy = IMAGE_ACTION_COPY[locale];
   const [file, setFile] = useState<File | null>(null);
   const [tool, setTool] = useState<ImageTool>(initialTool);
   const [maxWidth, setMaxWidth] = useState(1600);
@@ -278,7 +285,7 @@ function ImageToolPanel({ initialTool = "compress", locale }: { initialTool?: Im
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <label onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); handleFile(event.dataTransfer.files?.[0]); }} className="sm:col-span-2 flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-brand/40 bg-brand/5 p-5 text-center hover:bg-brand/10">
           <input ref={inputRef} type="file" accept="image/*" className="sr-only" onChange={(event) => handleFile(event.target.files?.[0])} />
-          <span className="text-3xl">🖼️</span><span className="mt-2 text-sm font-extrabold text-ink">이미지 선택 또는 드래그앤드롭</span><span className="mt-1 text-xs font-semibold text-slate-500">파일은 서버로 전송되지 않습니다.</span>
+          <span className="text-3xl">🖼️</span><span className="mt-2 text-sm font-extrabold text-ink">{actionCopy.choose}</span><span className="mt-1 text-xs font-semibold text-slate-500">{actionCopy.private}</span>
         </label>
         <FieldLabel label="작업"><select value={tool} onChange={(event) => setTool(event.target.value as ImageTool)} className="tool-input"><option value="compress">압축</option><option value="resize">크기 조절</option><option value="crop">가운데 자르기</option></select></FieldLabel>
         <FieldLabel label="출력 형식"><select value={format} onChange={(event) => setFormat(event.target.value as typeof format)} className="tool-input"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></FieldLabel>
@@ -300,7 +307,7 @@ function ImageToolPanel({ initialTool = "compress", locale }: { initialTool?: Im
         <div className="sm:col-span-2 rounded-2xl border border-line bg-paper p-4"><p className="text-sm font-extrabold text-ink">방향 보정</p><div className="mt-3 flex flex-wrap gap-3"><FieldLabel label="회전"><select value={rotation} onChange={(event) => setRotation(Number(event.target.value) as typeof rotation)} className="tool-input"><option value={0}>없음</option><option value={90}>90° 오른쪽</option><option value={180}>180°</option><option value={270}>270° 오른쪽</option></select></FieldLabel><label className="flex items-center gap-2 text-sm font-extrabold text-ink"><input type="checkbox" checked={flipHorizontal} onChange={(event) => setFlipHorizontal(event.target.checked)} /> 좌우 반전</label><label className="flex items-center gap-2 text-sm font-extrabold text-ink"><input type="checkbox" checked={flipVertical} onChange={(event) => setFlipVertical(event.target.checked)} /> 상하 반전</label></div></div>
       </div>
       {preview && <img src={preview} alt="선택한 이미지 미리보기" className="mt-5 max-h-64 w-full rounded-2xl border border-line object-contain" />}
-      <div className="mt-5 flex flex-wrap items-center gap-3"><button type="button" onClick={processImage} className="rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white hover:bg-[#029b72]">변환하기</button>{outputUrl && <button type="button" onClick={downloadResult} className="rounded-full border border-brand px-5 py-3 text-sm font-extrabold text-brand">결과 다운로드</button>}<span className="text-sm font-semibold text-slate-500">{message}</span></div>
+      <div className="mt-5 flex flex-wrap items-center gap-3"><button type="button" onClick={processImage} className="rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white hover:bg-[#029b72]">{actionCopy.process}</button>{outputUrl && <button type="button" onClick={downloadResult} className="rounded-full border border-brand px-5 py-3 text-sm font-extrabold text-brand">{actionCopy.download}</button>}<span className="text-sm font-semibold text-slate-500">{message}</span></div>
       {outputUrl && <div className="mt-6 rounded-2xl border border-brand/20 bg-brand/5 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-extrabold text-ink">변환 결과 미리보기</p><p className="text-xs font-semibold text-slate-500">{outputName} · {outputDimensions.width}×{outputDimensions.height}px · {(outputSize / 1024).toFixed(0)}KB</p></div><div className="mt-4 grid gap-4 md:grid-cols-2"><div><p className="mb-2 text-xs font-extrabold text-slate-500">원본 · {sourceDimensions.width}×{sourceDimensions.height}px · {(file ? file.size / 1024 : 0).toFixed(0)}KB</p><img src={preview ?? ""} alt="원본 이미지 미리보기" className="max-h-64 w-full rounded-xl border border-line bg-white object-contain" /></div><div><p className="mb-2 text-xs font-extrabold text-brand">결과 · {outputDimensions.width}×{outputDimensions.height}px · {(outputSize / 1024).toFixed(0)}KB</p><img src={outputUrl} alt="변환된 이미지 미리보기" className="max-h-64 w-full rounded-xl border border-brand/30 bg-white object-contain" /></div></div></div>}
     </div>
   );
