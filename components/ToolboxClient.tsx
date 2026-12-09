@@ -64,6 +64,39 @@ const TOOLBOX_UI = {
   }
 } as const;
 
+const PANEL_COPY = {
+  ko: {
+    image: ["이미지 작업실", "이미지 압축·리사이즈·변환", "이미지를 브라우저에서 처리하고 JPG, PNG, WebP로 저장하세요."],
+    json: ["개발 도구", "JSON 정리 도구", "JSON 문법을 확인하고 보기 좋게 정리하거나 한 줄로 압축하세요."],
+    text: ["텍스트 도구", "텍스트 카운터", "공백 포함·제외 글자 수와 단어·줄·UTF-8 바이트 수를 확인하세요."],
+    drawing: ["이미지 도구", "브라우저 그림판", "브라우저에서 그림과 주석을 만들고 PNG 이미지로 저장하세요."],
+    youtube: ["이미지 도구", "유튜브 썸네일 추출", "유튜브 영상 URL에서 공개 썸네일 주소를 만들어 확인하고 저장합니다."],
+    metadata: ["이미지 도구", "이미지 정보 확인", "이미지의 파일명, 형식, 용량, 픽셀 크기와 방향을 브라우저에서 확인합니다."],
+    developer: ["개발·운영 도구", "전문가용 개발자 도구", "JWT, Unix timestamp, Base64와 URL 인코딩을 브라우저에서 처리합니다."],
+    audio: ["오디오 도구", "MP4·영상 파일 → MP3 변환", "직접 보유하거나 변환 권한이 있는 영상 파일을 브라우저에서 MP3로 변환합니다."]
+  },
+  en: {
+    image: ["Image workspace", "Image compressor, resizer & converter", "Process images in your browser and save them as JPG, PNG, or WebP."],
+    json: ["Developer tool", "JSON formatter", "Validate JSON, format it for readability, or minify it to one line."],
+    text: ["Text tool", "Text counter", "Count characters, words, lines, and UTF-8 bytes with or without spaces."],
+    drawing: ["Image tool", "Browser drawing board", "Create drawings and annotations in your browser and save them as PNG."],
+    youtube: ["Image tool", "YouTube thumbnail extractor", "Create public thumbnail URLs from a YouTube video and save the images."],
+    metadata: ["Image tool", "Image information checker", "Inspect an image file name, format, size, pixel dimensions, and orientation."],
+    developer: ["Developer utility", "Developer tools", "Process JWT, Unix timestamps, Base64, and URL encoding in your browser."],
+    audio: ["Audio tool", "MP4 and video to MP3 converter", "Convert video files you own or have permission to convert into MP3 in your browser."]
+  },
+  ja: {
+    image: ["画像ワークスペース", "画像圧縮・リサイズ・変換", "画像をブラウザで処理し、JPG・PNG・WebPとして保存できます。"],
+    json: ["開発者ツール", "JSON整形ツール", "JSONの構文を確認し、読みやすく整形または1行に圧縮します。"],
+    text: ["テキストツール", "テキストカウンター", "空白を含む文字数、単語数、行数、UTF-8バイト数を確認します。"],
+    drawing: ["画像ツール", "ブラウザお絵描きボード", "ブラウザで描画や注釈を作成し、PNG画像として保存できます。"],
+    youtube: ["画像ツール", "YouTubeサムネイル抽出", "YouTube動画の公開サムネイルURLを作成して画像を保存できます。"],
+    metadata: ["画像ツール", "画像情報確認", "画像のファイル名、形式、容量、ピクセルサイズ、向きを確認します。"],
+    developer: ["開発・運用ツール", "開発者向けツール", "JWT、Unix timestamp、Base64、URLエンコードをブラウザで処理します。"],
+    audio: ["音声ツール", "MP4・動画からMP3へ変換", "所有または変換許可のある動画ファイルをブラウザでMP3に変換します。"]
+  }
+} as const;
+
 async function copyToClipboard(value: string, onSuccess: () => void, onFailure: () => void) {
   try {
     await navigator.clipboard.writeText(value);
@@ -85,14 +118,14 @@ export function ToolboxClient({ initialActive = "image", initialImageTool }: { i
   return (
     <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
       <section className="rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
-        {active === "image" && <ImageToolPanel initialTool={initialImageTool} />}
-        {active === "json" && <JsonToolPanel />}
-        {active === "text" && <TextToolPanel />}
-        {active === "drawing" && <DrawingToolPanel />}
-        {active === "youtube" && <YoutubeThumbnailPanel />}
-        {active === "metadata" && <ImageMetadataPanel />}
-        {active === "developer" && <DeveloperToolsPanel />}
-        {active === "audio" && <AudioConverterPanel />}
+        {active === "image" && <ImageToolPanel initialTool={initialImageTool} locale={locale} />}
+        {active === "json" && <JsonToolPanel locale={locale} />}
+        {active === "text" && <TextToolPanel locale={locale} />}
+        {active === "drawing" && <DrawingToolPanel locale={locale} />}
+        {active === "youtube" && <YoutubeThumbnailPanel locale={locale} />}
+        {active === "metadata" && <ImageMetadataPanel locale={locale} />}
+        {active === "developer" && <DeveloperToolsPanel locale={locale} />}
+        {active === "audio" && <AudioConverterPanel locale={locale} />}
       </section>
       <aside className="h-fit rounded-[28px] border border-line bg-white p-5 shadow-panel">
         <p className="text-sm font-extrabold text-brand">{copy.eyebrow}</p>
@@ -116,7 +149,8 @@ function ToolTab({ active, onClick, title, description }: { active: boolean; onC
   );
 }
 
-function ImageToolPanel({ initialTool = "compress" }: { initialTool?: ImageTool }) {
+function ImageToolPanel({ initialTool = "compress", locale }: { initialTool?: ImageTool; locale: keyof typeof PANEL_COPY }) {
+  const panelCopy = PANEL_COPY[locale].image;
   const [file, setFile] = useState<File | null>(null);
   const [tool, setTool] = useState<ImageTool>(initialTool);
   const [maxWidth, setMaxWidth] = useState(1600);
@@ -238,9 +272,9 @@ function ImageToolPanel({ initialTool = "compress" }: { initialTool?: ImageTool 
 
   return (
     <div>
-      <p className="text-sm font-extrabold text-brand">이미지 작업실</p>
-      <h1 className="mt-2 text-2xl font-extrabold text-ink">이미지 압축·리사이즈·변환</h1>
-      <p className="mt-3 text-sm font-medium leading-6 text-slate-600">이미지를 브라우저에서 처리하고 JPG, PNG, WebP로 저장하세요.</p>
+      <p className="text-sm font-extrabold text-brand">{panelCopy[0]}</p>
+      <h1 className="mt-2 text-2xl font-extrabold text-ink">{panelCopy[1]}</h1>
+      <p className="mt-3 text-sm font-medium leading-6 text-slate-600">{panelCopy[2]}</p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <label onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); handleFile(event.dataTransfer.files?.[0]); }} className="sm:col-span-2 flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-brand/40 bg-brand/5 p-5 text-center hover:bg-brand/10">
           <input ref={inputRef} type="file" accept="image/*" className="sr-only" onChange={(event) => handleFile(event.target.files?.[0])} />
@@ -276,7 +310,8 @@ function FieldLabel({ label, children }: { label: string; children: ReactNode })
   return <label className="block text-sm font-extrabold text-ink"><span>{label}</span>{children}</label>;
 }
 
-function JsonToolPanel() {
+function JsonToolPanel({ locale }: { locale: keyof typeof PANEL_COPY }) {
+  const panelCopy = PANEL_COPY[locale].json;
   const [value, setValue] = useState("");
   const [message, setMessage] = useState("");
   const formatJson = (compact: boolean) => {
@@ -293,19 +328,21 @@ function JsonToolPanel() {
     anchor.click();
     URL.revokeObjectURL(url);
   };
-  return <div><p className="text-sm font-extrabold text-brand">개발 도구</p><h1 className="mt-2 text-2xl font-extrabold text-ink">JSON 정리 도구</h1><p className="mt-3 text-sm font-medium leading-6 text-slate-600">JSON 문법을 확인하고 보기 좋게 정리하거나 한 줄로 압축하세요.</p><textarea value={value} onChange={(event) => setValue(event.target.value)} placeholder='{"name":"계산의정석"}' spellCheck={false} className="mt-6 min-h-72 w-full rounded-2xl border border-line bg-paper p-4 font-mono text-sm outline-none focus:border-brand"/><div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={() => formatJson(false)} className="rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white">예쁘게 정리</button><button type="button" onClick={() => formatJson(true)} className="rounded-full border border-line px-5 py-3 text-sm font-extrabold text-ink">압축</button><button type="button" onClick={() => setValue('{\n  "name": "계산의정석",\n  "tool": "json"\n}')} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink">예시</button><button type="button" onClick={() => copyToClipboard(value, () => setMessage("클립보드에 복사했습니다."), () => setMessage("클립보드 권한을 사용할 수 없습니다."))} disabled={!value} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink disabled:opacity-40">복사</button><button type="button" onClick={downloadJson} disabled={!value} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink disabled:opacity-40">JSON 저장</button><button type="button" onClick={() => { setValue(""); setMessage(""); }} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink">초기화</button><span className="self-center text-sm font-semibold text-slate-500">{message}</span></div></div>;
+  return <div><p className="text-sm font-extrabold text-brand">{panelCopy[0]}</p><h1 className="mt-2 text-2xl font-extrabold text-ink">{panelCopy[1]}</h1><p className="mt-3 text-sm font-medium leading-6 text-slate-600">{panelCopy[2]}</p><textarea value={value} onChange={(event) => setValue(event.target.value)} placeholder='{"name":"계산의정석"}' spellCheck={false} className="mt-6 min-h-72 w-full rounded-2xl border border-line bg-paper p-4 font-mono text-sm outline-none focus:border-brand"/><div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={() => formatJson(false)} className="rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white">예쁘게 정리</button><button type="button" onClick={() => formatJson(true)} className="rounded-full border border-line px-5 py-3 text-sm font-extrabold text-ink">압축</button><button type="button" onClick={() => setValue('{\n  "name": "계산의정석",\n  "tool": "json"\n}')} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink">예시</button><button type="button" onClick={() => copyToClipboard(value, () => setMessage("클립보드에 복사했습니다."), () => setMessage("클립보드 권한을 사용할 수 없습니다."))} disabled={!value} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink disabled:opacity-40">복사</button><button type="button" onClick={downloadJson} disabled={!value} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink disabled:opacity-40">JSON 저장</button><button type="button" onClick={() => { setValue(""); setMessage(""); }} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink">초기화</button><span className="self-center text-sm font-semibold text-slate-500">{message}</span></div></div>;
 }
 
-function TextToolPanel() {
+function TextToolPanel({ locale }: { locale: keyof typeof PANEL_COPY }) {
+  const panelCopy = PANEL_COPY[locale].text;
   const [value, setValue] = useState("");
   const [message, setMessage] = useState("");
   const withoutSpaces = value.replace(/\s/g, "");
   const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
   const byteCount = new TextEncoder().encode(value).length;
-  return <div><p className="text-sm font-extrabold text-brand">텍스트 도구</p><h1 className="mt-2 text-2xl font-extrabold text-ink">텍스트 카운터</h1><p className="mt-3 text-sm font-medium leading-6 text-slate-600">공백 포함·제외 글자 수와 단어·줄·UTF-8 바이트 수를 확인하세요.</p><textarea value={value} onChange={(event) => setValue(event.target.value)} placeholder="텍스트를 입력하세요." className="mt-6 min-h-72 w-full rounded-2xl border border-line bg-paper p-4 text-sm outline-none focus:border-brand"/><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5"><Stat label="글자 수" value={value.length} /><Stat label="공백 제외" value={withoutSpaces.length} /><Stat label="단어 수" value={wordCount} /><Stat label="줄 수" value={value ? value.split(/\r?\n/).length : 0} /><Stat label="UTF-8 바이트" value={byteCount} /></div><div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={() => copyToClipboard(value, () => setMessage("복사했습니다."), () => setMessage("클립보드 권한을 사용할 수 없습니다."))} disabled={!value} className="rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white disabled:opacity-40">텍스트 복사</button><button type="button" onClick={() => setValue(value.split(/\r?\n/).map((line) => line.trim()).join("\n"))} disabled={!value} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink disabled:opacity-40">줄바꿈 정리</button><button type="button" onClick={() => setValue(value.trim())} disabled={!value} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink disabled:opacity-40">앞뒤 공백 제거</button><button type="button" onClick={() => { setValue(""); setMessage(""); }} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink">초기화</button><span className="self-center text-sm font-semibold text-slate-500">{message}</span></div></div>;
+  return <div><p className="text-sm font-extrabold text-brand">{panelCopy[0]}</p><h1 className="mt-2 text-2xl font-extrabold text-ink">{panelCopy[1]}</h1><p className="mt-3 text-sm font-medium leading-6 text-slate-600">{panelCopy[2]}</p><textarea value={value} onChange={(event) => setValue(event.target.value)} placeholder="텍스트를 입력하세요." className="mt-6 min-h-72 w-full rounded-2xl border border-line bg-paper p-4 text-sm outline-none focus:border-brand"/><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5"><Stat label="글자 수" value={value.length} /><Stat label="공백 제외" value={withoutSpaces.length} /><Stat label="단어 수" value={wordCount} /><Stat label="줄 수" value={value ? value.split(/\r?\n/).length : 0} /><Stat label="UTF-8 바이트" value={byteCount} /></div><div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={() => copyToClipboard(value, () => setMessage("복사했습니다."), () => setMessage("클립보드 권한을 사용할 수 없습니다."))} disabled={!value} className="rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white disabled:opacity-40">텍스트 복사</button><button type="button" onClick={() => setValue(value.split(/\r?\n/).map((line) => line.trim()).join("\n"))} disabled={!value} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink disabled:opacity-40">줄바꿈 정리</button><button type="button" onClick={() => setValue(value.trim())} disabled={!value} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink disabled:opacity-40">앞뒤 공백 제거</button><button type="button" onClick={() => { setValue(""); setMessage(""); }} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink">초기화</button><span className="self-center text-sm font-semibold text-slate-500">{message}</span></div></div>;
 }
 
-function DrawingToolPanel() {
+function DrawingToolPanel({ locale }: { locale: keyof typeof PANEL_COPY }) {
+  const panelCopy = PANEL_COPY[locale].drawing;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [color, setColor] = useState("#111827");
   const [backgroundColor, setBackgroundColor] = useState("#ffffff");
@@ -472,9 +509,9 @@ function DrawingToolPanel() {
   };
 
   return <div>
-    <p className="text-sm font-extrabold text-brand">이미지 도구</p>
-    <h1 className="mt-2 text-2xl font-extrabold text-ink">브라우저 그림판</h1>
-    <p className="mt-3 text-sm font-medium leading-6 text-slate-600">주석, 스케치, 화면 설명을 브라우저에서 만들고 PNG·JPG·WebP로 저장하세요. 입력 내용은 브라우저에만 남습니다.</p>
+    <p className="text-sm font-extrabold text-brand">{panelCopy[0]}</p>
+    <h1 className="mt-2 text-2xl font-extrabold text-ink">{panelCopy[1]}</h1>
+    <p className="mt-3 text-sm font-medium leading-6 text-slate-600">{panelCopy[2]}</p>
     <div className="mt-6 grid gap-3 rounded-2xl bg-paper p-4 sm:grid-cols-2 lg:grid-cols-4">
       <FieldLabel label="캔버스 너비"><input type="number" min="320" max="2400" value={canvasWidth} onChange={(event) => setCanvasWidth(Math.min(2400, Math.max(320, Number(event.target.value) || 320)))} className="tool-input" /></FieldLabel>
       <FieldLabel label="캔버스 높이"><input type="number" min="200" max="1600" value={canvasHeight} onChange={(event) => setCanvasHeight(Math.min(1600, Math.max(200, Number(event.target.value) || 200)))} className="tool-input" /></FieldLabel>
@@ -488,7 +525,8 @@ function DrawingToolPanel() {
   </div>;
 }
 
-function YoutubeThumbnailPanel() {
+function YoutubeThumbnailPanel({ locale }: { locale: keyof typeof PANEL_COPY }) {
+  void locale;
   const [url, setUrl] = useState("");
   const [videoId, setVideoId] = useState("");
   const extract = () => {
@@ -530,7 +568,8 @@ function decodeBase64(value: string) {
   return new TextDecoder().decode(bytes);
 }
 
-function DeveloperToolsPanel() {
+function DeveloperToolsPanel({ locale }: { locale: keyof typeof PANEL_COPY }) {
+  const panelCopy = PANEL_COPY[locale].developer;
   const [jwt, setJwt] = useState("");
   const [jwtHeader, setJwtHeader] = useState("");
   const [jwtPayload, setJwtPayload] = useState("");
@@ -609,9 +648,9 @@ function DeveloperToolsPanel() {
   };
 
   return <div>
-    <p className="text-sm font-extrabold text-brand">개발·운영 도구</p>
-    <h1 className="mt-2 text-2xl font-extrabold text-ink">전문가용 개발자 도구</h1>
-    <p className="mt-3 text-sm font-medium leading-6 text-slate-600">JWT 구조 확인, Unix timestamp 변환, Base64·URL 인코딩을 브라우저에서 처리합니다. 입력값은 서버로 전송되지 않습니다.</p>
+    <p className="text-sm font-extrabold text-brand">{panelCopy[0]}</p>
+    <h1 className="mt-2 text-2xl font-extrabold text-ink">{panelCopy[1]}</h1>
+    <p className="mt-3 text-sm font-medium leading-6 text-slate-600">{panelCopy[2]} 입력값은 서버로 전송되지 않습니다.</p>
 
     <section className="mt-6 rounded-2xl border border-line p-5">
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-extrabold text-ink">JWT 디코더</h2><span className="text-xs font-semibold text-slate-500">서명 검증 없음</span></div>
@@ -643,7 +682,8 @@ function CodeOutput({ label, value }: { label: string; value: string }) {
   return <div><div className="mb-2 flex items-center justify-between"><span className="text-xs font-extrabold uppercase tracking-wide text-slate-500">{label}</span><button type="button" onClick={() => copyToClipboard(value, () => undefined, () => undefined)} className="text-xs font-extrabold text-brand">복사</button></div><textarea readOnly value={value} className="min-h-48 w-full rounded-xl border border-line bg-paper p-3 font-mono text-xs outline-none" /></div>;
 }
 
-function AudioConverterPanel() {
+function AudioConverterPanel({ locale }: { locale: keyof typeof PANEL_COPY }) {
+  const panelCopy = PANEL_COPY[locale].audio;
   const ffmpegRef = useRef<FFmpeg | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [quality, setQuality] = useState<"128k" | "192k" | "320k">("192k");
@@ -720,9 +760,9 @@ function AudioConverterPanel() {
   };
 
   return <div>
-    <p className="text-sm font-extrabold text-brand">오디오 도구</p>
-    <h1 className="mt-2 text-2xl font-extrabold text-ink">MP4·영상 파일 → MP3 변환</h1>
-    <p className="mt-3 text-sm font-medium leading-6 text-slate-600">직접 보유하거나 변환 권한이 있는 영상 파일의 오디오 트랙을 MP3로 변환합니다. 파일은 서버로 업로드되지 않고 브라우저에서 처리됩니다.</p>
+    <p className="text-sm font-extrabold text-brand">{panelCopy[0]}</p>
+    <h1 className="mt-2 text-2xl font-extrabold text-ink">{panelCopy[1]}</h1>
+    <p className="mt-3 text-sm font-medium leading-6 text-slate-600">{panelCopy[2]} 파일은 서버로 업로드되지 않고 브라우저에서 처리됩니다.</p>
     <label onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); selectFile(event.dataTransfer.files?.[0]); }} className="mt-6 flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-brand/40 bg-brand/5 p-5 text-center hover:bg-brand/10">
       <input type="file" accept="video/*,audio/*" className="sr-only" onChange={(event) => selectFile(event.target.files?.[0])} />
       <span className="text-3xl">🎧</span><span className="mt-2 text-sm font-extrabold text-ink">영상 또는 오디오 파일 선택</span><span className="mt-1 text-xs font-semibold text-slate-500">MP4·WebM·MOV·M4A · 브라우저에서만 처리</span>
@@ -735,7 +775,8 @@ function AudioConverterPanel() {
   </div>;
 }
 
-function ImageMetadataPanel() {
+function ImageMetadataPanel({ locale }: { locale: keyof typeof PANEL_COPY }) {
+  void locale;
   const [file, setFile] = useState<File | null>(null);
   const [size, setSize] = useState<{ width: number; height: number; orientation: string } | null>(null);
   const inspect = (next: File | undefined) => {
