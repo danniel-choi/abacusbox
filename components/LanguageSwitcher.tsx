@@ -1,13 +1,33 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
-import { localeLabels, SUPPORTED_LOCALES } from "@/lib/i18n";
+import { localeLabels, SUPPORTED_LOCALES, type Locale } from "@/lib/i18n";
+
+function localizedHref(pathname: string, locale: Locale) {
+  const path = pathname || "/";
+  const parts = path.split("/").filter(Boolean);
+  if (parts[0] === "en" || parts[0] === "ja") parts.shift();
+  const basePath = `/${parts.join("/")}`.replace(/\/$/, "") || "/";
+
+  // Only route families with server-rendered language variants keep their path.
+  // Other pages fall back to the localized home page instead of creating a
+  // client-only URL that search engines cannot index as a language variant.
+  const supportsLocalizedPath = basePath === "/" || basePath === "/calculators" || basePath.startsWith("/calculators/") || basePath === "/toolbox" || basePath.startsWith("/toolbox/");
+  const targetPath = supportsLocalizedPath ? basePath : "/";
+  if (locale === "ko") return targetPath;
+  return `/${locale}${targetPath === "/" ? "" : targetPath}`;
+}
 
 export function LanguageSwitcher({ className = "" }: { className?: string }) {
   const { locale, setLocale, t } = useLanguage();
+  const pathname = usePathname() || "/";
+  const router = useRouter();
 
   function handleChange(nextLocale: typeof locale) {
     setLocale(nextLocale);
+    const href = localizedHref(pathname, nextLocale);
+    if (href !== pathname) router.push(href);
   }
 
   return (
