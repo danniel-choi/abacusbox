@@ -8,9 +8,61 @@ import type { PointerEvent, ReactNode } from "react";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { fetchFile, toBlobURL } from "@ffmpeg/util";
 import { trackAnalyticsEvent } from "@/lib/analytics";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export type ImageTool = "compress" | "resize" | "crop";
 export type ToolboxTool = "image" | "json" | "text" | "drawing" | "youtube" | "metadata" | "developer" | "audio";
+
+const TOOLBOX_UI = {
+  ko: {
+    eyebrow: "브라우저에서 바로 처리",
+    title: "웹툴 모음",
+    description: "파일을 서버에 올리지 않고 이 브라우저에서 처리하는 도구부터 제공합니다.",
+    privacy: "OCR, 배경 제거, 웹사이트 캡처는 브라우저 권한과 별도 모델이 필요해 후속 도구로 확장합니다.",
+    tabs: {
+      image: ["이미지 작업실", "압축·리사이즈·변환·자르기"],
+      json: ["JSON 정리", "검사·정렬·압축"],
+      text: ["텍스트 카운터", "글자·단어·줄 수"],
+      drawing: ["브라우저 그림판", "그리기·주석·PNG 저장"],
+      youtube: ["유튜브 썸네일", "영상 URL에서 이미지 추출"],
+      metadata: ["이미지 정보", "크기·비율·용량 확인"],
+      developer: ["개발자 도구", "JWT·타임스탬프·인코딩"],
+      audio: ["오디오 변환", "내 영상 파일을 MP3로 변환"]
+    }
+  },
+  en: {
+    eyebrow: "Process directly in your browser",
+    title: "Browser tools",
+    description: "Use tools that process files in your browser without uploading them to a server.",
+    privacy: "OCR, background removal, and website capture require browser permissions or separate models and may be added later.",
+    tabs: {
+      image: ["Image workspace", "Compress · resize · convert · crop"],
+      json: ["JSON formatter", "Validate · format · minify"],
+      text: ["Text counter", "Characters · words · lines"],
+      drawing: ["Browser drawing board", "Draw · annotate · save PNG"],
+      youtube: ["YouTube thumbnails", "Extract images from a video URL"],
+      metadata: ["Image information", "Dimensions · ratio · size"],
+      developer: ["Developer tools", "JWT · timestamps · encoding"],
+      audio: ["Audio converter", "Convert your video file to MP3"]
+    }
+  },
+  ja: {
+    eyebrow: "ブラウザですぐに処理",
+    title: "ブラウザツール",
+    description: "ファイルをサーバーへアップロードせず、このブラウザで処理できるツールを提供します。",
+    privacy: "OCR、背景削除、サイトキャプチャはブラウザ権限や別モデルが必要なため、今後の拡張機能として検討します。",
+    tabs: {
+      image: ["画像ワークスペース", "圧縮・リサイズ・変換・トリミング"],
+      json: ["JSON整形", "検証・整形・圧縮"],
+      text: ["テキストカウンター", "文字・単語・行数"],
+      drawing: ["ブラウザお絵描きボード", "描画・注釈・PNG保存"],
+      youtube: ["YouTubeサムネイル", "動画URLから画像を抽出"],
+      metadata: ["画像情報", "サイズ・比率・容量"],
+      developer: ["開発者ツール", "JWT・タイムスタンプ・エンコード"],
+      audio: ["音声変換", "動画ファイルをMP3へ変換"]
+    }
+  }
+} as const;
 
 async function copyToClipboard(value: string, onSuccess: () => void, onFailure: () => void) {
   try {
@@ -22,6 +74,8 @@ async function copyToClipboard(value: string, onSuccess: () => void, onFailure: 
 }
 
 export function ToolboxClient({ initialActive = "image", initialImageTool }: { initialActive?: ToolboxTool; initialImageTool?: ImageTool }) {
+  const { locale } = useLanguage();
+  const copy = TOOLBOX_UI[locale];
   const [active, setActive] = useState<ToolboxTool>(initialActive);
 
   useEffect(() => {
@@ -41,20 +95,13 @@ export function ToolboxClient({ initialActive = "image", initialImageTool }: { i
         {active === "audio" && <AudioConverterPanel />}
       </section>
       <aside className="h-fit rounded-[28px] border border-line bg-white p-5 shadow-panel">
-        <p className="text-sm font-extrabold text-brand">브라우저에서 바로 처리</p>
-        <h2 className="mt-2 text-xl font-extrabold text-ink">웹툴 모음</h2>
-        <p className="mt-3 text-sm font-medium leading-6 text-slate-600">파일을 서버에 올리지 않고 이 브라우저에서 처리하는 도구부터 제공합니다.</p>
+        <p className="text-sm font-extrabold text-brand">{copy.eyebrow}</p>
+        <h2 className="mt-2 text-xl font-extrabold text-ink">{copy.title}</h2>
+        <p className="mt-3 text-sm font-medium leading-6 text-slate-600">{copy.description}</p>
         <div className="mt-5 grid gap-2">
-          <ToolTab active={active === "image"} onClick={() => setActive("image")} title="이미지 작업실" description="압축·리사이즈·변환·자르기" />
-          <ToolTab active={active === "json"} onClick={() => setActive("json")} title="JSON 정리" description="검사·정렬·압축" />
-          <ToolTab active={active === "text"} onClick={() => setActive("text")} title="텍스트 카운터" description="글자·단어·줄 수" />
-          <ToolTab active={active === "drawing"} onClick={() => setActive("drawing")} title="브라우저 그림판" description="그리기·주석·PNG 저장" />
-          <ToolTab active={active === "youtube"} onClick={() => setActive("youtube")} title="유튜브 썸네일" description="영상 URL에서 이미지 추출" />
-          <ToolTab active={active === "metadata"} onClick={() => setActive("metadata")} title="이미지 정보" description="크기·비율·용량 확인" />
-          <ToolTab active={active === "developer"} onClick={() => setActive("developer")} title="개발자 도구" description="JWT·타임스탬프·인코딩" />
-          <ToolTab active={active === "audio"} onClick={() => setActive("audio")} title="오디오 변환" description="내 영상 파일을 MP3로 변환" />
+          {(Object.keys(copy.tabs) as ToolboxTool[]).map((tool) => <ToolTab key={tool} active={active === tool} onClick={() => setActive(tool)} title={copy.tabs[tool][0]} description={copy.tabs[tool][1]} />)}
         </div>
-        <div className="mt-5 rounded-2xl bg-paper p-4 text-xs font-semibold leading-5 text-slate-500">OCR, 배경 제거, 웹사이트 캡처는 브라우저 권한과 별도 모델이 필요해 후속 도구로 확장합니다.</div>
+        <div className="mt-5 rounded-2xl bg-paper p-4 text-xs font-semibold leading-5 text-slate-500">{copy.privacy}</div>
       </aside>
     </div>
   );
