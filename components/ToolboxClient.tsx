@@ -9,7 +9,7 @@ import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { fetchFile, toBlobURL } from "@ffmpeg/util";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 
-type ImageTool = "compress" | "resize" | "crop";
+export type ImageTool = "compress" | "resize" | "crop";
 export type ToolboxTool = "image" | "json" | "text" | "drawing" | "youtube" | "metadata" | "developer" | "audio";
 
 async function copyToClipboard(value: string, onSuccess: () => void, onFailure: () => void) {
@@ -21,7 +21,7 @@ async function copyToClipboard(value: string, onSuccess: () => void, onFailure: 
   }
 }
 
-export function ToolboxClient({ initialActive = "image" }: { initialActive?: ToolboxTool }) {
+export function ToolboxClient({ initialActive = "image", initialImageTool }: { initialActive?: ToolboxTool; initialImageTool?: ImageTool }) {
   const [active, setActive] = useState<ToolboxTool>(initialActive);
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export function ToolboxClient({ initialActive = "image" }: { initialActive?: Too
   return (
     <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
       <section className="rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
-        {active === "image" && <ImageToolPanel />}
+        {active === "image" && <ImageToolPanel initialTool={initialImageTool} />}
         {active === "json" && <JsonToolPanel />}
         {active === "text" && <TextToolPanel />}
         {active === "drawing" && <DrawingToolPanel />}
@@ -69,9 +69,9 @@ function ToolTab({ active, onClick, title, description }: { active: boolean; onC
   );
 }
 
-function ImageToolPanel() {
+function ImageToolPanel({ initialTool = "compress" }: { initialTool?: ImageTool }) {
   const [file, setFile] = useState<File | null>(null);
-  const [tool, setTool] = useState<ImageTool>("compress");
+  const [tool, setTool] = useState<ImageTool>(initialTool);
   const [maxWidth, setMaxWidth] = useState(1600);
   const [quality, setQuality] = useState(82);
   const [resizeUnit, setResizeUnit] = useState<"px" | "cm">("px");

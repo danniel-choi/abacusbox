@@ -8,6 +8,7 @@ export const dynamic = "force-static";
 
 const SEO_LOCALES = ["en", "ja"] as const;
 const TOOLBOX_SLUGS = ["image-tools", "json-formatter", "text-counter", "drawing-board", "youtube-thumbnail", "image-metadata", "developer-tools", "audio-converter"] as const;
+const TOOLBOX_FEATURES = [["image-tools", "compress"], ["image-tools", "resize"], ["image-tools", "crop"], ["json-formatter", "format"], ["text-counter", "count"], ["drawing-board", "draw"], ["youtube-thumbnail", "extract"], ["image-metadata", "inspect"], ["developer-tools", "jwt-decoder"], ["developer-tools", "timestamp-converter"], ["developer-tools", "encoder"], ["audio-converter", "convert"]] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -24,7 +25,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         url: `${SITE_URL}/${locale}/calculators/${calculator.slug}`
       })),
       { url: `${SITE_URL}/${locale}/toolbox` },
-      ...TOOLBOX_SLUGS.map((tool) => ({ url: `${SITE_URL}/${locale}/toolbox/${tool}` }))
+      ...TOOLBOX_SLUGS.map((tool) => ({ url: `${SITE_URL}/${locale}/toolbox/${tool}` })),
+      ...TOOLBOX_FEATURES.map(([tool, feature]) => ({ url: `${SITE_URL}/${locale}/toolbox/${tool}/${feature}` }))
     ]),
     ...blogPosts.map((post) => ({
       url: `${SITE_URL}/blog/${post.slug}`
@@ -38,6 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/tarot` },
     ...["image-tools", "json-formatter", "text-counter", "drawing-board", "youtube-thumbnail", "image-metadata", "developer-tools", "audio-converter"].map((tool) => ({
       url: `${SITE_URL}/toolbox/${tool}`
-    }))
+    })),
+    ...TOOLBOX_FEATURES.map(([tool, feature]) => ({ url: `${SITE_URL}/toolbox/${tool}/${feature}` }))
   ];
 }
