@@ -3,13 +3,13 @@ import { calculators } from "@/lib/calculators";
 import { blogPosts } from "@/lib/content";
 import { SITE_URL } from "@/lib/constants";
 import { hubContents, hubOrder } from "@/lib/hub-content";
+import { TOOLBOX_FEATURES, toolboxFeatures } from "@/lib/toolbox-pages";
 
 export const dynamic = "force-static";
 
 const SEO_LOCALES = ["en", "ja"] as const;
 const TOOLBOX_SLUGS = ["image-tools", "json-formatter", "text-counter", "drawing-board", "youtube-thumbnail", "image-metadata", "developer-tools", "audio-converter"] as const;
-const TOOLBOX_FEATURES = [["image-tools", "compress"], ["image-tools", "resize"], ["image-tools", "crop"], ["json-formatter", "format"], ["text-counter", "count"], ["drawing-board", "draw"], ["youtube-thumbnail", "extract"], ["image-metadata", "inspect"], ["developer-tools", "jwt-decoder"], ["developer-tools", "timestamp-converter"], ["developer-tools", "encoder"], ["audio-converter", "convert"]] as const;
-
+const TOOLBOX_FEATURE_ROUTES = TOOLBOX_FEATURES.map((feature) => [toolboxFeatures.ko[feature].parent, feature] as const);
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
@@ -26,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       })),
       { url: `${SITE_URL}/${locale}/toolbox` },
       ...TOOLBOX_SLUGS.map((tool) => ({ url: `${SITE_URL}/${locale}/toolbox/${tool}` })),
-      ...TOOLBOX_FEATURES.map(([tool, feature]) => ({ url: `${SITE_URL}/${locale}/toolbox/${tool}/${feature}` }))
+      ...TOOLBOX_FEATURE_ROUTES.map(([tool, feature]) => ({ url: `${SITE_URL}/${locale}/toolbox/${tool}/${feature}` }))
     ]),
     ...blogPosts.map((post) => ({
       url: `${SITE_URL}/blog/${post.slug}`
@@ -41,6 +41,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...["image-tools", "json-formatter", "text-counter", "drawing-board", "youtube-thumbnail", "image-metadata", "developer-tools", "audio-converter"].map((tool) => ({
       url: `${SITE_URL}/toolbox/${tool}`
     })),
-    ...TOOLBOX_FEATURES.map(([tool, feature]) => ({ url: `${SITE_URL}/toolbox/${tool}/${feature}` }))
+    ...TOOLBOX_FEATURE_ROUTES.map(([tool, feature]) => ({ url: `${SITE_URL}/toolbox/${tool}/${feature}` }))
   ];
 }
