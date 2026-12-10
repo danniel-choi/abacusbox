@@ -11,7 +11,7 @@ import { trackAnalyticsEvent } from "@/lib/analytics";
 import { useLanguage } from "@/components/LanguageProvider";
 
 export type ImageTool = "compress" | "resize" | "crop";
-export type ToolboxTool = "image" | "json" | "text" | "drawing" | "youtube" | "metadata" | "developer" | "audio";
+export type ToolboxTool = "image" | "json" | "text" | "case" | "drawing" | "youtube" | "metadata" | "developer" | "audio";
 
 const TOOLBOX_UI = {
   ko: {
@@ -23,6 +23,7 @@ const TOOLBOX_UI = {
       image: ["이미지 작업실", "압축·리사이즈·변환·자르기"],
       json: ["JSON 정리", "검사·정렬·압축"],
       text: ["텍스트 카운터", "글자·단어·줄 수"],
+      case: ["영어 대소문자", "대문자·소문자 변환"],
       drawing: ["브라우저 그림판", "그리기·주석·PNG 저장"],
       youtube: ["유튜브 썸네일", "영상 URL에서 이미지 추출"],
       metadata: ["이미지 정보", "크기·비율·용량 확인"],
@@ -39,6 +40,7 @@ const TOOLBOX_UI = {
       image: ["Image workspace", "Compress · resize · convert · crop"],
       json: ["JSON formatter", "Validate · format · minify"],
       text: ["Text counter", "Characters · words · lines"],
+      case: ["Letter case converter", "Uppercase · lowercase"],
       drawing: ["Browser drawing board", "Draw · annotate · save PNG"],
       youtube: ["YouTube thumbnails", "Extract images from a video URL"],
       metadata: ["Image information", "Dimensions · ratio · size"],
@@ -55,6 +57,7 @@ const TOOLBOX_UI = {
       image: ["画像ワークスペース", "圧縮・リサイズ・変換・トリミング"],
       json: ["JSON整形", "検証・整形・圧縮"],
       text: ["テキストカウンター", "文字・単語・行数"],
+      case: ["英字の大文字・小文字", "大文字・小文字変換"],
       drawing: ["ブラウザお絵描きボード", "描画・注釈・PNG保存"],
       youtube: ["YouTubeサムネイル", "動画URLから画像を抽出"],
       metadata: ["画像情報", "サイズ・比率・容量"],
@@ -69,6 +72,7 @@ const PANEL_COPY = {
     image: ["이미지 작업실", "이미지 압축·리사이즈·변환", "이미지를 브라우저에서 처리하고 JPG, PNG, WebP로 저장하세요."],
     json: ["개발 도구", "JSON 정리 도구", "JSON 문법을 확인하고 보기 좋게 정리하거나 한 줄로 압축하세요."],
     text: ["텍스트 도구", "텍스트 카운터", "공백 포함·제외 글자 수와 단어·줄·UTF-8 바이트 수를 확인하세요."],
+    case: ["문자 도구", "영어 대문자·소문자 변환", "영어 문자를 대문자, 소문자, 단어형과 문장형으로 변환하세요."],
     drawing: ["이미지 도구", "브라우저 그림판", "브라우저에서 그림과 주석을 만들고 PNG 이미지로 저장하세요."],
     youtube: ["이미지 도구", "유튜브 썸네일 추출", "유튜브 영상 URL에서 공개 썸네일 주소를 만들어 확인하고 저장합니다."],
     metadata: ["이미지 도구", "이미지 정보 확인", "이미지의 파일명, 형식, 용량, 픽셀 크기와 방향을 브라우저에서 확인합니다."],
@@ -79,6 +83,7 @@ const PANEL_COPY = {
     image: ["Image workspace", "Image compressor, resizer & converter", "Process images in your browser and save them as JPG, PNG, or WebP."],
     json: ["Developer tool", "JSON formatter", "Validate JSON, format it for readability, or minify it to one line."],
     text: ["Text tool", "Text counter", "Count characters, words, lines, and UTF-8 bytes with or without spaces."],
+    case: ["Text tool", "Letter case converter", "Convert English letters to uppercase, lowercase, title case, or sentence case."],
     drawing: ["Image tool", "Browser drawing board", "Create drawings and annotations in your browser and save them as PNG."],
     youtube: ["Image tool", "YouTube thumbnail extractor", "Create public thumbnail URLs from a YouTube video and save the images."],
     metadata: ["Image tool", "Image information checker", "Inspect an image file name, format, size, pixel dimensions, and orientation."],
@@ -89,6 +94,7 @@ const PANEL_COPY = {
     image: ["画像ワークスペース", "画像圧縮・リサイズ・変換", "画像をブラウザで処理し、JPG・PNG・WebPとして保存できます。"],
     json: ["開発者ツール", "JSON整形ツール", "JSONの構文を確認し、読みやすく整形または1行に圧縮します。"],
     text: ["テキストツール", "テキストカウンター", "空白を含む文字数、単語数、行数、UTF-8バイト数を確認します。"],
+    case: ["テキストツール", "英字の大文字・小文字変換", "英字を大文字、小文字、単語形式、文形式に変換します。"],
     drawing: ["画像ツール", "ブラウザお絵描きボード", "ブラウザで描画や注釈を作成し、PNG画像として保存できます。"],
     youtube: ["画像ツール", "YouTubeサムネイル抽出", "YouTube動画の公開サムネイルURLを作成して画像を保存できます。"],
     metadata: ["画像ツール", "画像情報確認", "画像のファイル名、形式、容量、ピクセルサイズ、向きを確認します。"],
@@ -127,6 +133,7 @@ export function ToolboxClient({ initialActive = "image", initialImageTool }: { i
         {active === "image" && <ImageToolPanel initialTool={initialImageTool} locale={locale} />}
         {active === "json" && <JsonToolPanel locale={locale} />}
         {active === "text" && <TextToolPanel locale={locale} />}
+        {active === "case" && <CaseToolPanel locale={locale} />}
         {active === "drawing" && <DrawingToolPanel locale={locale} />}
         {active === "youtube" && <YoutubeThumbnailPanel locale={locale} />}
         {active === "metadata" && <ImageMetadataPanel locale={locale} />}
@@ -346,6 +353,47 @@ function TextToolPanel({ locale }: { locale: keyof typeof PANEL_COPY }) {
   const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
   const byteCount = new TextEncoder().encode(value).length;
   return <div><p className="text-sm font-extrabold text-brand">{panelCopy[0]}</p><h1 className="mt-2 text-2xl font-extrabold text-ink">{panelCopy[1]}</h1><p className="mt-3 text-sm font-medium leading-6 text-slate-600">{panelCopy[2]}</p><textarea value={value} onChange={(event) => setValue(event.target.value)} placeholder="텍스트를 입력하세요." className="mt-6 min-h-72 w-full rounded-2xl border border-line bg-paper p-4 text-sm outline-none focus:border-brand"/><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5"><Stat label="글자 수" value={value.length} /><Stat label="공백 제외" value={withoutSpaces.length} /><Stat label="단어 수" value={wordCount} /><Stat label="줄 수" value={value ? value.split(/\r?\n/).length : 0} /><Stat label="UTF-8 바이트" value={byteCount} /></div><div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={() => copyToClipboard(value, () => setMessage("복사했습니다."), () => setMessage("클립보드 권한을 사용할 수 없습니다."))} disabled={!value} className="rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white disabled:opacity-40">텍스트 복사</button><button type="button" onClick={() => setValue(value.split(/\r?\n/).map((line) => line.trim()).join("\n"))} disabled={!value} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink disabled:opacity-40">줄바꿈 정리</button><button type="button" onClick={() => setValue(value.trim())} disabled={!value} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink disabled:opacity-40">앞뒤 공백 제거</button><button type="button" onClick={() => { setValue(""); setMessage(""); }} className="rounded-full border border-line px-4 py-3 text-sm font-extrabold text-ink">초기화</button><span className="self-center text-sm font-semibold text-slate-500">{message}</span></div></div>;
+}
+
+function CaseToolPanel({ locale }: { locale: keyof typeof PANEL_COPY }) {
+  const panelCopy = PANEL_COPY[locale].case;
+  const [value, setValue] = useState("");
+  const [result, setResult] = useState("");
+  const [message, setMessage] = useState("");
+  const labels = locale === "en"
+    ? { placeholder: "Type or paste English text here.", upper: "UPPERCASE", lower: "lowercase", title: "Title Case", sentence: "Sentence case", copy: "Copy result", clear: "Clear", copied: "Copied.", empty: "Enter text first." }
+    : locale === "ja"
+      ? { placeholder: "英語のテキストを入力または貼り付けてください。", upper: "大文字", lower: "小文字", title: "単語の先頭を大文字", sentence: "文頭を大文字", copy: "結果をコピー", clear: "クリア", copied: "コピーしました。", empty: "先にテキストを入力してください。" }
+      : { placeholder: "영어 문자를 입력하거나 붙여넣으세요.", upper: "대문자", lower: "소문자", title: "단어 첫 글자 대문자", sentence: "문장형", copy: "결과 복사", clear: "초기화", copied: "복사했습니다.", empty: "먼저 텍스트를 입력하세요." };
+
+  const titleCase = (text: string) => text.toLocaleLowerCase("en-US").replace(/\b[a-z]/g, (letter) => letter.toLocaleUpperCase("en-US"));
+  const sentenceCase = (text: string) => text.toLocaleLowerCase("en-US").replace(/(^\s*[a-z]|[.!?]\s+[a-z])/g, (match) => match.toLocaleUpperCase("en-US"));
+  const transform = (mode: "upper" | "lower" | "title" | "sentence") => {
+    if (!value) {
+      setMessage(labels.empty);
+      return;
+    }
+    setResult(mode === "upper" ? value.toLocaleUpperCase("en-US") : mode === "lower" ? value.toLocaleLowerCase("en-US") : mode === "title" ? titleCase(value) : sentenceCase(value));
+    setMessage("");
+  };
+  const clear = () => { setValue(""); setResult(""); setMessage(""); };
+
+  return <div>
+    <p className="text-sm font-extrabold text-brand">{panelCopy[0]}</p>
+    <h1 className="mt-2 text-2xl font-extrabold text-ink">{panelCopy[1]}</h1>
+    <p className="mt-3 text-sm font-medium leading-6 text-slate-600">{panelCopy[2]} 입력 내용은 서버로 전송되지 않습니다.</p>
+    <textarea value={value} onChange={(event) => { setValue(event.target.value); setMessage(""); }} placeholder={labels.placeholder} spellCheck={false} className="mt-6 min-h-64 w-full rounded-2xl border border-line bg-paper p-4 text-sm outline-none focus:border-brand" />
+    <div className="mt-4 flex flex-wrap gap-3">
+      <button type="button" onClick={() => transform("upper")} className="rounded-full bg-brand px-4 py-2.5 text-sm font-extrabold text-white">{labels.upper}</button>
+      <button type="button" onClick={() => transform("lower")} className="rounded-full border border-line px-4 py-2.5 text-sm font-extrabold text-ink">{labels.lower}</button>
+      <button type="button" onClick={() => transform("title")} className="rounded-full border border-line px-4 py-2.5 text-sm font-extrabold text-ink">{labels.title}</button>
+      <button type="button" onClick={() => transform("sentence")} className="rounded-full border border-line px-4 py-2.5 text-sm font-extrabold text-ink">{labels.sentence}</button>
+      <button type="button" onClick={() => copyToClipboard(result, () => setMessage(labels.copied), () => setMessage("Clipboard permission is unavailable."))} disabled={!result} className="rounded-full border border-line px-4 py-2.5 text-sm font-extrabold text-ink disabled:opacity-40">{labels.copy}</button>
+      <button type="button" onClick={clear} className="rounded-full border border-line px-4 py-2.5 text-sm font-extrabold text-ink">{labels.clear}</button>
+      <span className="self-center text-sm font-semibold text-slate-500">{message}</span>
+    </div>
+    {result && <div className="mt-6"><div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-extrabold text-ink">{labels.copy}</h2><span className="text-xs font-semibold text-slate-500">{result.length.toLocaleString()} characters</span></div><textarea readOnly value={result} className="min-h-48 w-full rounded-2xl border border-brand/30 bg-brand/5 p-4 text-sm outline-none" /></div>}
+  </div>;
 }
 
 function DrawingToolPanel({ locale }: { locale: keyof typeof PANEL_COPY }) {

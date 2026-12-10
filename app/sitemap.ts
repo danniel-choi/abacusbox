@@ -8,7 +8,7 @@ import { TOOLBOX_FEATURES, toolboxFeatures } from "@/lib/toolbox-pages";
 export const dynamic = "force-static";
 
 const SEO_LOCALES = ["en", "ja"] as const;
-const TOOLBOX_SLUGS = ["image-tools", "json-formatter", "text-counter", "drawing-board", "youtube-thumbnail", "image-metadata", "developer-tools", "audio-converter"] as const;
+const TOOLBOX_SLUGS = ["image-tools", "json-formatter", "text-counter", "letter-case", "drawing-board", "youtube-thumbnail", "image-metadata", "developer-tools", "audio-converter"] as const;
 const TOOLBOX_FEATURE_ROUTES = TOOLBOX_FEATURES.map((feature) => [toolboxFeatures.ko[feature].parent, feature] as const);
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -38,7 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/${path}`
     })),
     { url: `${SITE_URL}/tarot` },
-    ...["image-tools", "json-formatter", "text-counter", "drawing-board", "youtube-thumbnail", "image-metadata", "developer-tools", "audio-converter"].map((tool) => ({
+    ...["image-tools", "json-formatter", "text-counter", "letter-case", "drawing-board", "youtube-thumbnail", "image-metadata", "developer-tools", "audio-converter"].map((tool) => ({
       url: `${SITE_URL}/toolbox/${tool}`
     })),
     ...TOOLBOX_FEATURE_ROUTES.map(([tool, feature]) => ({ url: `${SITE_URL}/toolbox/${tool}/${feature}` }))
