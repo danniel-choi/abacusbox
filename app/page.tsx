@@ -93,10 +93,10 @@ export default function HomePage() {
               <Link href="/calculators/net-salary" className="min-h-12 w-full rounded-full border border-white/15 px-5 py-3 text-sm font-extrabold text-white/88 transition hover:border-brand hover:text-brand sm:w-auto">
                 연봉 실수령액
               </Link>
-              <Link href="/calculators/loan-interest" className="min-h-12 w-full rounded-full border border-white/15 px-5 py-3 text-sm font-extrabold text-white/88 transition hover:border-brand hover:text-brand sm:w-auto">
+              <Link href="/calculators/loan-interest" className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-white/15 px-5 py-3 text-sm font-extrabold leading-none text-white/88 transition hover:border-brand hover:text-brand sm:w-auto">
                 대출 이자
               </Link>
-              <Link href="/calculators/si-outsourcing-price" className="min-h-12 w-full rounded-full border border-white/15 px-5 py-3 text-sm font-extrabold text-white/88 transition hover:border-brand hover:text-brand sm:w-auto">
+              <Link href="/calculators/si-outsourcing-price" className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-white/15 px-5 py-3 text-sm font-extrabold leading-none text-white/88 transition hover:border-brand hover:text-brand sm:w-auto">
                 SI 외주 단가 계산기
               </Link>
               <HomeFormulaCalculator trigger="desktop" />
