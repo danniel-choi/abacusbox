@@ -296,7 +296,7 @@ function BlogAutoImages({ slug, title }: { slug: string; title: string }) {
       {[1, 2, 3].map((variant) => (
         <figure key={`${slug}-image-${variant}`} className="overflow-hidden rounded-[20px] border border-line bg-paper">
           <Image
-            src={`/api/blog-image/${encodeURIComponent(slug)}.svg?variant=${variant}`}
+            src={`/api/blog-image/${encodeURIComponent(slug)}.svg?variant=${variant}&v=20261210`}
             alt={`${title} ${imageRoles[variant - 1]} 이미지`}
             loading="lazy"
             width={640}

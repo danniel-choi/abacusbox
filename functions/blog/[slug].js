@@ -586,7 +586,7 @@ function markdownToHtmlBlocks(value, title = "") {
 
 function inlineBlogImages(slug, title) {
   const roles = ["핵심 입력값", "비교 포인트", "실행 순서"];
-  return [1, 2, 3].map((variant) => `<figure class="inline-image"><img src="/api/blog-image/${encodeURIComponent(slug)}.svg?variant=${variant}" alt="${escapeHtml(title)} ${roles[variant - 1]} 이미지" loading="lazy"><figcaption>${escapeHtml(title)} · ${roles[variant - 1]}</figcaption></figure>`).join("");
+  return [1, 2, 3].map((variant) => `<figure class="inline-image"><img src="/api/blog-image/${encodeURIComponent(slug)}.svg?variant=${variant}&v=20261210" alt="${escapeHtml(title)} ${roles[variant - 1]} 이미지" loading="lazy"><figcaption>${escapeHtml(title)} · ${roles[variant - 1]}</figcaption></figure>`).join("");
 }
 
 function renderD1BlogHtml(post) {
