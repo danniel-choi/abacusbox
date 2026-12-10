@@ -10,11 +10,11 @@ export function SiteFooter() {
 
   return (
     <footer className="site-footer mt-12 border-t border-white/10 bg-ink sm:mt-16">
-      <div className="mx-auto max-w-6xl px-4 py-8">
+      <div className="site-footer-shell mx-auto px-4 py-10 sm:py-12">
         <div className="mb-4">
           <VisitorCounter />
         </div>
-        <div className="grid gap-6 text-sm text-white/60 md:grid-cols-[1.2fr_0.8fr]">
+        <div className="grid gap-8 text-sm text-white/60 md:grid-cols-[1.35fr_0.65fr]">
           <div>
             <p className="font-extrabold text-white">{t("footer.brand")}</p>
             <p className="mt-2 leading-6">{t("footer.description")}</p>

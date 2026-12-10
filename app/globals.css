@@ -5,6 +5,13 @@
 :root {
   color-scheme: light;
   background: #f5f7fb;
+  --abacus-ink: #040713;
+  --abacus-ink-soft: #111827;
+  --abacus-brand: #02b585;
+  --abacus-blue: #2668ff;
+  --abacus-paper: #f5f7fb;
+  --abacus-line: #e2e8f0;
+  --abacus-content-width: 72rem;
   --font-sans: "Pretendard Variable", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
   --font-display: "Pretendard Variable", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
@@ -39,13 +46,33 @@ h3 {
 
 .page-shell {
   width: 100%;
-  max-width: 72rem;
+  max-width: var(--abacus-content-width);
   margin-inline: auto;
   padding-inline: 1rem;
 }
 
 .site-header {
-  transition: background-color 180ms ease, box-shadow 180ms ease;
+  transition: background-color 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.site-header-inner {
+  min-height: 4.5rem;
+}
+
+.saas-section {
+  position: relative;
+  width: 100%;
+  max-width: var(--abacus-content-width);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.saas-card {
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 20px 60px rgba(4, 7, 19, 0.07);
 }
 
 .home-formula-key {
@@ -457,6 +484,10 @@ input[type="range"] {
 
 .site-footer a:hover {
   color: #ffffff;
+}
+
+.site-footer-shell {
+  max-width: var(--abacus-content-width);
 }
 
 @media (max-width: 767px) {

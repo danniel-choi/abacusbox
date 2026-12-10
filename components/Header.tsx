@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 import { Logo } from "@/components/Logo";
 import { HomeFormulaCalculator } from "@/components/HomeFormulaCalculator";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { calculators } from "@/lib/calculators";
 import { CALCULATOR_GROUP_META, getCalculatorGroup, getCalculatorIcon } from "@/lib/calculator-directory";
 import type { TranslationKey } from "@/lib/i18n";
@@ -48,7 +49,7 @@ export function Header() {
   return (
     <>
       <header className="site-header sticky top-0 z-50 border-b border-line/80 bg-white/90 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-3 sm:px-5 sm:py-3.5">
+        <div className="site-header-inner mx-auto flex max-w-6xl items-center justify-between gap-3 px-3 py-3 sm:px-5 sm:py-3.5">
           <Logo />
 
           <CalculatorHeaderSearch className="hidden min-w-[240px] max-w-sm flex-1 lg:block" />
@@ -64,6 +65,8 @@ export function Header() {
               </Link>
             ))}
           </nav>
+
+          <LanguageSwitcher className="hidden shrink-0 xl:inline-flex" />
 
           <div className="flex shrink-0 items-center gap-2 md:hidden">
             <HomeFormulaCalculator trigger="mobile" />
