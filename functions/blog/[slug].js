@@ -526,23 +526,62 @@ function inferD1BlogCategory(post, calculator) {
   return "블로그";
 }
 
-function markdownToParagraphs(value, title = "") {
-  return String(value || "")
-    .split(/\n{2,}/)
-    .map((block) => block
-      .replace(/^#{1,6}\s+/gm, "")
-      .replace(/^\s*[-*]\s+/gm, "· ")
-      .replace(/\*\*([^*]+)\*\*/g, "$1")
-      .replace(/`([^`]+)`/g, "$1")
-      .trim())
-    .filter((block, index) => !(index === 0 && title && block === title))
-    .map((block) => escapeHtml(block
-      .replace(/^#{1,6}\s+/gm, "")
-      .replace(/^\s*[-*]\s+/gm, "· ")
-      .replace(/\*\*([^*]+)\*\*/g, "$1")
-      .replace(/`([^`]+)`/g, "$1")
-      .trim()).replace(/\n/g, "<br>"))
-    .filter(Boolean);
+function formatInlineMarkdown(value) {
+  return escapeHtml(value)
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+function markdownToHtmlBlocks(value, title = "") {
+  const lines = String(value || "").split(/\r?\n/);
+  const blocks = [];
+  let paragraph = [];
+  let list = [];
+
+  const flushParagraph = () => {
+    if (paragraph.length === 0) return;
+    const text = paragraph.join(" ").trim();
+    if (text && text !== title) blocks.push(`<p>${formatInlineMarkdown(text)}</p>`);
+    paragraph = [];
+  };
+  const flushList = () => {
+    if (list.length === 0) return;
+    blocks.push(`<ul>${list.map((item) => `<li>${formatInlineMarkdown(item)}</li>`).join("")}</ul>`);
+    list = [];
+  };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      flushParagraph();
+      flushList();
+      continue;
+    }
+
+    const heading = trimmed.match(/^(#{1,6})\s+(.+)$/);
+    if (heading) {
+      flushParagraph();
+      flushList();
+      const level = Math.min(3, Math.max(2, heading[1].length));
+      const headingText = heading[2].trim();
+      if (headingText !== title) blocks.push(`<h${level}>${formatInlineMarkdown(headingText)}</h${level}>`);
+      continue;
+    }
+
+    const listItem = trimmed.match(/^[-*]\s+(.+)$/);
+    if (listItem) {
+      flushParagraph();
+      list.push(listItem[1].trim());
+      continue;
+    }
+
+    flushList();
+    paragraph.push(trimmed);
+  }
+
+  flushParagraph();
+  flushList();
+  return blocks;
 }
 
 function inlineBlogImages(slug, title) {
@@ -558,8 +597,8 @@ function renderD1BlogHtml(post) {
   const imagePath = post.cover_image_url || `/api/blog-image/${post.slug}.svg`;
   const imageUrl = imagePath.startsWith("http") ? imagePath : `${SITE_URL}${imagePath}`;
   const tagText = post.tags.map((tag) => `<span>#${escapeHtml(tag)}</span>`).join("");
-  const bodyParagraphs = markdownToParagraphs(post.body_md, post.title);
-  const paragraphs = bodyParagraphs.map((paragraph, index) => `${index === 1 ? inlineBlogImages(post.slug, post.title) : ""}<p>${paragraph}</p>`).join("");
+  const bodyBlocks = markdownToHtmlBlocks(post.body_md, post.title);
+  const contentHtml = bodyBlocks.map((block, index) => `${index === 1 ? inlineBlogImages(post.slug, post.title) : ""}${block}`).join("");
   const publishedAt = String(post.published_at || "").slice(0, 10) || new Date().toISOString().slice(0, 10);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -580,6 +619,15 @@ function renderD1BlogHtml(post) {
     },
     mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`
   };
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "홈", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "블로그", item: `${SITE_URL}/blog` },
+      { "@type": "ListItem", position: 3, name: post.title, item: canonical }
+    ]
+  };
 
   return `<!doctype html>
 <html lang="ko">
@@ -590,20 +638,25 @@ function renderD1BlogHtml(post) {
   <meta name="description" content="${description}">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="${escapeHtml(canonical)}">
+  <meta name="author" content="${escapeHtml(post.author_name || "계산의정석")}">
+  <meta property="og:site_name" content="계산의정석">
   <meta property="og:title" content="${escapeHtml(post.title)}">
   <meta property="og:description" content="${description}">
   <meta property="og:type" content="article">
   <meta property="og:url" content="${escapeHtml(canonical)}">
   <meta property="og:image" content="${escapeHtml(imageUrl)}">
+  <meta property="og:image:alt" content="${escapeHtml(post.title)} 대표 이미지">
+  <meta property="article:published_time" content="${escapeHtml(publishedAt)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="${escapeHtml(imageUrl)}">
   <script type="application/ld+json">${safeJson(jsonLd)}</script>
+  <script type="application/ld+json">${safeJson(breadcrumbLd)}</script>
   <style>
     :root { color-scheme: light; --ink:#111827; --muted:#64748b; --line:#e2e8f0; --paper:#f8fafc; --brand:#02b585; }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--paper); color: var(--ink); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.7; }
     header { background: #111827; color: #fff; }
-    header div, main, footer { width: min(100% - 32px, 960px); margin: 0 auto; }
+    header div, main, footer { width: min(100% - 32px, 1152px); margin: 0 auto; }
     header div { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; gap: 16px; }
     a { color: inherit; text-decoration: none; }
     .brand { font-size: 20px; font-weight: 900; }
@@ -623,12 +676,17 @@ function renderD1BlogHtml(post) {
     .button { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 900; padding: 12px 18px; }
     .content { display: grid; gap: 18px; margin-top: 28px; color: #334155; font-size: 17px; font-weight: 550; }
     .content p { margin: 0; }
+    .content h2 { margin: 18px 0 0; color: var(--ink); font-size: clamp(23px, 3vw, 30px); line-height: 1.3; }
+    .content h3 { margin: 14px 0 0; color: var(--ink); font-size: 21px; line-height: 1.35; }
+    .content ul { margin: 0; padding-left: 1.4rem; }
+    .content li { padding-left: 0.25rem; }
+    .content code { border-radius: 6px; background: #eef2f7; padding: 0.1em 0.3em; font-size: 0.9em; }
     .inline-image { margin: 8px 0; }
     .inline-image img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 18px; }
     .inline-image figcaption { margin-top: 6px; color: var(--muted); font-size: 12px; font-weight: 750; }
     .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
     footer { padding: 0 0 48px; color: var(--muted); font-size: 13px; }
-    @media (max-width: 640px) { header div, main, footer { width: min(100% - 24px, 960px); } article { border-radius: 18px; padding: 20px; } }
+    @media (max-width: 640px) { header div, main, footer { width: min(100% - 24px, 1152px); } article { border-radius: 18px; padding: 20px; } }
   </style>
 </head>
 <body>
@@ -639,6 +697,7 @@ function renderD1BlogHtml(post) {
     </div>
   </header>
   <main>
+    <nav class="back" aria-label="현재 위치"><a href="/">홈</a> / <a href="/blog">블로그</a> / <span>${escapeHtml(post.title)}</span></nav>
     <article>
       <a class="back" href="/blog">← 블로그 목록</a>
       <div class="meta">
@@ -649,14 +708,14 @@ function renderD1BlogHtml(post) {
       </div>
       <h1>${escapeHtml(post.title)}</h1>
       <p class="excerpt">${description}</p>
-      <img src="${escapeHtml(imagePath)}" alt="" style="margin:28px 0 0;width:100%;border-radius:22px;border:1px solid var(--line);display:block;">
+      <img src="${escapeHtml(imagePath)}" alt="${escapeHtml(post.title)} 대표 이미지" style="margin:28px 0 0;width:100%;border-radius:22px;border:1px solid var(--line);display:block;">
       <section class="cta">
         <strong>이 글과 연결된 계산기</strong>
         <h2>${escapeHtml(post.calculatorTitle)}</h2>
         <p>${escapeHtml(post.calculatorDescription)}</p>
         <a class="button" href="${calculatorUrl}">계산기로 바로가기</a>
       </section>
-      <div class="content">${paragraphs}</div>
+      <div class="content">${contentHtml}</div>
       <section class="cta">
         <strong>숫자로 바로 확인하기</strong>
         <p>위 내용을 읽은 뒤 실제 조건을 확인하려면 연결된 계산기에서 입력값을 바꿔가며 비교해 보세요.</p>
@@ -776,7 +835,7 @@ function renderBlogHtml(post) {
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--paper); color: var(--ink); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.7; }
     header { background: #111827; color: #fff; }
-    header div, main, footer { width: min(100% - 32px, 960px); margin: 0 auto; }
+    header div, main, footer { width: min(100% - 32px, 1152px); margin: 0 auto; }
     header div { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; gap: 16px; }
     a { color: inherit; text-decoration: none; }
     .brand { font-size: 20px; font-weight: 900; }
@@ -801,7 +860,7 @@ function renderBlogHtml(post) {
     .inline-image figcaption { margin-top: 6px; color: var(--muted); font-size: 12px; font-weight: 750; }
     .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
     footer { padding: 0 0 48px; color: var(--muted); font-size: 13px; }
-    @media (max-width: 640px) { header div, main, footer { width: min(100% - 24px, 960px); } article, .related { border-radius: 18px; padding: 20px; } }
+    @media (max-width: 640px) { header div, main, footer { width: min(100% - 24px, 1152px); } article, .related { border-radius: 18px; padding: 20px; } }
   </style>
 </head>
 <body>
