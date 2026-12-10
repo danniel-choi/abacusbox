@@ -693,7 +693,6 @@ function buildBody(meta, profile, templateKey, relatedCalculators) {
 function bodyCharacterCount(value) {
   return String(value || "")
     .replace(/[`#>*_\[\]()!\-]/g, "")
-    .replace(/\s/g, "")
     .length;
 }
 
@@ -701,6 +700,9 @@ function fitAutoBlogBody(body, meta, profile) {
   const additions = [
     `## 입력값을 기록해 두면 좋은 이유\n${meta.title} 결과를 나중에 다시 비교하려면 계산일, 기준 단위, 포함한 비용과 제외한 비용을 함께 적어 두는 것이 좋습니다. 같은 계산기라도 입력 기준이 달라지면 숫자의 의미가 달라질 수 있기 때문입니다.`,
     `## 결과를 활용하기 전 마지막 확인\n${profile.documents.join(", ")} 같은 원자료를 다시 대조하고, ${profile.checkpoints.join(" ")} 중요한 계약·신고·구매·정산에 사용할 때는 계산 결과를 확정값으로 보지 말고 공식 안내와 개인 조건을 함께 확인하세요.`,
+    `## 숫자를 읽을 때 생기는 착시\n계산 결과가 커 보이거나 작아 보여도 비교 기준이 달라지면 의미가 달라질 수 있습니다. 같은 기간, 같은 단위, 같은 포함 항목으로 맞춘 뒤에야 두 결과를 공정하게 비교할 수 있습니다.`,
+    `## 바로 적용하는 행동 체크리스트\n계산에 사용한 날짜와 입력값을 기록하고, 결과가 바뀌는 핵심 조건을 한 가지씩 바꿔 보세요. 마지막으로 ${profile.documents[0]}과 공식 안내를 대조하면 다음 행동을 결정하기가 훨씬 쉬워집니다.`,
+    `## 실제로 적용하는 예시\n${meta.audience}라면 먼저 ${profile.documents[0]}을 준비하고, ${meta.title}에 현재 조건을 입력해 기준 결과를 남겨 두면 됩니다. 그 다음 ${profile.checkpoints[0]}을 확인하면서 한 가지 조건만 바꿔 다시 계산하면 어떤 입력이 결과에 가장 큰 영향을 주는지 파악할 수 있습니다. 이 과정을 거치면 숫자를 보고도 무엇을 추가 확인해야 하는지 자연스럽게 정리됩니다. 결과를 저장할 때 계산한 날짜와 적용한 가정도 함께 적어 두면 나중에 비교하기 쉽습니다.`,
     "## 한 줄 요약\n계산 결과는 빠른 비교를 위한 참고값이고, 실제 판단에서는 입력 기준과 적용 조건을 함께 확인하는 것이 핵심입니다."
   ];
   let result = String(body || "").trim();
