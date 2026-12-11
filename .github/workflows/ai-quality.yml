@@ -100,6 +100,19 @@ jobs:
           --commit-hash "${{ github.sha }}"
           --commit-message "${{ github.event.head_commit.message || github.workflow }}"
 
+      - name: Submit sitemap to Google Search Console when configured
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          SEARCH_CONSOLE_SITE_URL: ${{ secrets.SEARCH_CONSOLE_SITE_URL || vars.SEARCH_CONSOLE_SITE_URL }}
+        run: |
+          if [ -z "$GOOGLE_SERVICE_ACCOUNT_JSON" ] || [ -z "$SEARCH_CONSOLE_SITE_URL" ]; then
+            echo "Search Console 제출 설정이 없어 sitemap 자동 제출을 건너뜁니다."
+            exit 0
+          fi
+          if ! AI_ALLOW_EXTERNAL_WRITE=1 npm run ai:submit-sitemap; then
+            echo "Search Console sitemap 자동 제출에 실패했지만 운영 배포는 완료된 상태입니다. Owner 권한과 속성 URL을 확인하세요."
+          fi
+
   deploy-scheduler:
     name: Automatic blog scheduler Worker deploy
     needs: quality

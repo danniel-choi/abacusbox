@@ -9,6 +9,7 @@
 - 보호 경로 변경 여부와 Preview 사전 검증
 - Dependabot의 주간 npm 의존성 업데이트 PR 생성
 - 품질 검사 통과 후 Cloudflare Pages 운영 배포
+- 운영 배포 후 설정이 준비된 경우 Google Search Console에 sitemap 자동 제출
 - GitHub Repository Variables에 저장된 GA4·AdSense 공개 설정을 운영 build에 반영
 - GitHub Secrets에 저장된 Cloudflare 배포 인증값을 배포 단계에서만 사용
 
@@ -28,6 +29,8 @@ Repository 또는 `production` Environment에 다음 값을 등록합니다.
 
 - `CLOUDFLARE_API_TOKEN`: Pages 배포 권한이 있는 Cloudflare API Token
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare 계정 ID
+- `GOOGLE_SERVICE_ACCOUNT_JSON`: Search Console sitemap 제출용 서비스 계정 JSON
+- `SEARCH_CONSOLE_SITE_URL`: Search Console 속성 URL(예: `https://www.abacusbox.com/`)
 
 ### Variables
 
@@ -45,5 +48,7 @@ Repository 또는 `production` Environment에 다음 값을 등록합니다.
 `.github/workflows/google-measurement.yml`이 매일 읽기 전용 Search Console·GA4·AdSense 스냅샷을 시도한다. `GOOGLE_SERVICE_ACCOUNT_JSON`, `GA4_PROPERTY_ID`, `SEARCH_CONSOLE_SITE_URL`이 GitHub production environment에 없으면 실패하지 않고 측정 대기 상태로 종료한다. 수집된 결과는 30일 보관 artifact로만 저장하며 소스 코드나 로그에 인증값을 기록하지 않는다.
 
 공개 측정 ID와 광고 슬롯은 Variables에 넣고, 서비스 계정 JSON·API 토큰은 반드시 Secrets에 넣습니다.
+
+운영 배포가 성공하면 `sitemap.xml` 제출을 시도합니다. 서비스 계정 설정이 없거나 Search Console 속성의 Owner 권한이 부족하면 제출을 건너뛰거나 실패 메시지만 남기며, 운영 배포 자체는 실패시키지 않습니다. sitemap 제출은 Google에 새 URL을 발견할 기회를 제공하는 절차이며, 개별 URL의 색인 생성이나 검색 노출을 보장하지 않습니다.
 
 AdSense 예상 수입·RPM 측정에 필요한 OAuth client ID, client secret, refresh token 발급과 등록 절차는 [`docs/adsense-oauth-setup.md`](./adsense-oauth-setup.md)를 따릅니다.
