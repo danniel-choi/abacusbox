@@ -66,7 +66,11 @@ async function submit() {
   if (property.permissionLevel !== "siteOwner") {
     throw new Error(`사이트맵 제출에는 Owner 권한이 필요합니다. 현재 권한: ${property.permissionLevel || "unknown"}`);
   }
-  const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/sitemaps/${encodeURIComponent(sitemapUrl)}`;
+  // Search Console may expose the verified property as a Domain property
+  // (`sc-domain:example.com`) even when the configured public URL is a URL
+  // prefix (`https://www.example.com/`). Use the exact property identifier
+  // returned by the API for the mutation endpoint.
+  const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(property.siteUrl)}/sitemaps/${encodeURIComponent(sitemapUrl)}`;
   const response = await fetch(endpoint, { method: "PUT", headers: { authorization: `Bearer ${token}` } });
   if (!response.ok) {
     const responseText = await response.text();
