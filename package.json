@@ -8,6 +8,7 @@
     "inventory": "npm run build && node scripts/generate-inventory.mjs",
     "start": "next start",
     "lint": "eslint .",
+    "test:calculators": "node --import tsx --test tests/**/*.test.ts",
     "typecheck": "npx next typegen && tsc --noEmit",
     "ai:audit": "node scripts/ai-site-audit.mjs",
     "ai:integration-status": "node scripts/ai-integration-status.mjs",
@@ -23,7 +24,7 @@
     "ai:search-console-queue": "node scripts/ai-search-console-queue.mjs",
     "ai:revenue-report": "node scripts/ai-revenue-kpi-report.mjs",
     "ai:submit-sitemap": "node scripts/ai-submit-sitemap.mjs",
-    "ai:quality": "npm run ai:audit && npm run ai:data-contract && npm run typecheck && npm run lint && npm run build && npm run ai:seo-check && npm run ai:preflight",
+    "ai:quality": "npm run ai:audit && npm run ai:data-contract && npm run test:calculators && npm run typecheck && npm run lint && npm run build && npm run ai:seo-check && npm run ai:preflight",
     "cf:preview": "npx wrangler pages dev out",
     "d1:migrate:local": "npx wrangler d1 migrations apply calcrule-prod --local",
     "d1:migrate:remote": "npx wrangler d1 migrations apply calcrule-prod --remote"
@@ -48,6 +49,7 @@
     "eslint-config-next": "^16.3.1",
     "postcss": "^8.4.41",
     "tailwindcss": "^3.4.10",
+    "tsx": "^4.23.16",
     "typescript": "^5.5.4",
     "wrangler": "^4.125.0"
   }

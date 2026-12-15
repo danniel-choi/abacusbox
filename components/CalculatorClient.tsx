@@ -13,6 +13,7 @@ import { interpolate, type Locale } from "@/lib/i18n";
 import { getLocalizedCalculatorPresentation, getLocalizedFieldHelp, getLocalizedFieldLabel, getLocalizedOptionLabel, getLocalizedResultLabel, getLocalizedUtilityText } from "@/lib/calculator-i18n";
 import { FAVORITE_CALCULATORS_STORAGE_KEY } from "@/components/FavoriteCalculatorsSection";
 import { trackAnalyticsEvent } from "@/lib/analytics";
+import { normalizeCalculatorValues } from "@/lib/calculator-validation";
 
 type FormValues = Record<string, number>;
 
@@ -257,6 +258,10 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
   });
   const values = useWatch({ control });
   const activeCalculator = calculator;
+  const normalizedValues = useMemo(
+    () => normalizeCalculatorValues(activeCalculator, values as FormValues),
+    [activeCalculator, values]
+  );
   const trackResultView = useCallback(() => {
     if (resultViewTrackedRef.current) return;
     resultViewTrackedRef.current = true;
@@ -336,8 +341,8 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
   }, [calculator.fields, reset, searchParams, slug]);
 
   const result = useMemo(
-    () => activeCalculator.calculate(values as FormValues, { refreshKey: resultNonce }),
-    [activeCalculator, resultNonce, values]
+    () => activeCalculator.calculate(normalizedValues, { refreshKey: resultNonce }),
+    [activeCalculator, normalizedValues, resultNonce]
   );
   const chartMax = Math.max(...result.chart.map((point) => point.value), 1);
   const highlightedRows = result.rows.filter((row) => row.tone === "strong");
