@@ -75,9 +75,12 @@ export default async function BlogPostPage({ params }: Props) {
   const post = getBlogPost(slug);
   if (!post) notFound();
 
-  const relatedPosts = getLatestBlogPosts()
-    .filter((item) => item.slug !== post.slug && (item.category === post.category || item.tags.some((tag) => post.tags.includes(tag))))
-    .slice(0, 3);
+  const relatedMatches = getLatestBlogPosts()
+    .filter((item) => item.slug !== post.slug && (item.category === post.category || item.tags.some((tag) => post.tags.includes(tag))));
+  const relatedPosts = [
+    ...relatedMatches,
+    ...getLatestBlogPosts().filter((item) => item.slug !== post.slug && !relatedMatches.some((match) => match.slug === item.slug))
+  ].slice(0, 3);
   const linkedCalculator = post.calculatorSlug ? getCalculator(post.calculatorSlug) : undefined;
   const jsonLd = {
     "@context": "https://schema.org",

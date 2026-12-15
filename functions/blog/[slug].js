@@ -413,7 +413,8 @@ export async function onRequest(context) {
   const d1Post = await getD1BlogPost(env, slug);
 
   if (d1Post) {
-    return new Response(renderD1BlogHtml(d1Post), {
+    const relatedPosts = await getD1RelatedPosts(env, d1Post.slug);
+    return new Response(renderD1BlogHtml(d1Post, relatedPosts), {
       headers: {
         "content-type": "text/html; charset=utf-8",
         "cache-control": "public, max-age=300, s-maxage=3600"
@@ -518,6 +519,28 @@ async function getD1BlogPost(env, slug) {
   }
 }
 
+async function getD1RelatedPosts(env, slug) {
+  const db = env.calcrule || env.CONTENT_DB || null;
+  if (!db) return [];
+
+  try {
+    const result = await db.prepare(`
+      SELECT slug, title, excerpt, published_at
+      FROM posts
+      WHERE slug != ?
+        AND type = 'blog'
+        AND status = 'published'
+        AND COALESCE(visibility, 'public') = 'public'
+        AND slug NOT LIKE '%-hourly'
+      ORDER BY datetime(published_at) DESC, id DESC
+      LIMIT 4
+    `).bind(slug).all();
+    return result.results || [];
+  } catch {
+    return [];
+  }
+}
+
 function inferD1BlogCategory(post, calculator) {
   const text = `${post.title || ""} ${post.excerpt || ""}`;
   if (/(사주|만세력|타로|띠|삼재|오행|운세)/.test(text)) return "사주 가이드";
@@ -589,7 +612,7 @@ function inlineBlogImages(slug, title) {
   return [1, 2, 3].map((variant) => `<figure class="inline-image"><img src="/api/blog-image/${encodeURIComponent(slug)}.svg?variant=${variant}&v=20261210" alt="${escapeHtml(title)} ${roles[variant - 1]} 이미지" loading="lazy"><figcaption>${escapeHtml(title)} · ${roles[variant - 1]}</figcaption></figure>`).join("");
 }
 
-function renderD1BlogHtml(post) {
+function renderD1BlogHtml(post, relatedPosts = []) {
   const title = escapeHtml(`${post.title} | 계산의정석`);
   const description = escapeHtml(post.excerpt || "");
   const canonical = `${SITE_URL}/blog/${encodeURIComponent(post.slug)}`;
@@ -685,6 +708,12 @@ function renderD1BlogHtml(post) {
     .inline-image img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 18px; }
     .inline-image figcaption { margin-top: 6px; color: var(--muted); font-size: 12px; font-weight: 750; }
     .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+    .related { margin-top: 28px; }
+    .related strong { display: block; color: var(--ink); font-size: 18px; }
+    .related ul { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .related li { display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+    .related li a { color: #018763; font-weight: 900; }
+    .related li span { color: var(--muted); font-size: 13px; font-weight: 600; }
     footer { padding: 0 0 48px; color: var(--muted); font-size: 13px; }
     @media (max-width: 640px) { header div, main, footer { width: min(100% - 24px, 1152px); } article { border-radius: 18px; padding: 20px; } }
   </style>
@@ -722,6 +751,11 @@ function renderD1BlogHtml(post) {
         <a class="button" href="${calculatorUrl}">${escapeHtml(post.calculatorTitle)} 열기</a>
       </section>
       <div class="tags">${tagText}</div>
+      ${relatedPosts.length > 0 ? `
+      <section class="related" aria-labelledby="related-blog-posts">
+        <strong id="related-blog-posts">함께 보면 좋은 계산 가이드</strong>
+        <ul>${relatedPosts.map((item) => `<li><a href="/blog/${encodeURIComponent(String(item.slug || ""))}">${escapeHtml(item.title || item.slug || "계산 가이드")}</a><span>${escapeHtml(item.excerpt || "관련 계산 기준과 활용 방법을 확인하세요.")}</span></li>`).join("")}</ul>
+      </section>` : ""}
     </article>
   </main>
   <footer>© 계산의정석. 계산 결과와 해석은 참고용이며 실제 판단 전에는 원자료와 공식 안내를 함께 확인하세요.</footer>
@@ -859,6 +893,12 @@ function renderBlogHtml(post) {
     .inline-image img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 18px; }
     .inline-image figcaption { margin-top: 6px; color: var(--muted); font-size: 12px; font-weight: 750; }
     .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+    .related { margin-top: 28px; }
+    .related strong { display: block; color: var(--ink); font-size: 18px; }
+    .related ul { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .related li { display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+    .related li a { color: #018763; font-weight: 900; }
+    .related li span { color: var(--muted); font-size: 13px; font-weight: 600; }
     footer { padding: 0 0 48px; color: var(--muted); font-size: 13px; }
     @media (max-width: 640px) { header div, main, footer { width: min(100% - 24px, 1152px); } article, .related { border-radius: 18px; padding: 20px; } }
   </style>

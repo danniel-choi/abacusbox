@@ -17,7 +17,7 @@ export async function onRequest(context) {
         AND COALESCE(visibility, 'public') = 'public'
         AND slug NOT LIKE '%-hourly'
       ORDER BY datetime(published_at) DESC, id DESC
-      LIMIT 12
+      LIMIT 200
     `).all();
     const posts = result.results || [];
     if (posts.length === 0) return asset;
