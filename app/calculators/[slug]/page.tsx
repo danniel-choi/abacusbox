@@ -8,11 +8,13 @@ import { CalculatorBusinessCta } from "@/components/CalculatorBusinessCta";
 import { LocalizedCalculatorHero } from "@/components/LocalizedCalculatorHero";
 import { LocalizedRelatedBlogSection, LocalizedRelatedCalculatorSection } from "@/components/LocalizedRelatedSections";
 import { LocalizedCalculatorCopy } from "@/components/LocalizedCalculatorCopy";
+import { GeoAnswerPanel } from "@/components/GeoAnswerPanel";
 import { calculators, getCalculator } from "@/lib/calculators";
 import { getCalculatorGroup, getRelatedCalculators } from "@/lib/calculator-directory";
 import { calculatorSeoContent } from "@/lib/calculator-seo";
 import { blogPosts } from "@/lib/content";
 import { DEFAULT_OG_IMAGE, legalStandards, officialSources, SITE_URL } from "@/lib/constants";
+import { buildEntityId, getApplicationCategory } from "@/lib/geo";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -173,10 +175,19 @@ export default async function CalculatorPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: calculator.title,
-    applicationCategory: "FinanceApplication",
+    "@id": buildEntityId(`/calculators/${calculator.slug}`),
+    applicationCategory: getApplicationCategory(calculator.category),
     operatingSystem: "Web",
+    inLanguage: "ko-KR",
+    isAccessibleForFree: true,
     url: `${SITE_URL}/calculators/${calculator.slug}`,
     description: seoContent?.description || calculator.description,
+    about: calculator.description,
+    audience: {
+      "@type": "Audience",
+      audienceType: calculator.audience
+    },
+    publisher: { "@id": `${SITE_URL}#organization` },
     keywords: [...calculator.keywords, ...(seoContent?.keywords || [])].join(", "),
     offers: {
       "@type": "Offer",
@@ -239,6 +250,8 @@ export default async function CalculatorPage({ params }: Props) {
           checkpoints: calculator.checkpoints
         }}
       />
+
+      <GeoAnswerPanel calculator={calculator} summary={seoContent?.description} />
 
       <div className="calculator-page-shell relative z-10 mx-auto -mt-14 max-w-6xl px-4">
         <Suspense fallback={<div className="rounded-[20px] border border-line bg-white p-6 shadow-panel"><LocalizedCalculatorCopy id="loading" /></div>}>

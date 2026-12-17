@@ -8,7 +8,7 @@
     "inventory": "npm run build && node scripts/generate-inventory.mjs",
     "start": "next start",
     "lint": "eslint .",
-    "test:calculators": "node --import tsx --test tests/**/*.test.ts",
+    "test:calculators": "node --import tsx --test tests/*.test.ts",
     "typecheck": "npx next typegen && tsc --noEmit",
     "ai:audit": "node scripts/ai-site-audit.mjs",
     "ai:integration-status": "node scripts/ai-integration-status.mjs",

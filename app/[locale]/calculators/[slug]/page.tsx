@@ -9,6 +9,7 @@ import { getLocalizedCalculatorPresentation, getLocalizedFieldLabel } from "@/li
 import { calculators, getCalculator } from "@/lib/calculators";
 import { getRelatedCalculators } from "@/lib/calculator-directory";
 import { SITE_URL } from "@/lib/constants";
+import { buildEntityId, getApplicationCategory } from "@/lib/geo";
 
 const SEO_LOCALES = ["en", "ja"] as const;
 type SeoLocale = (typeof SEO_LOCALES)[number];
@@ -45,7 +46,7 @@ export default async function LocalizedCalculatorPage({ params }: { params: Prom
   return (
     <LanguageProvider initialLocale={locale}>
       <main lang={locale}>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebApplication", name: presentation.title, description: presentation.description, url: `${SITE_URL}${localizedPath(locale, slug)}`, applicationCategory: "UtilitiesApplication", operatingSystem: "Web", inLanguage: locale === "en" ? "en-US" : "ja-JP", isAccessibleForFree: true }) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebApplication", "@id": buildEntityId(localizedPath(locale, slug)), name: presentation.title, description: presentation.description, url: `${SITE_URL}${localizedPath(locale, slug)}`, applicationCategory: getApplicationCategory(calculator.category), operatingSystem: "Web", inLanguage: locale === "en" ? "en-US" : "ja-JP", isAccessibleForFree: true, publisher: { "@id": `${SITE_URL}#organization` } }) }} />
         <LocalizedCalculatorHero localePrefix={`/${locale}`} calculator={{ slug: calculator.slug, title: calculator.title, description: calculator.description, category: calculator.category, badge: calculator.badge, audience: calculator.audience, checkpoints: calculator.checkpoints }} />
         <div className="calculator-page-shell relative z-10 mx-auto -mt-14 max-w-6xl px-4">
           <Suspense fallback={<div className="rounded-[20px] border border-line bg-white p-6 shadow-panel" />}>

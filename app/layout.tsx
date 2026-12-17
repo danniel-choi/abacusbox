@@ -75,15 +75,29 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       "@type": "Organization",
       name: "계산의정석",
       alternateName: "계산의 정석",
-      url: SITE_URL
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon.svg`
     }
+  };
+
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${SITE_URL}#organization`,
+    name: "계산의정석",
+    alternateName: ["계산의 정석", "ABACUSBOX", "AbacusBox"],
+    url: SITE_URL,
+    logo: `${SITE_URL}/icon.svg`,
+    description: "계산 기준과 설명을 함께 제공하는 무료 온라인 계산기·웹툴 플랫폼"
   };
 
   return (
     <html lang="ko" suppressHydrationWarning>
       <head>
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="AI-readable site overview" />
         <meta name="google-adsense-account" content="ca-pub-5568924428249376" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
       </head>
       <body className="min-h-screen antialiased">
         <LanguageProvider>
