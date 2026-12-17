@@ -879,6 +879,37 @@ export function getRelatedCalculators(slug: CalculatorSlug, limit = 4) {
   const target = calculators.find((calculator) => calculator.slug === slug);
   if (!target) return [];
 
+  // Keep high-intent journeys stable instead of relying only on keyword
+  // overlap. These links create meaningful topic clusters for users and
+  // search engines while the same-group fallback still covers every tool.
+  const curatedRelated: Partial<Record<CalculatorSlug, CalculatorSlug[]>> = {
+    "minimum-wage": ["hourly-wage", "weekly-holiday", "net-salary", "unpaid-wage"],
+    "net-salary": ["earned-income-tax", "minimum-wage", "year-end-tax-settlement", "severance"],
+    severance: ["net-salary", "annual-leave", "unemployment", "earned-income-tax"],
+    "loan-interest": ["loan-amortization", "loan-dsr", "loan-prepayment", "refinance-calculator"],
+    "loan-dsr": ["loan-interest", "loan-amortization", "refinance-calculator", "real-estate-acquisition-tax"],
+    "loan-prepayment": ["loan-interest", "refinance-calculator", "loan-amortization", "loan-dsr"],
+    "refinance-calculator": ["loan-interest", "loan-prepayment", "loan-dsr", "credit-card-payoff"],
+    "comprehensive-income-tax": ["earned-income-tax", "year-end-tax-settlement", "vat", "capital-gains-tax"],
+    "capital-gains-tax": ["real-estate-acquisition-tax", "property-tax", "comprehensive-income-tax", "real-estate-brokerage-fee"],
+    "compound-interest": ["savings", "lump-sum-deposit", "wealth-planning-calculator", "roi-calculator"],
+    "stock-return": ["stock-average-price", "kr-etf", "roi-calculator", "coin-profit-calculator"],
+    "bmi": ["bmr-calculator", "ideal-weight", "calorie-calculator", "daily-intake"],
+    "calorie-calculator": ["bmr-calculator", "daily-intake", "bmi", "running-pace"],
+    "date-diff": ["dday", "date-add", "anniversary-calculator", "milestone-birthday"],
+    "unit-converter": ["pyeong-converter", "light-year-parsec-converter", "current-voltage-calculator", "speed-distance-calculator"],
+    "power-calculator": ["scientific-calculator", "logarithm-calculator", "quadratic-formula", "matrix-calculator"],
+    "current-voltage-calculator": ["power-calculator", "scientific-calculator", "unit-converter", "orbital-period-calculator"],
+    "game-item-sale-tax": ["draw-probability", "win-rate-calculator", "rank-rarity-calculator", "seller-profit"],
+    "csat-score-calculator": ["school-grade", "gpa", "standard-deviation", "percent"],
+    "si-outsourcing-price": ["break-even", "seller-profit", "subscription-revenue", "revenue-goal-planner"]
+  };
+  const curated = curatedRelated[slug]
+    ?.map((relatedSlug) => calculators.find((calculator) => calculator.slug === relatedSlug))
+    .filter((calculator): calculator is CalculatorConfig => Boolean(calculator))
+    .slice(0, limit);
+  if (curated?.length) return curated;
+
   const sameGroup = calculators.filter(
     (calculator) => calculator.slug !== slug && getCalculatorGroup(calculator.slug) === getCalculatorGroup(slug)
   );

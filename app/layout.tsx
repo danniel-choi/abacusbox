@@ -62,6 +62,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const siteJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${SITE_URL}#website`,
     name: "계산의정석",
     alternateName: ["계산의 정석", "Abacusbox", "abacusbox"],
     url: SITE_URL,

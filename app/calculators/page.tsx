@@ -4,6 +4,7 @@ import { AdSenseAd } from "@/components/AdSenseAd";
 import { CalculatorDirectoryClient } from "@/components/CalculatorDirectoryClient";
 import { LocalizedDirectoryIntro } from "@/components/LocalizedDirectoryIntro";
 import { RelatedSearchTags } from "@/components/RelatedSearchTags";
+import { calculators } from "@/lib/calculators";
 import { SITE_URL } from "@/lib/constants";
 
 const discoveryLinks = [
@@ -16,8 +17,8 @@ const discoveryLinks = [
 ];
 
 export const metadata: Metadata = {
-  title: "전체 계산기",
-  description: "계산기와 수학 도구를 검색, 그룹 필터, 정렬 기준으로 빠르게 찾고 바로 실행할 수 있습니다.",
+  title: "무료 온라인 계산기 모음 | 생활·금융·세금·수학 계산기",
+  description: "연봉·대출·세금·건강·투자·날짜·수학·과학·게임 계산기를 검색하고 계산 공식과 참고 기준을 함께 확인하세요.",
   alternates: {
     canonical: "/calculators",
     languages: {
@@ -29,8 +30,34 @@ export const metadata: Metadata = {
 };
 
 export default function CalculatorsPage() {
+  const itemList = calculators.map((calculator, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: calculator.title,
+    url: `${SITE_URL}/calculators/${calculator.slug}`
+  }));
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "@id": `${SITE_URL}/calculators#collection`,
+            name: "무료 온라인 계산기 모음",
+            description: "생활·금융·세금·건강·수학·과학·게임 계산기를 분야별로 검색하고 사용할 수 있는 계산기 디렉토리입니다.",
+            url: `${SITE_URL}/calculators`,
+            isPartOf: { "@id": `${SITE_URL}#website` },
+            mainEntity: {
+              "@type": "ItemList",
+              numberOfItems: calculators.length,
+              itemListElement: itemList
+            }
+          })
+        }}
+      />
       <LocalizedDirectoryIntro />
 
       <div className="mt-6">
