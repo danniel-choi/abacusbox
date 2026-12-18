@@ -87,6 +87,7 @@ export type CalculatorSlug =
   | "diablo2-attack-speed"
   | "diablo3-gem-calculator"
   | "fc-transfer-fee"
+  | "market-exchange-calculator"
   | "win-rate-calculator"
   | "edpi-calculator"
   | "mouse-sensitivity-converter"
@@ -10806,6 +10807,85 @@ export const calculators: CalculatorConfig[] = [
           { name: "수령액", value: netReceived },
           { name: "최종수수료", value: finalFee },
           { name: "할인액", value: totalDiscount }
+        ]
+      };
+    }
+  },
+  {
+    slug: "market-exchange-calculator",
+    title: "게임 거래소 계산기",
+    description: "거래소 시세와 수수료율을 입력해 게임 재화의 원화 가치, 판매자 실수령액과 원하는 수령액에 필요한 등록가를 계산합니다.",
+    category: "게임",
+    keywords: ["거래소 계산기", "게임 거래소 계산기", "게임 재화 환산", "거래소 수수료 계산", "게임 아이템 판매가"],
+    badge: "시세·수수료·정산",
+    audience: "게임 거래소의 현재 시세와 판매 수수료를 반영해 등록가와 실수령액을 비교하려는 사용자",
+    fields: [
+      { name: "itemPriceWon", label: "기준 상품 가격", type: "number", unit: "원", min: 1, max: 100000000, step: 1, defaultValue: 3713, help: "거래소에서 기준으로 삼을 상품의 원화 가격을 입력합니다." },
+      { name: "marketPriceGold", label: "기준 상품 거래소 가격", type: "number", unit: "금전", min: 1, max: 100000000, step: 1, defaultValue: 500, help: "같은 기준 상품의 현재 거래소 가격을 입력합니다." },
+      { name: "feeRate", label: "거래소 수수료율", type: "number", unit: "%", min: 0, max: 100, step: 0.1, defaultValue: 10 },
+      { name: "goldAmount", label: "환산할 금전", type: "number", unit: "금전", min: 1, max: 1000000000, step: 1, defaultValue: 1000 },
+      { name: "wonAmount", label: "환산할 원화", type: "number", unit: "원", min: 1, max: 100000000000, step: 1, defaultValue: 10000 },
+      { name: "salePriceGold", label: "판매 등록가", type: "number", unit: "금전", min: 1, max: 1000000000, step: 1, defaultValue: 1000 },
+      { name: "desiredNetGold", label: "원하는 실수령액", type: "number", unit: "금전", min: 1, max: 1000000000, step: 1, defaultValue: 900 },
+      { name: "minimumListingGold", label: "최소 등록가", type: "number", unit: "금전", min: 1, max: 1000000, step: 1, defaultValue: 10 }
+    ],
+    actionLabel: "거래소 정산 다시 계산하기",
+    guideTitle: "게임 거래소 계산 기준",
+    guide: [
+      "기준 상품의 원화 가격과 거래소 가격으로 1금전의 원화 환산값을 계산한 뒤, 입력한 금전·원화 금액을 서로 환산합니다.",
+      "판매 등록가는 입력한 거래소 수수료율을 차감해 예상 수령액을 계산합니다. 수수료가 소수점으로 나뉘는 게임은 실제 정산의 반올림·올림 규칙에 따라 1금전 정도 차이가 날 수 있습니다.",
+      "원하는 실수령액에 필요한 등록가는 수수료를 차감하고도 목표 금액 이상을 받도록 올림한 최소 정수 가격이며, 최소 등록가보다 작으면 최소 등록가를 적용합니다."
+    ],
+    checkpoints: [
+      "서버·시즌·거래소 그룹에 따라 시세가 달라질 수 있으므로 현재 시세를 직접 입력합니다.",
+      "거래소 수수료율과 수수료 절사·올림 규칙은 게임 공지를 우선 확인합니다.",
+      "기준 상품 가격은 공식 상점가가 아닌 실제 비교하려는 원화 기준값을 입력합니다.",
+      "게임 운영사의 약관과 거래 가능 아이템 조건을 확인한 뒤 결과를 활용합니다."
+    ],
+    faqs: [
+      { question: "1금전의 원화 가치는 어떻게 계산하나요?", answer: "기준 상품 가격을 기준 상품의 거래소 가격으로 나눈 뒤 1금전을 곱해 계산합니다. 예를 들어 기준 상품이 3,713원이고 거래소 가격이 500금전이면 1금전은 약 7.43원입니다." },
+      { question: "판매 등록가와 실수령액이 다른 이유는 무엇인가요?", answer: "판매 등록가에서 거래소 수수료를 차감하기 때문입니다. 수수료율이 10%이고 1,000금전에 판매하면 예상 실수령액은 약 900금전입니다." },
+      { question: "게임마다 같은 계산기를 사용할 수 있나요?", answer: "가능하지만 거래소 수수료율, 최소 등록가, 정산 시 소수점 처리 방식이 게임마다 다릅니다. 게임의 현재 규칙에 맞는 값을 직접 입력해야 합니다." }
+    ],
+    calculate(values) {
+      const itemPriceWon = Math.max(values.itemPriceWon, 1);
+      const marketPriceGold = Math.max(Math.floor(values.marketPriceGold), 1);
+      const feeRate = Math.min(Math.max(values.feeRate, 0), 100);
+      const goldAmount = Math.max(Math.floor(values.goldAmount), 1);
+      const wonAmount = Math.max(Math.floor(values.wonAmount), 1);
+      const salePriceGold = Math.max(Math.floor(values.salePriceGold), 1);
+      const desiredNetGold = Math.max(Math.floor(values.desiredNetGold), 1);
+      const minimumListingGold = Math.max(Math.floor(values.minimumListingGold), 1);
+      const wonPerGold = itemPriceWon / marketPriceGold;
+      const goldPerWon = 1 / wonPerGold;
+      const buyerValuePerThousand = wonPerGold * 1000;
+      const sellerValuePerThousand = feeRate >= 100 ? 0 : buyerValuePerThousand / (1 - feeRate / 100);
+      const goldToWon = goldAmount * wonPerGold;
+      const wonToGold = wonAmount * goldPerWon;
+      const feeGold = Math.ceil(salePriceGold * feeRate / 100);
+      const netGold = Math.max(salePriceGold - feeGold, 0);
+      const requiredListing = feeRate >= 100
+        ? Number.POSITIVE_INFINITY
+        : Math.max(minimumListingGold, Math.ceil(desiredNetGold / (1 - feeRate / 100)));
+      const requiredListingText = Number.isFinite(requiredListing) ? `${formatNumber(requiredListing)} 금전` : "계산 불가";
+
+      return {
+        headline: `${formatNumber(netGold)} 금전`,
+        subline: `판매가 ${formatNumber(salePriceGold)} 금전 · 수수료 ${formatPercent(feeRate, 1)}`,
+        rows: [
+          { label: "1금전 원화 가치", value: `약 ${formatNumber(wonPerGold, 2)}원`, tone: "strong" },
+          { label: "1,000금전 구매자 기준", value: `약 ${formatNumber(buyerValuePerThousand)}원` },
+          { label: "1,000금전 판매자 기준", value: `약 ${formatNumber(sellerValuePerThousand)}원` },
+          { label: `${formatNumber(goldAmount)}금전 환산`, value: `약 ${formatNumber(goldToWon)}원` },
+          { label: `${formatNumber(wonAmount)}원 환산`, value: `약 ${formatNumber(wonToGold)}금전` },
+          { label: "판매 수수료", value: `${formatNumber(feeGold)} 금전` },
+          { label: "판매자 예상 실수령액", value: `${formatNumber(netGold)} 금전`, tone: "strong" },
+          { label: "목표 실수령액 등록가", value: requiredListingText, tone: "strong" }
+        ],
+        chart: [
+          { name: "판매가", value: salePriceGold },
+          { name: "실수령", value: netGold },
+          { name: "수수료", value: feeGold }
         ]
       };
     }
