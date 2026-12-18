@@ -928,6 +928,40 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
           ))}
         </div>
 
+        {nextActions.length > 0 && (
+          <div className="mt-5 rounded-[18px] border border-brand/20 bg-[#f0fffa] p-5">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-sm font-extrabold text-brand">{t("calculator.nextActionEyebrow")}</p>
+                <h3 className="mt-2 text-xl font-extrabold text-ink">{t("calculator.nextActionTitle")}</h3>
+              </div>
+              <span className="rounded-full bg-white px-3 py-1 text-xs font-extrabold text-brand">{t("calculator.customRecommendation")}</span>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {nextActions.map((action) => (
+                <a
+                  key={action.title}
+                  href={action.href}
+                  onClick={() => trackAnalyticsEvent("calculator_next_action_click", { calculator_slug: activeCalculator.slug, target_path: action.href })}
+                  className="flex min-w-0 flex-col justify-between rounded-2xl border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-sm"
+                >
+                  <span>
+                    <span className="block text-base font-extrabold text-ink">{action.title}</span>
+                    <span className="mt-2 block text-sm font-medium leading-6 text-slate-600">{action.text}</span>
+                  </span>
+                  <span
+                    className={`mt-4 inline-flex w-fit rounded-full px-4 py-2 text-xs font-extrabold text-white ${
+                      action.tone === "ink" ? "bg-ink" : "bg-brand"
+                    }`}
+                  >
+                    {action.label}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div id="result-share-actions" className="mt-5 rounded-[18px] border border-brand/20 bg-[#f0fffa] p-4">
           <p className="text-sm font-extrabold text-ink">결과 저장·공유</p>
           <p className="mt-1 text-xs font-semibold text-slate-500">계산 결과를 이미지나 링크로 저장해 두고 다시 확인할 수 있습니다.</p>
@@ -972,40 +1006,6 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
             ))}
           </div>
         </div>
-
-        {nextActions.length > 0 && (
-          <div className="mt-5 rounded-[18px] border border-brand/20 bg-[#f0fffa] p-5">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="text-sm font-extrabold text-brand">{t("calculator.nextActionEyebrow")}</p>
-                <h3 className="mt-2 text-xl font-extrabold text-ink">{t("calculator.nextActionTitle")}</h3>
-              </div>
-              <span className="rounded-full bg-white px-3 py-1 text-xs font-extrabold text-brand">{t("calculator.customRecommendation")}</span>
-            </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {nextActions.map((action) => (
-                <a
-                  key={action.title}
-                  href={action.href}
-                  onClick={() => trackAnalyticsEvent("calculator_next_action_click", { calculator_slug: activeCalculator.slug, target_path: action.href })}
-                  className="flex min-w-0 flex-col justify-between rounded-2xl border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-sm"
-                >
-                  <span>
-                    <span className="block text-base font-extrabold text-ink">{action.title}</span>
-                    <span className="mt-2 block text-sm font-medium leading-6 text-slate-600">{action.text}</span>
-                  </span>
-                  <span
-                    className={`mt-4 inline-flex w-fit rounded-full px-4 py-2 text-xs font-extrabold text-white ${
-                      action.tone === "ink" ? "bg-ink" : "bg-brand"
-                    }`}
-                  >
-                    {action.label}
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
 
         {actionPlan && (
           <div className="mt-5 rounded-[18px] border border-line bg-paper p-5">

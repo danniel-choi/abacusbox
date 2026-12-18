@@ -134,7 +134,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       languages: {
         ko: `${SITE_URL}/calculators/${calculator.slug}`,
         en: `${SITE_URL}/en/calculators/${calculator.slug}`,
-        ja: `${SITE_URL}/ja/calculators/${calculator.slug}`
+        ja: `${SITE_URL}/ja/calculators/${calculator.slug}`,
+        "x-default": `${SITE_URL}/calculators/${calculator.slug}`
       }
     },
     openGraph: {

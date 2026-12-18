@@ -73,6 +73,25 @@ const priorityFlows = [
   }
 ];
 
+const directoryFaqs = [
+  {
+    question: "계산의정석에서는 어떤 계산기를 사용할 수 있나요?",
+    answer: "연봉·실수령액·퇴직금·대출이자·세금·부동산·투자·건강·날짜·수학·과학·게임 등 입력 목적에 맞는 무료 온라인 계산기를 분야별로 찾을 수 있습니다. 계산기마다 입력값, 공식, 주의사항과 관련 도구를 함께 제공합니다."
+  },
+  {
+    question: "계산 결과는 실제 금액과 항상 같나요?",
+    answer: "계산 결과는 입력 조건과 페이지에 표시된 기준을 바탕으로 한 참고값입니다. 세금·급여·대출·건강처럼 개인 조건이나 적용 시점에 따라 달라지는 항목은 공식 기관 자료와 실제 명세서·계약 조건을 함께 확인해야 합니다."
+  },
+  {
+    question: "원하는 계산기를 빠르게 찾는 방법은 무엇인가요?",
+    answer: "계산기 목록에서 이름이나 키워드로 검색하고, 급여·금융·세금·건강·생활·수학·과학·게임 등 카테고리 필터를 사용할 수 있습니다. 목적별 추천 흐름은 함께 확인하면 다음에 필요한 계산기로 바로 이동할 수 있습니다."
+  },
+  {
+    question: "모바일에서도 계산기를 사용할 수 있나요?",
+    answer: "대부분의 계산기는 모바일 화면에 맞춰 입력 폼과 결과 영역을 제공하며, 별도 설치 없이 브라우저에서 사용할 수 있습니다. 숫자 입력 전에는 단위와 적용 기준을 먼저 확인하는 것이 좋습니다."
+  }
+];
+
 export const metadata: Metadata = {
   title: "무료 온라인 계산기 모음 | 생활·금융·세금·수학 계산기",
   description: "연봉·대출·세금·건강·투자·날짜·수학·과학·게임 계산기를 검색하고 계산 공식과 참고 기준을 함께 확인하세요.",
@@ -81,8 +100,20 @@ export const metadata: Metadata = {
     languages: {
       ko: `${SITE_URL}/calculators`,
       en: `${SITE_URL}/en/calculators`,
-      ja: `${SITE_URL}/ja/calculators`
+      ja: `${SITE_URL}/ja/calculators`,
+      "x-default": `${SITE_URL}/calculators`
     }
+  },
+  openGraph: {
+    title: "무료 온라인 계산기 모음 | 생활·금융·세금·수학 계산기",
+    description: "연봉·대출·세금·건강·투자·날짜·수학·과학·게임 계산기를 목적별로 찾고 계산 기준과 설명을 함께 확인하세요.",
+    type: "website",
+    url: `${SITE_URL}/calculators`
+  },
+  twitter: {
+    card: "summary",
+    title: "무료 온라인 계산기 모음 | 계산의정석",
+    description: "생활·금융·세금·건강·수학·과학 계산기를 목적별로 찾아보세요."
   }
 };
 
@@ -112,6 +143,23 @@ export default function CalculatorsPage() {
               numberOfItems: calculators.length,
               itemListElement: itemList
             }
+          })
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: directoryFaqs.map((faq) => ({
+              "@type": "Question",
+              name: faq.question,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: faq.answer
+              }
+            }))
           })
         }}
       />
@@ -155,6 +203,19 @@ export default function CalculatorsPage() {
                 ))}
               </nav>
             </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-8 rounded-[24px] border border-line bg-white p-5 shadow-panel sm:p-6" aria-labelledby="directory-faq-title">
+        <p className="text-sm font-extrabold text-brand">계산기 이용 안내</p>
+        <h2 id="directory-faq-title" className="mt-1 text-xl font-extrabold text-ink">계산기를 고르기 전에 자주 묻는 질문</h2>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          {directoryFaqs.map((faq) => (
+            <details key={faq.question} className="rounded-2xl border border-line bg-paper p-4">
+              <summary className="cursor-pointer font-extrabold text-ink">{faq.question}</summary>
+              <p className="mt-3 text-sm font-medium leading-7 text-slate-600">{faq.answer}</p>
+            </details>
           ))}
         </div>
       </section>
