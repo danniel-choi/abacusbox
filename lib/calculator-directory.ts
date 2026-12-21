@@ -1,4 +1,4 @@
-import { calculators, type CalculatorConfig, type CalculatorSlug } from "@/lib/calculators";
+import { calculators, type CalculatorCategory, type CalculatorConfig, type CalculatorSlug } from "@/lib/calculators";
 import type { Locale } from "@/lib/i18n";
 
 export type CalculatorGroup = "labor" | "loan" | "tax" | "investment" | "health" | "daily" | "life" | "game" | "saju" | "business" | "math" | "science";
@@ -280,6 +280,9 @@ export const CALCULATOR_ICON_BY_SLUG: Record<CalculatorSlug, string> = {
   "derivative-calculator": "d/dx",
   "integral-calculator": "∫",
   "quadratic-formula": "x²",
+  "final-exam-target": "🎓",
+  "floor-area-square-feet": "📐",
+  "concrete-slab-volume": "🧱",
   "factoring-calculator": "因",
   "logarithm-calculator": "log",
   "power-calculator": "xʸ",
@@ -544,6 +547,9 @@ const GROUP_BY_SLUG: Record<CalculatorSlug, CalculatorGroup> = {
   "derivative-calculator": "math",
   "integral-calculator": "math",
   "quadratic-formula": "math",
+  "final-exam-target": "daily",
+  "floor-area-square-feet": "life",
+  "concrete-slab-volume": "life",
   "factoring-calculator": "math",
   "logarithm-calculator": "math",
   "power-calculator": "math",
@@ -758,6 +764,9 @@ export function getPopularCalculators() {
 
 export function getRecentCalculators() {
   const recentSlugs: CalculatorSlug[] = [
+    "final-exam-target",
+    "floor-area-square-feet",
+    "concrete-slab-volume",
     "minimum-wage",
     "unpaid-wage",
     "distance-calculator",
@@ -927,4 +936,25 @@ export function getRelatedCalculators(slug: CalculatorSlug, limit = 4) {
     .map((item) => item.calculator);
 
   return scored;
+}
+
+export const calculatorCategories = Array.from(new Set(calculators.map((item) => item.category)));
+
+export function readDirectoryFilters(
+  params: Pick<URLSearchParams, "get">,
+  defaultCategory: CalculatorCategory | "전체" = "전체",
+  defaultGroup: CalculatorGroup | "all" = "all"
+) {
+  const sort = params.get("sort");
+  const initialSort: "name" | "group" | "recommended" = sort === "name" || sort === "group" ? sort : "recommended";
+  const category = params.get("category");
+  const group = params.get("group");
+  return {
+    initialSort,
+    initialQuery: params.get("q") ?? "",
+    initialCategory: calculatorCategories.find((item) => item === category) ?? defaultCategory,
+    initialGroup: group && Object.prototype.hasOwnProperty.call(CALCULATOR_GROUP_META, group)
+      ? group as CalculatorGroup
+      : defaultGroup
+  };
 }

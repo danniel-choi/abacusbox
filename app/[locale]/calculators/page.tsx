@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { calculators } from "@/lib/calculators";
-import { getLocalizedCalculatorPresentation } from "@/lib/calculator-i18n";
+import { CalculatorDirectoryClient } from "@/components/CalculatorDirectoryClient";
 import { SITE_URL } from "@/lib/constants";
 
 const SEO_LOCALES = ["en", "ja"] as const;
@@ -43,15 +43,8 @@ export default async function LocalizedCalculatorsPage({ params }: { params: Pro
           <p className="mt-4 max-w-3xl text-base font-medium leading-8 text-white/72">{copy.description}</p>
           <p className="mt-5 text-sm font-extrabold text-white/70">{calculators.length.toLocaleString(locale === "en" ? "en-US" : "ja-JP")} {copy.count}</p>
         </section>
-        <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {calculators.map((calculator) => {
-            const presentation = getLocalizedCalculatorPresentation(calculator, locale);
-            return <Link key={calculator.slug} href={`/${locale}/calculators/${calculator.slug}`} className="rounded-[22px] border border-line bg-white p-5 shadow-panel transition hover:-translate-y-1 hover:border-brand hover:shadow-float">
-              <p className="text-xs font-extrabold text-brand">{presentation.category} · {presentation.badge}</p>
-              <h2 className="mt-3 text-lg font-extrabold text-ink">{presentation.title}</h2>
-              <p className="mt-2 text-sm font-medium leading-6 text-slate-600">{presentation.description}</p>
-            </Link>;
-          })}
+        <div className="mt-8">
+          <CalculatorDirectoryClient />
         </div>
       </main>
     </LanguageProvider>

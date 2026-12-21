@@ -1,3 +1,4 @@
+import { planningCalculators } from "./planning-calculators";
 import Decimal from "decimal.js";
 import { floorToTen, formatPercent, formatWon } from "@/lib/format";
 import { legalStandards } from "@/lib/constants";
@@ -211,6 +212,9 @@ export type CalculatorSlug =
   | "absolute-magnitude-calculator"
   | "apparent-magnitude-calculator"
   | "sunrise-sunset-calculator"
+  | "final-exam-target"
+  | "floor-area-square-feet"
+  | "concrete-slab-volume"
   | "tarot-birth-card-calculator";
 
 export type CalculatorCategory = "노무" | "금융" | "세금" | "생활" | "수학" | "과학" | "게임" | "사주";
@@ -14547,7 +14551,8 @@ export const calculators: CalculatorConfig[] = [
         ]
       };
     }
-  }
+  },
+  ...planningCalculators
 ];
 
 export function getCalculator(slug: string) {

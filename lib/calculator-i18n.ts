@@ -5,6 +5,9 @@ import type { Locale } from "@/lib/i18n";
 type LocalizedText = { en: string; ja: string };
 
 const TITLE_OVERRIDES: Partial<Record<CalculatorSlug, LocalizedText>> = {
+  "final-exam-target": { en: "Final Exam Target Calculator", ja: "期末試験の目標点数計算機" },
+  "floor-area-square-feet": { en: "Floor Area and Flooring Calculator", ja: "床面積・床材数量計算機" },
+  "concrete-slab-volume": { en: "Concrete Slab Volume Calculator", ja: "コンクリートスラブ数量計算機" },
   "minimum-wage": { en: "Minimum Wage Checker", ja: "最低賃金チェック" },
   "unpaid-wage": { en: "Unpaid Wage Calculator", ja: "未払い賃金計算機" },
   unemployment: { en: "Unemployment Benefit Calculator", ja: "失業給付計算機" },
@@ -80,6 +83,18 @@ const CATEGORY_LABELS: Record<CalculatorCategory, LocalizedText> = {
 };
 
 const FIELD_LABELS: Record<string, LocalizedText> = {
+  courseAverage: { en: "Current average excluding the final", ja: "期末試験を除く現在の平均点" },
+  targetGrade: { en: "Target overall grade", ja: "目標総合点" },
+  examWeight: { en: "Final exam weight", ja: "期末試験の配点割合" },
+  roomLength: { en: "Room length", ja: "部屋の長さ" },
+  roomWidth: { en: "Room width", ja: "部屋の幅" },
+  floorAllowance: { en: "Cutting allowance", ja: "裁断の余裕率" },
+  boxCoverage: { en: "Coverage per box", ja: "1箱あたりの施工面積" },
+  slabLength: { en: "Slab length", ja: "スラブの長さ" },
+  slabWidth: { en: "Slab width", ja: "スラブの幅" },
+  slabThickness: { en: "Slab thickness", ja: "スラブの厚さ" },
+  concreteAllowance: { en: "Order allowance", ja: "注文余裕率" },
+  bagYield: { en: "Mixed volume per bag", ja: "1袋あたりの練り上がり量" },
   year: { en: "Year", ja: "年" }, month: { en: "Month", ja: "月" }, day: { en: "Day", ja: "日" },
   birthYear: { en: "Birth year", ja: "出生年" }, birthMonth: { en: "Birth month", ja: "出生月" }, birthDay: { en: "Birth day", ja: "出生日" },
   dateBasis: { en: "Calendar type", ja: "暦の種類" }, lunarLeap: { en: "Lunar month type", ja: "旧暦の月区分" },
@@ -117,6 +132,10 @@ function humanizeSlug(slug: string, locale: "en" | "ja") {
 
 export type CalculatorPresentationInput = Pick<CalculatorConfig, "slug" | "title" | "description" | "audience" | "badge" | "category">;
 
+export function getLocalizedCategory(category: CalculatorConfig["category"], locale: Locale) {
+  return locale === "ko" ? category : CATEGORY_LABELS[category][locale];
+}
+
 export function getLocalizedCalculatorPresentation(calculator: CalculatorPresentationInput, locale: Locale) {
   if (locale === "ko") {
     return {
@@ -130,7 +149,7 @@ export function getLocalizedCalculatorPresentation(calculator: CalculatorPresent
 
   const group = getLocalizedGroupMeta(locale, getCalculatorGroup(calculator.slug));
   const title = TITLE_OVERRIDES[calculator.slug]?.[locale] ?? humanizeSlug(calculator.slug, locale);
-  const category = CATEGORY_LABELS[calculator.category][locale];
+  const category = getLocalizedCategory(calculator.category, locale);
   return {
     title,
     description:

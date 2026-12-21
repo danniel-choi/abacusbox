@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack && node scripts/write-pages-routes.mjs",
-    "inventory": "npm run build && node scripts/generate-inventory.mjs",
+    "inventory": "npm run build && node --import tsx scripts/generate-inventory.ts",
     "start": "next start",
     "lint": "eslint .",
     "test:calculators": "node --import tsx --test tests/*.test.ts",

@@ -1,52 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
-import { calculators, type CalculatorSlug } from "@/lib/calculators";
+import { calculators } from "@/lib/calculators";
 import { CALCULATOR_GROUP_META, getCalculatorGroup, getCalculatorIcon } from "@/lib/calculator-directory";
 
-const RECENT_CALCULATORS_STORAGE_KEY = "calcrule:recent-calculators";
-
-function readRecentSlugs(): CalculatorSlug[] {
-  if (typeof window === "undefined") {
-    return [];
-  }
-
-  const raw = window.localStorage.getItem(RECENT_CALCULATORS_STORAGE_KEY);
-  if (!raw) {
-    return [];
-  }
-
-  try {
-    return JSON.parse(raw) as CalculatorSlug[];
-  } catch {
-    return [];
-  }
-}
+import { parseRecentCalculators, readRecentSnapshot, subscribeToRecentCalculators, updateRecentCalculators } from "@/lib/recent-calculators";
 
 export function RecentCalculatorsSection() {
   const { t } = useLanguage();
-  const [recentSlugs, setRecentSlugs] = useState<CalculatorSlug[]>(() => readRecentSlugs());
-
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    const handleChange = () => {
-      setRecentSlugs(readRecentSlugs());
-    };
-
-    window.addEventListener("storage", handleChange);
-    window.addEventListener("calcrule:recent-calculators", handleChange);
-
-    return () => {
-      window.removeEventListener("storage", handleChange);
-      window.removeEventListener("calcrule:recent-calculators", handleChange);
-    };
-  }, []);
-
+  const snapshot = useSyncExternalStore(subscribeToRecentCalculators, readRecentSnapshot, () => null);
+  const recentSlugs = parseRecentCalculators(snapshot);
   const recentCalculators = recentSlugs
     .map((slug) => calculators.find((calculator) => calculator.slug === slug))
     .filter((calculator): calculator is (typeof calculators)[number] => Boolean(calculator))
@@ -66,10 +31,7 @@ export function RecentCalculatorsSection() {
           </div>
           <button
             type="button"
-            onClick={() => {
-              window.localStorage.removeItem(RECENT_CALCULATORS_STORAGE_KEY);
-              window.dispatchEvent(new CustomEvent("calcrule:recent-calculators"));
-            }}
+            onClick={() => updateRecentCalculators()}
             className="text-sm font-extrabold text-slate-500 transition hover:text-brand"
           >
             {t("recent.clear")}

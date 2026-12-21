@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { calculators, type CalculatorCategory, type CalculatorConfig } from "@/lib/calculators";
 import {
   CALCULATOR_GROUP_META,
+  calculatorCategories,
+  readDirectoryFilters,
   getCalculatorGroup,
   getCalculatorIcon,
   getCalculatorsByGroup,
@@ -15,7 +18,8 @@ import {
   type CalculatorGroup
 } from "@/lib/calculator-directory";
 import { formatCalculatorCount, formatDirectoryResultTitle, type TranslationKey } from "@/lib/i18n";
-import { getLocalizedCalculatorPresentation } from "@/lib/calculator-i18n";
+import { localizedHref } from "@/lib/localized-href";
+import { getLocalizedCategory, getLocalizedCalculatorPresentation } from "@/lib/calculator-i18n";
 
 type Props = {
   initialCategory?: "전체" | CalculatorCategory;
@@ -23,42 +27,80 @@ type Props = {
   compact?: boolean;
 };
 
-const calculatorCategories: CalculatorCategory[] = Array.from(new Set(calculators.map((calculator) => calculator.category)));
-
-function getInitialCategory(initialCategory: Props["initialCategory"]) {
-  if (typeof window === "undefined") return initialCategory ?? "전체";
-  const nextCategory = new URLSearchParams(window.location.search).get("category");
-  return isCalculatorCategory(nextCategory) ? nextCategory : (initialCategory ?? "전체");
+export function CalculatorDirectoryClient(props: Props) {
+  return (
+    <Suspense fallback={<CalculatorDirectoryForm {...props} />}>
+      <DirectoryFromUrl {...props} />
+    </Suspense>
+  );
 }
 
-function getInitialGroup(initialGroup: Props["initialGroup"]) {
-  if (typeof window === "undefined") return initialGroup ?? "all";
-  const nextGroup = new URLSearchParams(window.location.search).get("group");
-  return nextGroup && nextGroup in CALCULATOR_GROUP_META ? (nextGroup as CalculatorGroup) : (initialGroup ?? "all");
+function DirectoryFromUrl(props: Props) {
+  const params = useSearchParams();
+  const filters = readDirectoryFilters(params, props.initialCategory, props.initialGroup);
+  return <CalculatorDirectoryForm {...props} {...filters} />;
 }
 
-function getInitialQuery() {
-  if (typeof window === "undefined") return "";
-  return new URLSearchParams(window.location.search).get("q") || "";
-}
-
-export function CalculatorDirectoryClient({
+function CalculatorDirectoryForm({
   initialCategory = "전체",
   initialGroup = "all",
+  initialQuery = "",
+  initialSort = "recommended",
   compact = false
-}: Props) {
+}: Props & { initialQuery?: string; initialSort?: "recommended" | "name" | "group" }) {
   const { locale, t } = useLanguage();
-  const [query, setQuery] = useState(() => getInitialQuery());
-  const [category, setCategory] = useState<"전체" | CalculatorCategory>(() => getInitialCategory(initialCategory));
-  const [group, setGroup] = useState<CalculatorGroup | "all">(() => getInitialGroup(initialGroup));
-  const [sort, setSort] = useState<"recommended" | "name" | "group">("recommended");
+  const searchInput = useRef<HTMLInputElement>(null);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [query, setQuery] = useState(initialQuery);
+  const [previousQuery, setPreviousQuery] = useState(initialQuery);
+  if (initialQuery !== previousQuery) {
+    setPreviousQuery(initialQuery);
+    setQuery(initialQuery);
+  }
+  const group = initialGroup;
+  const category = initialCategory;
+  const sort = initialSort;
+
+  function updateFilters(values: Record<string, string>) {
+    const url = new URL(window.location.href);
+    for (const [key, value] of Object.entries(values)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    if (url.href !== window.location.href) {
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  }
+
+  function setCategory(value: CalculatorCategory | "전체") {
+    updateFilters({ category: value === "전체" ? "" : value });
+  }
+
+  function setGroup(value: CalculatorGroup | "all") {
+    updateFilters({ group: value === "all" ? "" : value });
+  }
+
+  function setSort(value: "recommended" | "name" | "group") {
+    updateFilters({ sort: value === "recommended" ? "" : value });
+  }
+
+  function resetFilters() {
+    setQuery("");
+    updateFilters({ q: "", group: "", category: "", sort: "" });
+  }
 
   useEffect(() => {
     if (!mobileFilterOpen) return;
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMobileFilterOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    closeOnDesktop();
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
       document.body.style.overflow = previous;
     };
   }, [mobileFilterOpen]);
@@ -78,23 +120,12 @@ export function CalculatorDirectoryClient({
 
     const needle = query.trim().toLowerCase();
     if (needle) {
-      list = list.filter((calculator) =>
-        [
-          calculator.title,
-          calculator.description,
-          calculator.audience,
-          calculator.badge,
-          calculator.category,
-          getLocalizedCalculatorPresentation(calculator, locale).title,
-          getLocalizedCalculatorPresentation(calculator, locale).description,
-          getLocalizedCalculatorPresentation(calculator, locale).audience,
-          getLocalizedCalculatorPresentation(calculator, locale).badge,
-          ...calculator.keywords
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(needle)
-      );
+      list = list.filter((calculator) => {
+        const copy = getLocalizedCalculatorPresentation(calculator, locale);
+        return [calculator.title, calculator.description, calculator.audience, calculator.badge,
+          calculator.category, copy.title, copy.description, copy.audience, copy.badge,
+          copy.category, ...calculator.keywords].join(" ").toLowerCase().includes(needle);
+      });
     }
 
     if (sort === "name") {
@@ -130,7 +161,7 @@ export function CalculatorDirectoryClient({
           </p>
         </div>
         {compact && (
-          <Link href="/calculators" className="text-sm font-extrabold text-brand">
+          <Link href={localizedHref("/calculators", locale)} className="text-sm font-extrabold text-brand">
             {t("directory.viewAll")}
           </Link>
         )}
@@ -138,21 +169,27 @@ export function CalculatorDirectoryClient({
 
       <div className="mt-6 grid gap-3 xl:grid-cols-[1.2fr_repeat(3,minmax(0,0.65fr))]">
         <input
+          ref={searchInput}
           type="text"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            updateFilters({ q: event.target.value });
+          }}
+          aria-label={t("directory.searchLabel")}
           placeholder={t("directory.searchPlaceholder")}
           className="h-12 rounded-2xl border border-line bg-paper px-4 font-bold text-ink outline-none transition focus:border-brand focus:bg-white"
         />
         <div className="md:hidden">
           <button
             type="button"
+            aria-haspopup="dialog"
             onClick={() => setMobileFilterOpen(true)}
             className="flex h-12 w-full items-center justify-between rounded-2xl border border-line bg-paper px-4 font-bold text-ink transition hover:border-brand hover:bg-white"
           >
             <span>{t("directory.openFilter")}</span>
             <span className="text-sm text-slate-500">
-              {[category !== "전체" ? category : null, group !== "all" ? getLocalizedGroupMeta(locale, group).label : null, sort !== "recommended" ? t("directory.sort") : null]
+              {[category !== "전체" ? getLocalizedCategory(category, locale) : null, group !== "all" ? getLocalizedGroupMeta(locale, group).label : null, sort !== "recommended" ? t("directory.sort") : null]
                 .filter(Boolean)
                 .length || t("directory.default")}
             </span>
@@ -206,18 +243,13 @@ export function CalculatorDirectoryClient({
 
       <div className="mt-8">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h3 className="text-xl font-extrabold text-ink">
+          <h3 aria-live="polite" aria-atomic="true" className="text-xl font-extrabold text-ink">
             {formatDirectoryResultTitle(locale, filtered.length, Boolean(query.trim() || category !== "전체" || group !== "all"))}
           </h3>
-          {!compact && (
+          {!compact && filtered.length > 0 && (
             <button
               type="button"
-              onClick={() => {
-                setQuery("");
-                setCategory("전체");
-                setGroup("all");
-                setSort("recommended");
-              }}
+              onClick={resetFilters}
               className="text-sm font-extrabold text-slate-500 transition hover:text-brand"
             >
               {t("directory.reset")}
@@ -232,6 +264,22 @@ export function CalculatorDirectoryClient({
           </div>
         )}
 
+        {filtered.length === 0 && (
+          <div className="rounded-2xl border border-line bg-paper p-5">
+            <p className="text-sm leading-6 text-slate-700">{t("directory.emptyHint")}</p>
+            <button
+              type="button"
+              onClick={() => {
+                resetFilters();
+                searchInput.current?.focus();
+              }}
+              className="mt-3 min-h-11 rounded-xl bg-ink px-4 font-bold text-white"
+            >
+              {t("directory.clearSearch")}
+            </button>
+          </div>
+        )}
+
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((calculator) => (
             <CalculatorCard key={calculator.slug} calculator={calculator} />
@@ -241,7 +289,7 @@ export function CalculatorDirectoryClient({
         {compact && filtered.length > visible.length && (
           <div className="mt-5">
             <Link
-              href="/calculators"
+              href={localizedHref("/calculators", locale)}
               className="inline-flex rounded-full border border-brand px-5 py-3 text-sm font-extrabold text-brand transition hover:bg-brand hover:text-white"
             >
               {t("directory.more")}
@@ -261,12 +309,7 @@ export function CalculatorDirectoryClient({
         setSort={setSort}
         locale={locale}
         t={t}
-        onReset={() => {
-          setQuery("");
-          setCategory("전체");
-          setGroup("all");
-          setSort("recommended");
-        }}
+        onReset={resetFilters}
       />
     </section>
   );
@@ -294,6 +337,7 @@ function FilterControls({
   return (
     <>
       <select
+        aria-label={t("directory.allCategory")}
         value={category}
         onChange={(event) => setCategory(event.target.value as "전체" | CalculatorCategory)}
         className="h-12 rounded-2xl border border-line bg-paper px-4 font-bold text-ink outline-none transition focus:border-brand focus:bg-white"
@@ -301,11 +345,12 @@ function FilterControls({
         <option value="전체">{t("directory.allCategory")}</option>
         {calculatorCategories.map((item) => (
           <option key={item} value={item}>
-            {item}
+            {getLocalizedCategory(item, locale)}
           </option>
         ))}
       </select>
       <select
+        aria-label={t("directory.allGroup")}
         value={group}
         onChange={(event) => setGroup(event.target.value as CalculatorGroup | "all")}
         className="h-12 rounded-2xl border border-line bg-paper px-4 font-bold text-ink outline-none transition focus:border-brand focus:bg-white"
@@ -318,6 +363,7 @@ function FilterControls({
         ))}
       </select>
       <select
+        aria-label={t("directory.sort")}
         value={sort}
         onChange={(event) => setSort(event.target.value as "recommended" | "name" | "group")}
         className="h-12 rounded-2xl border border-line bg-paper px-4 font-bold text-ink outline-none transition focus:border-brand focus:bg-white"
@@ -355,23 +401,31 @@ function MobileFilterSheet({
   onReset: () => void;
   t: (key: TranslationKey) => string;
 }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [open]);
+
   return (
-    <div className={`fixed inset-0 z-[70] md:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`} aria-hidden={!open}>
-      <div
-        className={`absolute inset-0 bg-black/40 transition-opacity duration-200 ${open ? "opacity-100" : "opacity-0"}`}
-        style={{ backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}
-        onClick={onClose}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="calculator-filter-title"
-        className={`absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl transition-transform duration-300 ${open ? "translate-y-0" : "translate-y-full"}`}
-      >
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onCancel={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+    >
+      <div className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl">
         <div className="mx-auto mb-4 h-1.5 w-14 rounded-full bg-slate-200" />
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h3 id="calculator-filter-title" className="text-lg font-extrabold text-ink">{t("directory.filter")}</h3>
+            <h3 id={titleId} className="text-lg font-extrabold text-ink">{t("directory.filter")}</h3>
             <p className="mt-1 text-xs font-semibold text-slate-500">{t("directory.filterDescription")}</p>
           </div>
           <button
@@ -427,7 +481,7 @@ function MobileFilterSheet({
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -444,6 +498,7 @@ function FilterButton({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={`rounded-full px-4 py-2 text-sm font-extrabold transition ${
         active ? "bg-ink text-white" : "border border-line bg-white text-slate-600 hover:border-brand hover:text-brand"
       }`}
@@ -459,7 +514,7 @@ function CalculatorCard({ calculator }: { calculator: CalculatorConfig }) {
   const presentation = getLocalizedCalculatorPresentation(calculator, locale);
   return (
     <Link
-      href={`/calculators/${calculator.slug}`}
+      href={localizedHref(`/calculators/${calculator.slug}`, locale)}
       className="directory-card rounded-[22px] border border-line bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-brand hover:shadow-float"
     >
       <div className="flex items-start justify-between gap-4">
@@ -499,7 +554,7 @@ function DirectoryHighlight({
         {items.map((calculator) => (
           <Link
             key={calculator.slug}
-            href={`/calculators/${calculator.slug}`}
+            href={localizedHref(`/calculators/${calculator.slug}`, locale)}
             className="flex items-center justify-between rounded-2xl bg-white px-4 py-3 transition hover:border-brand hover:text-brand"
           >
             <span className="flex min-w-0 items-center gap-3">
@@ -515,8 +570,4 @@ function DirectoryHighlight({
       </div>
     </div>
   );
-}
-
-function isCalculatorCategory(value: string | null): value is CalculatorCategory {
-  return value === "노무" || value === "금융" || value === "생활" || value === "수학";
 }

@@ -1,36 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { calculators, type CalculatorSlug } from "@/lib/calculators";
+import { useSyncExternalStore } from "react";
+import { calculators } from "@/lib/calculators";
 import { CALCULATOR_GROUP_META, getCalculatorGroup, getCalculatorIcon } from "@/lib/calculator-directory";
 
-export const FAVORITE_CALCULATORS_STORAGE_KEY = "calcrule:favorite-calculators";
-
-function readFavorites(): CalculatorSlug[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(FAVORITE_CALCULATORS_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
+import { favoriteCalculators } from "@/lib/calculator-list-storage";
 
 export function FavoriteCalculatorsSection() {
-  const [favoriteSlugs, setFavoriteSlugs] = useState<CalculatorSlug[]>(() => readFavorites());
-
-  useEffect(() => {
-    const handleChange = () => setFavoriteSlugs(readFavorites());
-    window.addEventListener("storage", handleChange);
-    window.addEventListener("calcrule:favorite-calculators", handleChange);
-    return () => {
-      window.removeEventListener("storage", handleChange);
-      window.removeEventListener("calcrule:favorite-calculators", handleChange);
-    };
-  }, []);
-
+  const snapshot = useSyncExternalStore(favoriteCalculators.subscribe, favoriteCalculators.snapshot, () => null);
+  const favoriteSlugs = favoriteCalculators.parse(snapshot);
   const favorites = favoriteSlugs
     .map((slug) => calculators.find((calculator) => calculator.slug === slug))
     .filter((calculator): calculator is (typeof calculators)[number] => Boolean(calculator))
@@ -48,10 +27,7 @@ export function FavoriteCalculatorsSection() {
           </div>
           <button
             type="button"
-            onClick={() => {
-              window.localStorage.removeItem(FAVORITE_CALCULATORS_STORAGE_KEY);
-              window.dispatchEvent(new CustomEvent("calcrule:favorite-calculators"));
-            }}
+            onClick={() => favoriteCalculators.write(null)}
             className="text-sm font-extrabold text-slate-500 transition hover:text-amber-700"
           >
             전체 해제

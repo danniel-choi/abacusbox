@@ -8,7 +8,9 @@ import { Logo } from "@/components/Logo";
 import { HomeFormulaCalculator } from "@/components/HomeFormulaCalculator";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { calculators } from "@/lib/calculators";
-import { CALCULATOR_GROUP_META, getCalculatorGroup, getCalculatorIcon } from "@/lib/calculator-directory";
+import { getLocalizedGroupMeta, getCalculatorGroup, getCalculatorIcon } from "@/lib/calculator-directory";
+import { localizedHref } from "@/lib/localized-href";
+import { getLocalizedCalculatorPresentation } from "@/lib/calculator-i18n";
 import type { TranslationKey } from "@/lib/i18n";
 
 const navItems: { href: string; labelKey: TranslationKey }[] = [
@@ -25,7 +27,7 @@ const navItems: { href: string; labelKey: TranslationKey }[] = [
 
 export function Header() {
   const [open, setOpen] = useState(false);
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const pathname = usePathname();
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export function Header() {
             {navItems.map((item) => (
               <Link
                 key={item.href}
-                href={item.href}
+                href={item.href === "/calculators" || item.href === "/toolbox" ? localizedHref(item.href, locale) : item.href}
                 className={`rounded-xl px-3.5 py-2 text-sm font-extrabold transition ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "bg-ink text-white shadow-sm" : "text-slate-600 hover:bg-white hover:text-ink"}`}
               >
                 {t(item.labelKey)}
@@ -120,7 +122,7 @@ export function Header() {
               {navItems.map((item) => (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={item.href === "/calculators" || item.href === "/toolbox" ? localizedHref(item.href, locale) : item.href}
                   onClick={() => setOpen(false)}
                   className="rounded-2xl border border-white/12 bg-white px-5 py-4 text-lg font-extrabold leading-tight text-ink shadow-[0_12px_28px_rgba(255,255,255,0.12)] transition hover:border-brand hover:bg-brand hover:text-white"
                 >
@@ -145,7 +147,7 @@ function CalculatorHeaderSearch({
   onSearch?: () => void;
 }) {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const trimmed = query.trim();
@@ -155,7 +157,9 @@ function CalculatorHeaderSearch({
 
     return calculators
       .map((calculator) => {
+        const copy = getLocalizedCalculatorPresentation(calculator, locale);
         const haystack = [
+          copy.title, copy.category, copy.description, copy.audience, copy.badge,
           calculator.title,
           calculator.description,
           calculator.audience,
@@ -165,22 +169,22 @@ function CalculatorHeaderSearch({
         ]
           .join(" ")
           .toLowerCase();
-        const titleMatch = calculator.title.toLowerCase().includes(needle) ? 3 : 0;
+        const titleMatch = [calculator.title, copy.title].some((title) => title.toLowerCase().includes(needle)) ? 3 : 0;
         const keywordMatch = calculator.keywords.some((keyword) => keyword.toLowerCase().includes(needle)) ? 2 : 0;
         const bodyMatch = haystack.includes(needle) ? 1 : 0;
-        return { calculator, score: titleMatch + keywordMatch + bodyMatch };
+        return { calculator, title: copy.title, score: titleMatch + keywordMatch + bodyMatch };
       })
       .filter((item) => item.score > 0)
-      .sort((a, b) => b.score - a.score || a.calculator.title.localeCompare(b.calculator.title, "ko"))
+      .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title, locale))
       .slice(0, 6)
       .map((item) => item.calculator);
-  }, [trimmed]);
+  }, [trimmed, locale]);
 
   const submitSearch = () => {
     if (!trimmed) {
-      router.push("/calculators");
+      router.push(localizedHref("/calculators", locale));
     } else {
-      router.push(`/calculators?q=${encodeURIComponent(trimmed)}`);
+      router.push(`${localizedHref("/calculators", locale)}?q=${encodeURIComponent(trimmed)}`);
     }
     setFocused(false);
     onSearch?.();
@@ -207,6 +211,7 @@ function CalculatorHeaderSearch({
           {t("search.label")}
         </span>
         <input
+          aria-label={t("directory.searchLabel")}
           autoFocus={autoFocus}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -228,11 +233,12 @@ function CalculatorHeaderSearch({
           onMouseDown={(event) => event.preventDefault()}
         >
           {suggestions.map((calculator) => {
-            const groupMeta = CALCULATOR_GROUP_META[getCalculatorGroup(calculator.slug)];
+            const groupMeta = getLocalizedGroupMeta(locale, getCalculatorGroup(calculator.slug));
+            const copy = getLocalizedCalculatorPresentation(calculator, locale);
             return (
               <Link
                 key={calculator.slug}
-                href={`/calculators/${calculator.slug}`}
+                href={localizedHref(`/calculators/${calculator.slug}`, locale)}
                 onClick={() => {
                   setFocused(false);
                   onSearch?.();
@@ -243,8 +249,8 @@ function CalculatorHeaderSearch({
                   {getCalculatorIcon(calculator.slug)}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-extrabold text-ink">{calculator.title}</span>
-                  <span className="mt-0.5 block truncate text-xs font-semibold text-slate-500">{groupMeta.label} · {calculator.category}</span>
+                  <span className="block truncate text-sm font-extrabold text-ink">{copy.title}</span>
+                  <span className="mt-0.5 block truncate text-xs font-semibold text-slate-500">{groupMeta.label} · {copy.category}</span>
                 </span>
               </Link>
             );

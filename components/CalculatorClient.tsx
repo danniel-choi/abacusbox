@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { PointerEvent, ReactNode } from "react";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import * as THREE from "three";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -11,13 +11,16 @@ import { getCalculatorBySlug, type CalculatorResult, type CalculatorSlug, type R
 import { CALCULATOR_GROUP_META, getCalculatorGroup, getCalculatorIcon, getRelatedCalculators } from "@/lib/calculator-directory";
 import { interpolate, type Locale } from "@/lib/i18n";
 import { getLocalizedCalculatorPresentation, getLocalizedFieldHelp, getLocalizedFieldLabel, getLocalizedOptionLabel, getLocalizedResultLabel, getLocalizedUtilityText } from "@/lib/calculator-i18n";
-import { FAVORITE_CALCULATORS_STORAGE_KEY } from "@/components/FavoriteCalculatorsSection";
+import { favoriteCalculators, toggleFavoriteCalculator } from "@/lib/calculator-list-storage";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 import { normalizeCalculatorValues } from "@/lib/calculator-validation";
 
+import { parseSavedResults, type SavedCalculatorResult } from "@/lib/saved-calculator-results";
+import { localizedHref } from "@/lib/localized-href";
+import { updateRecentCalculators } from "@/lib/recent-calculators";
+
 type FormValues = Record<string, number>;
 
-const RECENT_CALCULATORS_STORAGE_KEY = "calcrule:recent-calculators";
 const WEB_CALCULATOR_HISTORY_STORAGE_KEY = "calcrule:web-calculator-history";
 const WEB_CALCULATOR_MEMORY_STORAGE_KEY = "calcrule:web-calculator-memory";
 const SCIENTIFIC_CALCULATOR_HISTORY_STORAGE_KEY = "calcrule:scientific-calculator-history";
@@ -26,17 +29,6 @@ const FOUR_FUNCTION_HISTORY_STORAGE_KEY = "calcrule:four-function-calculator-his
 const MATH_NOTES_STORAGE_KEY = "calcrule:math-notes";
 const MATRIX_CALCULATOR_STORAGE_KEY = "calcrule:matrix-calculator";
 const SAVED_RESULTS_STORAGE_KEY = "calcrule:saved-calculator-results";
-
-type SavedCalculatorResult = {
-  id: string;
-  slug: CalculatorSlug;
-  title: string;
-  headline: string;
-  subline: string;
-  rows: ResultRow[];
-  savedAt: string;
-  query: string;
-};
 
 type NextAction = {
   title: string;
@@ -188,14 +180,9 @@ function buildCalculatorQuery(fields: { name: string; defaultValue: number }[], 
 
 function readSavedResults() {
   if (typeof window === "undefined") return [];
-  const raw = window.localStorage.getItem(SAVED_RESULTS_STORAGE_KEY);
-  if (!raw) return [];
-
   try {
-    const parsed = JSON.parse(raw) as SavedCalculatorResult[];
-    return Array.isArray(parsed) ? parsed : [];
+    return parseSavedResults(window.localStorage.getItem(SAVED_RESULTS_STORAGE_KEY));
   } catch {
-    window.localStorage.removeItem(SAVED_RESULTS_STORAGE_KEY);
     return [];
   }
 }
@@ -233,12 +220,13 @@ function formatDateInputValue(value: string, locale: Locale) {
 export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
   const calculator = getCalculatorBySlug(slug);
   const { locale, t } = useLanguage();
-  const router = useRouter();
   const searchParams = useSearchParams();
+  const fieldIdPrefix = useId();
   const resultRef = useRef<HTMLDivElement>(null);
   const [resultNonce, setResultNonce] = useState(0);
   const [savedResults, setSavedResults] = useState<SavedCalculatorResult[]>([]);
-  const [isFavorite, setIsFavorite] = useState(false);
+  const favorites = useSyncExternalStore(favoriteCalculators.subscribe, favoriteCalculators.snapshot, () => null);
+  const isFavorite = favoriteCalculators.parse(favorites).includes(slug);
   const startedCalculatorRef = useRef<CalculatorSlug | null>(null);
   const resultViewTrackedRef = useRef(false);
   const resultElementVisibleRef = useRef(false);
@@ -301,20 +289,6 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
     const timer = window.setTimeout(() => setSavedResults(readSavedResults()), 0);
     return () => window.clearTimeout(timer);
   }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const timer = window.setTimeout(() => {
-      try {
-        const raw = window.localStorage.getItem(FAVORITE_CALCULATORS_STORAGE_KEY);
-        const favorites = raw ? JSON.parse(raw) as CalculatorSlug[] : [];
-        setIsFavorite(favorites.includes(slug));
-      } catch {
-        setIsFavorite(false);
-      }
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [slug]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -416,17 +390,18 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
   }, [activeCalculator.slug, diablo2AttackSkillOptions, setValue, values.attackSkill]);
 
   useEffect(() => {
-    const params = new URLSearchParams();
-    visibleFields.forEach((field) => {
+    const url = new URL(window.location.href);
+    for (const field of activeCalculator.fields) url.searchParams.delete(field.name);
+    for (const field of visibleFields) {
       const value = values[field.name];
       if (Number.isFinite(value) && value !== field.defaultValue) {
-        params.set(field.name, String(value));
+        url.searchParams.set(field.name, String(value));
       }
-    });
-
-    const query = params.toString();
-    router.replace(query ? `?${query}` : window.location.pathname, { scroll: false });
-  }, [router, values, visibleFields]);
+    }
+    if (url.href !== window.location.href) {
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  }, [activeCalculator.fields, values, visibleFields]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -459,13 +434,7 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
   }, [activeCalculator.slug, resultNonce, trackResultView]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const raw = window.localStorage.getItem(RECENT_CALCULATORS_STORAGE_KEY);
-    const parsed = raw ? (JSON.parse(raw) as CalculatorSlug[]) : [];
-    const next = [slug, ...parsed.filter((item) => item !== slug)].slice(0, 8);
-    window.localStorage.setItem(RECENT_CALCULATORS_STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new CustomEvent("calcrule:recent-calculators"));
+    updateRecentCalculators(slug);
   }, [slug]);
 
   function resetToDefaults() {
@@ -485,31 +454,15 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
       savedAt: new Date().toISOString(),
       query: buildCalculatorQuery(visibleFields, values as FormValues)
     };
-    const next = [snapshot, ...savedResults.filter((item) => item.slug !== snapshot.slug || item.headline !== snapshot.headline)].slice(0, 12);
+    const next = [snapshot, ...readSavedResults().filter((item) => item.slug !== snapshot.slug || item.headline !== snapshot.headline)].slice(0, 12);
     writeSavedResults(next);
     setSavedResults(next);
   }
 
   function deleteSavedResult(id: string) {
-    const next = savedResults.filter((item) => item.id !== id);
+    const next = readSavedResults().filter((item) => item.id !== id);
     writeSavedResults(next);
     setSavedResults(next);
-  }
-
-  function toggleFavorite() {
-    const raw = window.localStorage.getItem(FAVORITE_CALCULATORS_STORAGE_KEY);
-    let favorites: CalculatorSlug[] = [];
-    try {
-      favorites = raw ? JSON.parse(raw) as CalculatorSlug[] : [];
-    } catch {
-      favorites = [];
-    }
-    const next = isFavorite
-      ? favorites.filter((item) => item !== slug)
-      : [slug, ...favorites.filter((item) => item !== slug)].slice(0, 12);
-    window.localStorage.setItem(FAVORITE_CALCULATORS_STORAGE_KEY, JSON.stringify(next));
-    setIsFavorite(!isFavorite);
-    window.dispatchEvent(new CustomEvent("calcrule:favorite-calculators"));
   }
 
   if (activeCalculator.slug === "graphing-calculator") {
@@ -674,99 +627,122 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
               <span className="text-xs font-semibold text-slate-500">{t("calculator.dateHelp")}</span>
             </label>
           )}
-          {renderedFields.map((field) => (
-            <label key={field.name} className="grid gap-2">
-              <span className="flex items-center justify-between text-sm font-extrabold text-ink">
-                {getLocalizedFieldLabel(field, locale)}
-                {field.unit && <span className="font-bold text-slate-400">{field.unit}</span>}
-              </span>
-              {activeCalculator.slug === "diablo3-gem-calculator" && field.name === "gemType" ? (
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-5" role="radiogroup" aria-label={locale === "en" ? "Gem type" : locale === "ja" ? "宝石の種類" : "보석 종류"}>
-                  {DIABLO3_GEM_OPTIONS.map((gem) => {
-                    const selected = Number(values[field.name] ?? field.defaultValue) === gem.value;
-                    return (
-                      <button
-                        key={gem.value}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => setValue(field.name, gem.value, { shouldDirty: true })}
-                        className={`min-h-[82px] rounded-2xl border px-3 py-3 text-center transition ${selected ? "border-ink bg-white shadow-sm" : "border-line hover:border-brand"}`}
-                        style={{ backgroundColor: selected ? "#ffffff" : gem.background }}
-                      >
-                        <span
-                          className="mx-auto flex h-9 w-9 rotate-45 items-center justify-center rounded-lg text-2xl shadow-sm"
-                          style={{ backgroundColor: gem.color, color: "#ffffff" }}
-                          aria-hidden="true"
+          {renderedFields.map((field) => {
+            const id = fieldIdPrefix + "-" + field.name;
+            const value = Number(values[field.name] ?? field.defaultValue);
+            const help = getLocalizedFieldHelp(field, locale);
+            const bound = field.min !== undefined && value < field.min ? "min"
+              : field.max !== undefined && value > field.max ? "max" : null;
+            const error = field.type !== "select" && bound
+              ? interpolate(t(bound === "min" ? "calculator.minError" : "calculator.maxError"), {
+                  limit: Number(field[bound]).toLocaleString(locale, { maximumFractionDigits: 20 })
+                })
+              : "";
+            const description = [help && id + "-help", error && id + "-error"].filter(Boolean).join(" ") || undefined;
+            return (
+              <div key={field.name} className="grid gap-2">
+                <label htmlFor={id} className="flex items-center justify-between text-sm font-extrabold text-ink">
+                  {getLocalizedFieldLabel(field, locale)}
+                  {field.unit && <span className="font-bold text-slate-400">{field.unit}</span>}
+                </label>
+                {activeCalculator.slug === "diablo3-gem-calculator" && field.name === "gemType" ? (
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-5" role="radiogroup" aria-label={locale === "en" ? "Gem type" : locale === "ja" ? "宝石の種類" : "보석 종류"}>
+                    {DIABLO3_GEM_OPTIONS.map((gem) => {
+                      const selected = Number(values[field.name] ?? field.defaultValue) === gem.value;
+                      return (
+                        <button
+                          id={gem === DIABLO3_GEM_OPTIONS[0] ? id : undefined}
+                          key={gem.value}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => setValue(field.name, gem.value, { shouldDirty: true })}
+                          className={`min-h-[82px] rounded-2xl border px-3 py-3 text-center transition ${selected ? "border-ink bg-white shadow-sm" : "border-line hover:border-brand"}`}
+                          style={{ backgroundColor: selected ? "#ffffff" : gem.background }}
                         >
-                          <span className="-rotate-45">{gem.icon}</span>
-                        </span>
-                        <span className="mt-3 block text-sm font-extrabold text-ink">{getLocalizedOptionLabel(gem.label, locale)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : activeCalculator.slug === "diablo2-attack-speed" && field.name === "attackSkill" ? (
-                <select
-                  key={`diablo2-attack-skill-${Number(values.combatant ?? 0)}`}
-                  className="h-12 w-full min-w-0 rounded-2xl border border-line bg-paper px-4 font-bold text-ink outline-none transition focus:border-brand focus:bg-white"
-                  value={Number(values[field.name] ?? field.defaultValue)}
-                  onChange={(event) => setValue(field.name, Number(event.target.value), { shouldDirty: true })}
-                >
-                  {getDiablo2AttackSkillOptions(Number(values.combatant ?? 0)).map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {getLocalizedOptionLabel(option.label, locale)}
-                    </option>
-                  ))}
-                </select>
-              ) : field.type === "select" ? (
-                <select
-                  className="h-12 w-full min-w-0 rounded-2xl border border-line bg-paper px-4 font-bold text-ink outline-none transition focus:border-brand focus:bg-white"
-                  value={Number(values[field.name] ?? field.defaultValue)}
-                  onChange={(event) => setValue(field.name, Number(event.target.value), { shouldDirty: true })}
-                >
-                  {field.options?.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {getLocalizedOptionLabel(option.label, locale)}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <div className="grid gap-2">
-                  <input
+                          <span
+                            className="mx-auto flex h-9 w-9 rotate-45 items-center justify-center rounded-lg text-2xl shadow-sm"
+                            style={{ backgroundColor: gem.color, color: "#ffffff" }}
+                            aria-hidden="true"
+                          >
+                            <span className="-rotate-45">{gem.icon}</span>
+                          </span>
+                          <span className="mt-3 block text-sm font-extrabold text-ink">{getLocalizedOptionLabel(gem.label, locale)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : activeCalculator.slug === "diablo2-attack-speed" && field.name === "attackSkill" ? (
+                  <select
+                    id={id}
+                    aria-describedby={description}
+                    key={`diablo2-attack-skill-${Number(values.combatant ?? 0)}`}
                     className="h-12 w-full min-w-0 rounded-2xl border border-line bg-paper px-4 font-bold text-ink outline-none transition focus:border-brand focus:bg-white"
-                    type={field.unit === "원" ? "text" : "number"}
-                    inputMode={field.unit === "원" ? "numeric" : "decimal"}
-                    min={field.min}
-                    max={field.max}
-                    step={field.step}
-                    value={field.unit === "원"
-                      ? formatEditableMoney(Number(values[field.name] ?? field.defaultValue))
-                      : Number(values[field.name] ?? field.defaultValue)}
-                    onChange={(event) => {
-                      const rawValue = field.unit === "원"
-                        ? event.target.value.replace(/[^\d.-]/g, "")
-                        : event.target.value;
-                      const parsedValue = rawValue === "" || rawValue === "-" ? 0 : Number(rawValue);
-                      setValue(field.name, Number.isFinite(parsedValue) ? parsedValue : 0, { shouldDirty: true });
-                    }}
-                  />
-                  {field.max !== undefined && field.min !== undefined && (
+                    value={Number(values[field.name] ?? field.defaultValue)}
+                    onChange={(event) => setValue(field.name, Number(event.target.value), { shouldDirty: true })}
+                  >
+                    {getDiablo2AttackSkillOptions(Number(values.combatant ?? 0)).map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {getLocalizedOptionLabel(option.label, locale)}
+                      </option>
+                    ))}
+                  </select>
+                ) : field.type === "select" ? (
+                  <select
+                    id={id}
+                    aria-describedby={description}
+                    className="h-12 w-full min-w-0 rounded-2xl border border-line bg-paper px-4 font-bold text-ink outline-none transition focus:border-brand focus:bg-white"
+                    value={Number(values[field.name] ?? field.defaultValue)}
+                    onChange={(event) => setValue(field.name, Number(event.target.value), { shouldDirty: true })}
+                  >
+                    {field.options?.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {getLocalizedOptionLabel(option.label, locale)}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <div className="grid gap-2">
                     <input
-                      aria-label={interpolate(t("calculator.slider"), { label: getLocalizedFieldLabel(field, locale) })}
-                      className="h-2 w-full min-w-0"
-                      type="range"
+                      id={id}
+                      aria-invalid={error ? true : undefined}
+                      aria-describedby={description}
+                      className="h-12 w-full min-w-0 rounded-2xl border border-line bg-paper px-4 font-bold text-ink outline-none transition focus:border-brand focus:bg-white"
+                      type={field.unit === "원" ? "text" : "number"}
+                      inputMode={field.unit === "원" ? "numeric" : "decimal"}
                       min={field.min}
                       max={field.max}
                       step={field.step}
-                      value={Number(values[field.name] ?? field.defaultValue)}
-                      onChange={(event) => setValue(field.name, Number(event.target.value), { shouldDirty: true })}
+                      value={field.unit === "원"
+                        ? formatEditableMoney(Number(values[field.name] ?? field.defaultValue))
+                        : Number(values[field.name] ?? field.defaultValue)}
+                      onChange={(event) => {
+                        const rawValue = field.unit === "원"
+                          ? event.target.value.replace(/[^\d.-]/g, "")
+                          : event.target.value;
+                        const parsedValue = rawValue === "" || rawValue === "-" ? 0 : Number(rawValue);
+                        setValue(field.name, Number.isFinite(parsedValue) ? parsedValue : 0, { shouldDirty: true });
+                      }}
                     />
-                  )}
-                </div>
-              )}
-              {getLocalizedFieldHelp(field, locale) && <span className="text-xs font-semibold text-slate-500">{getLocalizedFieldHelp(field, locale)}</span>}
-            </label>
-          ))}
+                    {field.max !== undefined && field.min !== undefined && (
+                      <input
+                        aria-describedby={help ? id + "-help" : undefined}
+                        aria-label={interpolate(t("calculator.slider"), { label: getLocalizedFieldLabel(field, locale) })}
+                        className="h-2 w-full min-w-0"
+                        type="range"
+                        min={field.min}
+                        max={field.max}
+                        step={field.step}
+                        value={Number(values[field.name] ?? field.defaultValue)}
+                        onChange={(event) => setValue(field.name, Number(event.target.value), { shouldDirty: true })}
+                      />
+                    )}
+                  </div>
+                )}
+                {help && <span id={id + "-help"} className="text-xs font-semibold text-slate-500">{help}</span>}
+                {error && <span id={id + "-error"} className="text-sm font-semibold text-red-700">{error}</span>}
+              </div>
+            );
+          })}
           {usesUnifiedBirthDateInput && !isSunriseSunset && (
             <label className="grid gap-2">
               <span className="flex items-center justify-between text-sm font-extrabold text-ink">
@@ -1049,7 +1025,8 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
         <div id="result-actions" className="mt-5 flex flex-wrap gap-3">
           <button
             type="button"
-            onClick={toggleFavorite}
+            aria-pressed={isFavorite}
+            onClick={() => toggleFavoriteCalculator(slug)}
             className={`w-full rounded-full border px-5 py-3 text-sm font-extrabold transition sm:w-auto ${isFavorite ? "border-amber-300 bg-amber-50 text-amber-700" : "border-line text-slate-600 hover:border-amber-300 hover:text-amber-700"}`}
           >
             {isFavorite ? "★ 저장됨" : "☆ 즐겨찾기"}
@@ -1242,40 +1219,17 @@ function SavedResultsPanel({
         </div>
       </div>
       <div className="mt-4 grid gap-3">
-        {items.slice(0, 4).map((item) => (
-          <div key={item.id} className="rounded-2xl bg-white p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-extrabold text-ink">{item.title}</p>
-                <p className="mt-1 text-lg font-extrabold text-brand">{item.headline}</p>
-                <p className="mt-1 text-xs font-semibold text-slate-500">{formatSavedAt(item.savedAt)}</p>
-              </div>
-              <div className="flex shrink-0 gap-2">
-                <a
-                  href={`/calculators/${item.slug}${item.query}`}
-                  className="rounded-full bg-ink px-3 py-2 text-xs font-extrabold text-white transition hover:bg-brand"
-                >
-                  {locale === "en" ? "Continue" : locale === "ja" ? "続ける" : "이어보기"}
-                </a>
-                <button
-                  type="button"
-                  onClick={() => onDelete(item.id)}
-                  className="rounded-full border border-line px-3 py-2 text-xs font-extrabold text-slate-500 transition hover:border-brand hover:text-brand"
-                >
-                  {locale === "en" ? "Delete" : locale === "ja" ? "削除" : "삭제"}
-                </button>
-              </div>
+        {items.slice(0, 4).map((item) => <SavedResultCard key={item.id} item={item} onDelete={onDelete} />)}
+        {items.length > 4 && (
+          <details className="rounded-2xl border border-line bg-white">
+            <summary className="cursor-pointer rounded-2xl px-4 py-3 text-sm font-bold text-ink">
+              {locale === "en" ? `Older results (${items.length - 4})` : locale === "ja" ? `以前の結果（${items.length - 4}件）` : `이전 저장 결과 (${items.length - 4}개)`}
+            </summary>
+            <div className="grid gap-3 border-t border-line bg-paper p-2">
+              {items.slice(4).map((item) => <SavedResultCard key={item.id} item={item} onDelete={onDelete} />)}
             </div>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {item.rows.slice(0, 4).map((row) => (
-                <div key={`${item.id}-${row.label}`} className="rounded-xl bg-paper px-3 py-2">
-                  <p className="text-[11px] font-bold text-slate-500">{getLocalizedResultLabel(row.label, locale)}</p>
-                  <p className="mt-1 truncate text-xs font-extrabold text-ink">{row.value}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
+          </details>
+        )}
       </div>
 
       {comparableItems.length >= 2 && (
@@ -1292,7 +1246,7 @@ function SavedResultsPanel({
                   {comparableItems.map((item, index) => (
                     <th key={item.id} className="px-4 py-3 font-extrabold text-ink">
                       {locale === "en" ? `Saved ${index + 1}` : locale === "ja" ? `保存 ${index + 1}` : `저장 ${index + 1}`}
-                      <span className="mt-1 block font-semibold text-slate-500">{formatSavedAt(item.savedAt)}</span>
+                      <span className="mt-1 block font-semibold text-slate-500">{formatSavedAt(item.savedAt, locale)}</span>
                     </th>
                   ))}
                 </tr>
@@ -1328,6 +1282,44 @@ function SavedResultsPanel({
   );
 }
 
+function SavedResultCard({ item, onDelete }: { item: SavedCalculatorResult; onDelete: (id: string) => void }) {
+  const { locale } = useLanguage();
+  return (
+    <div className="rounded-2xl bg-white p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-extrabold text-ink">{item.title}</p>
+          <p className="mt-1 text-lg font-extrabold text-brand">{item.headline}</p>
+          <p className="mt-1 text-xs font-semibold text-slate-500">{formatSavedAt(item.savedAt, locale)}</p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <a
+            href={localizedHref(`/calculators/${item.slug}`, locale) + item.query}
+            className="rounded-full bg-ink px-3 py-2 text-xs font-extrabold text-white transition hover:bg-brand"
+          >
+            {locale === "en" ? "Continue" : locale === "ja" ? "続ける" : "이어보기"}
+          </a>
+          <button
+            type="button"
+            onClick={() => onDelete(item.id)}
+            className="rounded-full border border-line px-3 py-2 text-xs font-extrabold text-slate-500 transition hover:border-brand hover:text-brand"
+          >
+            {locale === "en" ? "Delete" : locale === "ja" ? "削除" : "삭제"}
+          </button>
+        </div>
+      </div>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        {item.rows.slice(0, 4).map((row) => (
+          <div key={`${item.id}-${row.label}`} className="rounded-xl bg-paper px-3 py-2">
+            <p className="text-[11px] font-bold text-slate-500">{getLocalizedResultLabel(row.label, locale)}</p>
+            <p className="mt-1 truncate text-xs font-extrabold text-ink">{row.value}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 type PlaceSearchResult = {
   place_id: number;
   display_name: string;
@@ -1347,49 +1339,58 @@ function ShareActions({
   result: Pick<CalculatorResult, "headline" | "subline" | "rows">;
   fileName: string;
 }) {
+  const { t } = useLanguage();
   const [notice, setNotice] = useState("");
+  const [manualText, setManualText] = useState("");
+  const actionId = useRef(0);
 
-  function showNotice(message: string) {
-    setNotice(message);
-    window.setTimeout(() => setNotice(""), 1800);
+  function startAction() {
+    setNotice("");
+    setManualText("");
+    return ++actionId.current;
   }
 
-  async function copyLink() {
+  async function copyText(text: string, message: string, id = startAction()) {
+    try {
+      await navigator.clipboard.writeText(text);
+      if (id === actionId.current) setNotice(message);
+    } catch {
+      if (id !== actionId.current) return;
+      setManualText(text);
+      setNotice(t("share.manual"));
+    }
+  }
+
+  function copyLink() {
     trackAnalyticsEvent("share_click", { calculator_slug: slug, share_method: "link" });
-    await navigator.clipboard.writeText(window.location.href);
-    showNotice("링크를 복사했습니다.");
+    return copyText(window.location.href, t("share.linkCopied"));
   }
 
-  async function copyResultText() {
+  function copyResultText() {
     trackAnalyticsEvent("share_click", { calculator_slug: slug, share_method: "result_text" });
-    await navigator.clipboard.writeText(buildShareText(slug, title, result, window.location.href));
-    showNotice("결과 요약을 복사했습니다.");
+    return copyText(buildShareText(slug, title, result, window.location.href), t("share.resultCopied"));
   }
 
   async function shareResult() {
-    const supportsNativeShare = "share" in navigator && typeof navigator.share === "function";
+    const id = startAction();
+    const url = window.location.href;
+    const text = buildShareText(slug, title, result, url);
+    const supportsNativeShare = typeof navigator.share === "function";
     trackAnalyticsEvent("share_click", { calculator_slug: slug, share_method: supportsNativeShare ? "native" : "clipboard" });
-    const text = buildShareText(slug, title, result, window.location.href);
-    const shareLine = buildShareLine(slug, title, result);
     if (supportsNativeShare) {
       try {
-        await navigator.share({
-          title: shareLine,
-          text,
-          url: window.location.href
-        });
-        showNotice("공유창을 열었습니다.");
+        await navigator.share({ title: buildShareLine(slug, title, result), text, url });
+        if (id === actionId.current) setNotice(t("share.shared"));
         return;
-      } catch {
-        return;
+      } catch (error) {
+        if (id !== actionId.current || (error instanceof Error && error.name === "AbortError")) return;
       }
     }
-
-    await navigator.clipboard.writeText(text);
-    showNotice("공유 문구를 복사했습니다.");
+    await copyText(text, t("share.resultCopied"), id);
   }
 
   function downloadImage() {
+    startAction();
     trackAnalyticsEvent("share_click", { calculator_slug: slug, share_method: "image" });
     downloadResultCard({
       slug,
@@ -1401,7 +1402,7 @@ function ShareActions({
       url: window.location.href,
       fileName
     });
-    showNotice("결과 이미지를 저장했습니다.");
+    setNotice(t("share.downloadStarted"));
   }
 
   return (
@@ -1411,30 +1412,40 @@ function ShareActions({
         onClick={shareResult}
         className="w-full rounded-full bg-[#FEE500] px-5 py-3 text-sm font-extrabold text-[#191919] transition hover:bg-[#f2d900] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FEE500] sm:w-auto"
       >
-        결과 공유하기
+        {t("share.action")}
       </button>
       <button
         type="button"
         onClick={copyResultText}
         className="w-full rounded-full border border-brand px-5 py-3 text-sm font-extrabold text-brand transition hover:bg-brand hover:text-white sm:w-auto"
       >
-        결과 문구 복사
+        {t("share.copyResult")}
       </button>
       <button
         type="button"
         onClick={copyLink}
         className="w-full rounded-full border border-line px-5 py-3 text-sm font-extrabold text-slate-600 transition hover:border-brand hover:text-brand sm:w-auto"
       >
-        링크 복사
+        {t("share.copyLink")}
       </button>
       <button
         type="button"
         onClick={downloadImage}
         className="w-full rounded-full border border-line px-5 py-3 text-sm font-extrabold text-slate-600 transition hover:border-brand hover:text-brand sm:w-auto"
       >
-        결과 카드 저장
+        {t("share.download")}
       </button>
-      {notice && <p className="w-full text-xs font-extrabold text-brand">{notice}</p>}
+      <p role="status" className="w-full text-sm font-bold text-ink empty:sr-only">{notice}</p>
+      {manualText && (
+        <textarea
+          aria-label={t("share.manualLabel")}
+          readOnly
+          rows={4}
+          value={manualText}
+          onFocus={(event) => event.currentTarget.select()}
+          className="w-full rounded-xl border border-line p-3 text-sm text-ink"
+        />
+      )}
     </>
   );
 }
@@ -6828,11 +6839,13 @@ function getActionPlan(slug: CalculatorSlug): ActionPlan | null {
   return plansBySlug[slug] ?? plansByGroup[group] ?? null;
 }
 
-function formatSavedAt(value: string) {
+function formatSavedAt(value: string, locale: Locale) {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "저장 시간 알 수 없음";
+  if (Number.isNaN(date.getTime())) {
+    return locale === "en" ? "Save time unavailable" : locale === "ja" ? "保存日時不明" : "저장 시간 알 수 없음";
+  }
 
-  return new Intl.DateTimeFormat("ko-KR", {
+  return new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
     hour: "2-digit",
