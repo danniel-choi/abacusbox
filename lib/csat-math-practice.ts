@@ -46,6 +46,49 @@ export const practiceQuestions: readonly PracticeQuestion[] = [
   }
 ];
 
+export const practiceSets = {
+  "01": practiceQuestions,
+  "02": [
+    {
+      topic: "등비수열", points: 2,
+      prompt: "공비가 양수인 등비수열의 제2항은 6이고 제4항은 24이다. 제5항은?",
+      choices: ["30", "36", "42", "48", "54"], answer: "48",
+      solution: "제2항에서 제4항까지 공비를 두 번 곱한다. 공비의 제곱이 24 ÷ 6 = 4이고 공비는 양수이므로 2이다. 제5항은 24 × 2 = 48이다.",
+      pitfall: "두 항의 비 4는 공비 자체가 아니라 공비의 제곱이다."
+    },
+    {
+      topic: "함수의 연속", points: 3,
+      prompt: "x ≠ 3에서 f(x) = (x² − 9)/(x − 3)이고 f(3) = a이다. f가 x = 3에서 연속일 때 a의 값은?",
+      choices: ["0", "3", "6", "9", "12"], answer: "6",
+      solution: "x ≠ 3이면 분자를 (x − 3)(x + 3)으로 인수분해하여 f(x) = x + 3을 얻는다. x가 3으로 갈 때의 극한값은 6이므로 연속이 되려면 f(3)도 6이어야 한다.",
+      pitfall: "원래 분수에 3을 대입해 얻는 0/0은 함수의 극한값이 아니다."
+    },
+    {
+      topic: "코사인법칙", points: 3,
+      prompt: "삼각형에서 길이가 3과 5인 두 변의 끼인각은 60°이다. 나머지 한 변의 길이의 제곱은?",
+      choices: ["4", "16", "19", "34", "49"], answer: "19",
+      solution: "코사인법칙으로 나머지 변의 길이의 제곱은 3² + 5² − 2 × 3 × 5 × cos 60°이다. cos 60° = 1/2이므로 34 − 15 = 19이다.",
+      pitfall: "두 변이 수직일 때만 끼인각에 따른 보정항이 0이 된다."
+    },
+    {
+      topic: "속도와 이동 거리", points: 4,
+      prompt: "수직선 위를 움직이는 점의 시각 t에서의 속도는 v(t) = 2t − 4이다. t = 0부터 t = 5까지 이 점이 이동한 거리를 구하시오.",
+      answer: "13",
+      solution: "속도의 부호가 t = 2에서 바뀐다. 0부터 2까지 속력 그래프 아래의 넓이는 2 × 4 ÷ 2 = 4이고, 2부터 5까지는 3 × 6 ÷ 2 = 9이다. 이동 거리는 4 + 9 = 13이다.",
+      pitfall: "부호를 유지해 속도를 적분한 값 5는 변위다. 이동 거리에는 두 구간에서 움직인 거리를 모두 더한다."
+    },
+    {
+      topic: "곡선의 접선", points: 4,
+      prompt: "곡선 y = x³ 위의 점 (a, a³)에서 그은 접선이 점 (0, 16)을 지난다. 이 접선의 기울기를 구하시오.",
+      answer: "12",
+      solution: "접선의 기울기는 3a²이고 접선의 식은 y = 3a²(x − a) + a³이다. x = 0에서 y = −2a³ = 16이므로 a = −2이다. 기울기는 3 × (−2)² = 12이다.",
+      pitfall: "(0, 16)은 접선이 지나는 점이고 접점은 아니다. 도함수에는 접점의 x좌표를 대입한다."
+    }
+  ]
+} satisfies Record<string, readonly PracticeQuestion[]>;
+
+export type PracticeSetId = keyof typeof practiceSets;
+
 export const maxPracticeScore = practiceQuestions.reduce((sum, q) => sum + q.points, 0);
 
 export function isPracticeAnswerCorrect(question: PracticeQuestion, input: string) {
@@ -53,7 +96,7 @@ export function isPracticeAnswerCorrect(question: PracticeQuestion, input: strin
   return /^\d{1,3}$/.test(input) && Number(input) === Number(question.answer);
 }
 
-export function scorePractice(answers: readonly string[]) {
-  return practiceQuestions.reduce((sum, q, index) =>
+export function scorePractice(answers: readonly string[], questions = practiceQuestions) {
+  return questions.reduce((sum, q, index) =>
     sum + (isPracticeAnswerCorrect(q, answers[index] ?? "") ? q.points : 0), 0);
 }

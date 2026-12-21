@@ -2,7 +2,7 @@
 
 프로덕션 빌드 후 `npm run inventory`로 갱신합니다.
 
-전체 사이트맵 URL 775개 · 계산기 212종 · 언어별 계산기 페이지 합계 636개
+전체 사이트맵 URL 776개 · 계산기 212종 · 언어별 계산기 페이지 합계 636개
 
 ## 분야별 계산기 수
 
@@ -342,6 +342,7 @@
 - [/science](https://www.abacusbox.com/science)
 - [/calculators](https://www.abacusbox.com/calculators)
 - [/practice/csat-math](https://www.abacusbox.com/practice/csat-math)
+- [/practice/csat-math/2](https://www.abacusbox.com/practice/csat-math/2)
 - [/toolbox](https://www.abacusbox.com/toolbox)
 - [/resources](https://www.abacusbox.com/resources)
 - [/resources/business-template](https://www.abacusbox.com/resources/business-template)
