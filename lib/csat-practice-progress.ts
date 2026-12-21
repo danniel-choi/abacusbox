@@ -1,7 +1,7 @@
 import { practiceQuestions, practiceSets, scorePractice, type PracticeSetId, type PracticeQuestion } from "./csat-math-practice";
 
 export const practiceProgressKey = (id: PracticeSetId) => `calcrule:csat-math:${id}:v1`;
-type Phase = "solve" | "paused" | "review" | "result";
+type Phase = "sheet" | "solve" | "paused" | "review" | "result";
 type RetryFeedback = "" | "correct" | "incorrect";
 
 export type PracticeProgress = {
@@ -48,7 +48,7 @@ export function restorePracticeProgress(raw: string | null, questions = practice
       progress.flagged = questions.flatMap((_, i) => data.flagged.includes(i) ? [i] : []);
     }
     if (validIndex(data.index, questions.length)) progress.index = data.index;
-    if (data.phase === "paused" || data.phase === "review" || data.phase === "result") progress.phase = data.phase;
+    if (data.phase === "sheet" || data.phase === "paused" || data.phase === "review" || data.phase === "result") progress.phase = data.phase;
     if (progress.phase !== "result") return progress;
     if (validIndex(data.reviewIndex, questions.length)) progress.reviewIndex = data.reviewIndex;
     progress.reviews.forEach((review, i) => {
@@ -74,6 +74,7 @@ export function practiceProgressLabel(id: PracticeSetId, raw: string | null) {
     return `채점 완료 · ${scorePractice(progress.answers, questions)}/${maximum}점`;
   }
   const answered = progress.answers.filter(Boolean).length;
+  if (progress.phase === "sheet") return `답안 입력 · ${answered}/${questions.length} 응답`;
   if (progress.phase === "paused") return `일시정지 · ${progress.index + 1}번 문항`;
   if (progress.phase === "review") return `제출 전 확인 · ${answered}/${questions.length} 응답`;
   if (answered || progress.index > 0 || progress.flagged.length) return `풀이 중 · ${answered}/${questions.length} 응답`;

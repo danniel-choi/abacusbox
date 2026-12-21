@@ -79,3 +79,17 @@ test("shared input normalization protects calculations from invalid values", () 
   assert.equal(hasCalculatorValueError(calculator, { principal: -1, rate: 999, years: Number.NaN, repaymentType: 99 }), true);
   assert.equal(hasCalculatorValueError(calculator, normalized), false);
 });
+
+test("birth hour comparison uses the same date and the existing time pillar calculation", () => {
+  const calculator = calculators.find((item) => item.slug === "saju-time-pillar")!;
+  const run = (hour: number, compareHour?: number) => calculator.calculate({
+    ...valuesFor(calculator, "default"), hour, ...(compareHour === undefined ? {} : { compareHour })
+  }).rows;
+  assert.ok(!run(0).some(row => row.label === "두 시각 비교"));
+  for (const [first, second, expected] of [[23, 0, "같은 시주"], [0, 1, "다른 시주"], [1, 2, "같은 시주"]] as const) {
+    const rows = run(first, second);
+    assert.equal(rows.find(row => row.label === "두 시각 비교")?.value, expected);
+    assert.equal(rows.find(row => row.label === "비교 시각의 시주")?.value,
+      `${second}시 · ${run(second).find(row => row.label === "시주")?.value}`);
+  }
+});

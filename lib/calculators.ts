@@ -1747,13 +1747,22 @@ function makeSimpleSajuResult(title: string, values: Record<string, number>, mod
   }
 
   if (mode === "time") {
+    const comparisonRows: ResultRow[] = [];
+    if (values.compareHour >= 0 && values.compareHour <= 23) {
+      const other = getSajuProfile({ ...values, hour: values.compareHour });
+      comparisonRows.push(
+        { label: "비교 시각의 시주", value: `${other.hour}시 · ${cycleName(other.hourStemIndex, other.hourBranchIndex)}` },
+        { label: "두 시각 비교", value: profile.hourBranchIndex === other.hourBranchIndex ? "같은 시주" : "다른 시주" }
+      );
+    }
     return {
       headline: `${profile.hour}시는 ${earthlyBranches[profile.hourBranchIndex]}시입니다`,
       subline: "두 시간 단위의 전통 시각으로 시지와 시주를 계산합니다.",
       rows: [
         { label: "시지", value: earthlyBranches[profile.hourBranchIndex], tone: "strong" },
         { label: "시주", value: cycleName(profile.hourStemIndex, profile.hourBranchIndex) },
-        { label: "시간대", value: `${profile.hour}시 기준` }
+        { label: "시간대", value: `${profile.hour}시 기준` },
+        ...comparisonRows
       ],
       chart: [{ name: "시지", value: profile.hourBranchIndex + 1 }]
     };
@@ -2334,7 +2343,12 @@ const sajuCalculators: CalculatorConfig[] = [
   makeSajuCalculator({ slug: "yearly-fortune-keyword", title: "올해 운세 키워드 계산기", description: "입춘 기준 세운과 일간을 조합해 올해 운세 키워드를 계산합니다.", badge: "운세", mode: "fortune", extraFields: [{ name: "targetYear", label: "확인 연도", type: "number", unit: "년", min: 1900, max: 2100, step: 1, defaultValue: 2026 }] }),
   makeAnnualFortuneCalculator({ slug: "new-year-fortune", title: "신년운세 계산기", description: "생년월일과 확인 연도를 바탕으로 새해 운세 키워드와 분야별 흐름을 확인합니다.", badge: "신년운세", keywords: ["새해 운세", "신년 운세", "새해 운세 무료", "연도별 운세"], calculate: calculateNewYearFortune }),
   makeAnnualFortuneCalculator({ slug: "tojeong-bigyeol", title: "토정비결 계산기", description: "생년월일과 확인 연도를 바탕으로 토정비결 형식의 월별 운세 흐름을 확인합니다.", badge: "토정비결", keywords: ["토정비결", "토정비결 무료", "월별 운세", "연간 운세"], calculate: calculateTojeongBigyeol }),
-  makeSajuCalculator({ slug: "saju-time-pillar", title: "사주 시간 계산기", description: "출생시각을 기준으로 시지와 시주를 계산합니다.", badge: "시주", mode: "time", includeHour: true }),
+  makeSajuCalculator({ slug: "saju-time-pillar", title: "사주 시간 계산기", description: "출생시각의 시지와 시주를 계산하고 같은 생일의 두 후보 시각을 비교합니다.", badge: "시주", mode: "time", includeHour: true,
+    extraFields: [{
+      name: "compareHour", label: "비교할 출생시각", type: "select", defaultValue: -1,
+      help: "같은 양력 날짜에서 비교합니다. 날짜는 0시에 바뀌는 기준입니다.",
+      options: [{ label: "비교 안 함", value: -1 }, ...Array.from({ length: 24 }, (_, hour) => ({ label: `${hour}시`, value: hour }))]
+    }] }),
   makeSajuCalculator({ slug: "manse-ryeok", title: "만세력 계산기", description: "생년월일시로 연주·월주·일주·시주 사주팔자를 계산합니다.", badge: "만세력", mode: "manse", includeHour: true }),
   makeSajuCalculator({ slug: "birth-tree", title: "탄생목 계산기", description: "생일을 기준으로 탄생목과 간단한 성향 키워드를 확인합니다.", badge: "탄생목", mode: "tree" }),
   makeSajuCalculator({ slug: "hwagaesal-calculator", title: "화개살 계산기", description: "생년월일시를 기준으로 화개살 위치 여부를 계산합니다.", badge: "화개", mode: "hwagae", includeHour: true }),

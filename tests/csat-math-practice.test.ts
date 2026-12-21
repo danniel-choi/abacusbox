@@ -78,3 +78,13 @@ test("paused practice restores the current question, answer and elapsed time", a
   assert.equal(restored.elapsedMs[restored.index], 900);
   assert.equal(practiceProgressLabel("01", raw), "일시정지 · 2번 문항");
 });
+
+test("paper answer sheet resumes with choice values and zero-valued short answers", async () => {
+  const { restorePracticeProgress, practiceProgressLabel } = await import("../lib/csat-practice-progress");
+  const raw = JSON.stringify({ phase: "sheet", answers: ["29", "", "", "0", ""] });
+  const p = restorePracticeProgress(raw);
+  assert.equal(p.phase, "sheet");
+  assert.equal(p.answers[3], "0");
+  assert.equal(practiceProgressLabel("01", raw), "답안 입력 · 2/5 응답");
+  assert.equal(scorePractice(p.answers), 2);
+});

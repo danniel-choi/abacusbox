@@ -529,3 +529,30 @@ input[type="range"] {
     letter-spacing: -0.04em;
   }
 }
+
+@media print {
+  body:has(> .csat-practice-page) > :not(.csat-practice-page),
+  .csat-practice-page > :not(.csat-worksheet) {
+    display: none !important;
+  }
+  .csat-practice-page, .csat-worksheet {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: white;
+    color: black;
+  }
+  .csat-practice-page:not(:has(.csat-print-solutions:checked)) > .csat-solutions,
+  .csat-practice-page:has(.csat-print-solutions:checked) > .csat-worksheet:not(.csat-solutions) {
+    display: none;
+  }
+  .csat-worksheet { font: 12pt/1.55 sans-serif; }
+  .csat-worksheet h1 { font-size: 19pt; font-weight: 700; }
+  .csat-worksheet h2 { font-weight: 700; }
+  .csat-worksheet section { break-inside: avoid; padding: 6mm 0 10mm; border-top: 1px solid #aaa; }
+  .csat-worksheet section:first-of-type { margin-top: 5mm; }
+  .csat-worksheet section:nth-of-type(4) { break-before: page; }
+  .csat-worksheet ol { display: flex; flex-wrap: wrap; gap: 3mm 8mm; margin-top: 4mm; }
+  .csat-worksheet .csat-answer-line { margin: 35mm 0 0; }
+}

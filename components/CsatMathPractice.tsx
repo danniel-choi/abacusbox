@@ -121,6 +121,19 @@ function PracticeSession({ setId }: { setId: PracticeSetId }) {
     focusHeading();
   }
 
+  function enterAnswer(position: number, value: string) {
+    if (!started.current && value) {
+      started.current = true;
+      trackAnalyticsEvent("practice_start", { practice_set: `csat_math_${setId}` });
+    }
+    update({ answers: answers.map((old, i) => i === position ? value : old) });
+  }
+
+  function openAnswerSheet() {
+    update({ phase: "sheet" });
+    focusHeading();
+  }
+
   function submit() {
     setFlaggedOnly(false);
     update({ phase: "result" });
@@ -146,13 +159,7 @@ function PracticeSession({ setId }: { setId: PracticeSetId }) {
         <h2 ref={heading} tabIndex={-1} className="font-bold text-brand">문항 {index + 1} / {practiceQuestions.length} · {question.points}점</h2>
         <button type="button" className={button} onClick={() => { update({ phase: "paused" }); focusHeading(); }}>풀이 일시정지</button>
       </div>
-      <AnswerInput question={question} value={answers[index]} onChange={(value) => {
-        if (!started.current) {
-          started.current = true;
-          trackAnalyticsEvent("practice_start", { practice_set: `csat_math_${setId}` });
-        }
-        update({ answers: answers.map((old, i) => i === index ? value : old) });
-      }} />
+      <AnswerInput question={question} value={answers[index]} onChange={value => enterAnswer(index, value)} />
       <label className="mt-3 flex min-h-11 items-center gap-2 font-bold">
         <input type="checkbox" checked={flagged.includes(index)} onChange={event => {
           const next = event.target.checked ? [...flagged, index] : flagged.filter(i => i !== index);
@@ -163,8 +170,23 @@ function PracticeSession({ setId }: { setId: PracticeSetId }) {
       <div className="mt-6 flex flex-wrap gap-2">
         {index > 0 && <button className={button} onClick={() => openQuestion(index - 1)}>이전 문항</button>}
         {index + 1 < practiceQuestions.length && <button className={primary} onClick={() => openQuestion(index + 1)}>{answers[index] ? "다음 문항" : "건너뛰기"}</button>}
+        <button className={button} onClick={openAnswerSheet}>문제지 답안 입력</button>
         <button className={button} onClick={() => { update({ phase: "review" }); focusHeading(); }}>답안 확인</button>
       </div>
+    </>}
+    {phase === "sheet" && <>
+      <h2 ref={heading} tabIndex={-1} className="text-xl font-bold">문제지 답안 입력</h2>
+      <p className="my-3 text-slate-600">종이에 적은 보기 번호 또는 단답을 옮겨 적으세요. 이미 입력한 답안도 여기에서 수정할 수 있습니다.</p>
+      <div className="grid gap-3">{practiceQuestions.map((q, i) =>
+        <label key={q.topic} className="grid gap-1 font-bold">
+          {i + 1}번 · {q.choices ? "객관식" : "단답형 (0~999)"}
+          {q.choices ? <select className={button} value={answers[i]} onChange={e => enterAnswer(i, e.target.value)}>
+            <option value="">미응답</option>
+            {q.choices.map((choice, j) => <option key={choice} value={choice}>{j + 1}번 · {choice}</option>)}
+          </select> : <input className={button} type="text" inputMode="numeric" maxLength={3} value={answers[i]}
+            onChange={e => { if (/^\d{0,3}$/.test(e.target.value)) enterAnswer(i, e.target.value); }} />}
+        </label>)}</div>
+      <button className={primary + " mt-5"} onClick={() => { update({ phase: "review" }); focusHeading(); }}>답안 확인</button>
     </>}
     {phase === "paused" && <>
       <h2 ref={heading} tabIndex={-1} className="text-xl font-bold">풀이 일시정지 중</h2>
@@ -187,6 +209,7 @@ function PracticeSession({ setId }: { setId: PracticeSetId }) {
         <button key={q.topic} className={button + " text-left"} onClick={() => openQuestion(i)}>
           {i + 1}번 · {q.points}점　{answers[i] || "미응답"}　{flagged.includes(i) && "검토 표시 · "}수정
         </button>)}</div>
+      <button className={button + " mt-5 mr-2"} onClick={openAnswerSheet}>답안 한 번에 수정</button>
       <button className={primary + " mt-5"} onClick={submit}>제출하고 채점하기</button>
     </>}
     {phase === "result" && <>
