@@ -255,6 +255,12 @@ export default async function CalculatorPage({ params }: Props) {
       <GeoAnswerPanel calculator={calculator} summary={seoContent?.description} />
 
       <div className="calculator-page-shell relative z-10 mx-auto -mt-14 max-w-6xl px-4">
+        {calculator.slug === "csat-score-calculator" && (
+          <Link href="/practice/csat-math" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-brand bg-white px-5 py-4 font-bold text-ink">
+            <span>수능 수학 5문제 풀기 →</span>
+            <span className="text-sm text-slate-600">객관식 3문항 · 단답형 2문항</span>
+          </Link>
+        )}
         <Suspense fallback={<div className="rounded-[20px] border border-line bg-white p-6 shadow-panel"><LocalizedCalculatorCopy id="loading" /></div>}>
           <CalculatorClient slug={calculator.slug} />
         </Suspense>
