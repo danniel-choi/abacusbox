@@ -491,7 +491,7 @@ input[type="range"] {
 }
 
 @media (max-width: 767px) {
-  .calculator-page-shell {
+  .calculator-page-shell.-mt-14 {
     margin-top: -2.5rem;
   }
 

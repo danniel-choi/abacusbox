@@ -254,7 +254,7 @@ export default async function CalculatorPage({ params }: Props) {
 
       <GeoAnswerPanel calculator={calculator} summary={seoContent?.description} />
 
-      <div className="calculator-page-shell relative z-10 mx-auto -mt-14 max-w-6xl px-4">
+      <div className="calculator-page-shell relative z-10 mx-auto mt-6 max-w-6xl px-4">
         {calculator.slug === "csat-score-calculator" && (
           <Link href="/practice/csat-math" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-brand bg-white px-5 py-4 font-bold text-ink">
             <span>수능 수학 5문제 풀기 →</span>
