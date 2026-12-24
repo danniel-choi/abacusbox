@@ -93,3 +93,18 @@ test("birth hour comparison uses the same date and the existing time pillar calc
       `${second}시 · ${run(second).find(row => row.label === "시주")?.value}`);
   }
 });
+
+test("minimum wage translations preserve amounts and both assessment outcomes", () => {
+  const calculator = calculators.find(item => item.slug === "minimum-wage")!;
+  for (const monthlyComparableWage of [1000000, 3000000]) {
+    const inputs = { ...valuesFor(calculator, "default"), monthlyComparableWage };
+    const original = calculator.calculate(inputs);
+    for (const locale of ["en", "ja"] as const) {
+      const result = calculator.calculate(inputs, { locale });
+      assert.deepEqual(result.chart, original.chart);
+      assert.doesNotMatch([result.headline, result.subline, ...result.rows.map(row => row.value)].join(" "), /[가-힣]/);
+      assert.deepEqual(result.rows.map(row => row.value.match(/[\d,.]+/g)), original.rows.map(row => row.value.match(/[\d,.]+/g)));
+      assert.match(result.headline, monthlyComparableWage === 1000000 ? /shortfall|不足分/ : /Meets|満たして/);
+    }
+  }
+});

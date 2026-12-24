@@ -146,6 +146,7 @@ export type CalculatorSlug =
   | "subscription-revenue"
   | "real-estate-brokerage-fee"
   | "property-tax"
+  | "monthly-home-cost"
   | "graphing-calculator"
   | "scientific-calculator"
   | "four-function-calculator"
@@ -251,6 +252,7 @@ export type CalculatorResult = {
 };
 
 type CalculatorContext = {
+  locale?: import("./i18n").Locale;
   refreshKey?: number;
 };
 
@@ -3904,7 +3906,7 @@ export const calculators: CalculatorConfig[] = [
       { question: "월 209시간은 언제 쓰나요?", answer: "주 40시간 근무와 주휴 8시간을 포함한 통상적인 월 환산 시간입니다. 근무시간이 다르면 월 유급시간도 달라집니다." },
       { question: "세전 월급으로 입력하나요?", answer: "네. 최저임금 판정은 공제 전 임금 중 최저임금 산입 대상 임금을 기준으로 보는 것이 일반적입니다." }
     ],
-    calculate(values) {
+    calculate(values, context) {
       const weeklyPaidHours = values.weeklyHours + values.weeklyPaidHolidayHours;
       const monthlyPaidHours = d(weeklyPaidHours).mul(365).div(7).div(12).toNumber();
       const standardHourlyWage = values.probationDiscount === 1 ? legalStandards.minimumWage * 0.9 : legalStandards.minimumWage;
@@ -3914,16 +3916,27 @@ export const calculators: CalculatorConfig[] = [
       const surplus = Math.max(values.monthlyComparableWage - requiredMonthlyWage, 0);
       const isCompliant = shortage <= 0;
 
+      const locale = context?.locale ?? "ko";
+      const localized = (ko: string, en: string, ja: string) => ({ ko, en, ja })[locale];
+      const money = (value: number) => {
+        const amount = Math.round(value).toLocaleString(locale);
+        return localized(formatWon(value), `KRW ${amount}`, `${amount}ウォン`);
+      };
+      const hourly = money(hourlyEquivalent);
+      const standard = money(standardHourlyWage);
+      const hours = monthlyPaidHours.toFixed(1);
       return {
-        headline: isCompliant ? "최저임금 충족" : `월 ${formatWon(shortage)} 부족`,
-        subline: `환산 시급 ${formatWon(hourlyEquivalent)} · 기준 시급 ${formatWon(standardHourlyWage)}`,
+        headline: isCompliant
+          ? localized("최저임금 충족", "Meets the minimum wage", "最低賃金を満たしています")
+          : localized(`월 ${money(shortage)} 부족`, `Monthly shortfall: ${money(shortage)}`, `月額不足分：${money(shortage)}`),
+        subline: localized(`환산 시급 ${hourly} · 기준 시급 ${standard}`, `Equivalent hourly wage: ${hourly} · Hourly minimum: ${standard}`, `時間給換算額：${hourly} · 適用最低時給：${standard}`),
         rows: [
-          { label: "월 유급시간", value: `${monthlyPaidHours.toFixed(1)}시간` },
-          { label: "환산 시급", value: formatWon(hourlyEquivalent), tone: isCompliant ? "strong" : undefined },
-          { label: "적용 기준 시급", value: formatWon(standardHourlyWage) },
-          { label: "필요 월 임금", value: formatWon(requiredMonthlyWage) },
-          { label: isCompliant ? "월 기준 초과액" : "월 기준 부족액", value: formatWon(isCompliant ? surplus : shortage), tone: "strong" },
-          { label: "판정", value: isCompliant ? "최저임금 이상" : "최저임금 미달 가능성", tone: isCompliant ? "strong" : "muted" }
+          { label: "월 유급시간", value: localized(`${hours}시간`, `${hours} hours`, `${hours}時間`) },
+          { label: "환산 시급", value: hourly, tone: isCompliant ? "strong" : undefined },
+          { label: "적용 기준 시급", value: standard },
+          { label: "필요 월 임금", value: money(requiredMonthlyWage) },
+          { label: isCompliant ? "월 기준 초과액" : "월 기준 부족액", value: money(isCompliant ? surplus : shortage), tone: "strong" },
+          { label: "판정", value: isCompliant ? localized("최저임금 이상", "At or above minimum wage", "最低賃金以上") : localized("최저임금 미달 가능성", "Possibly below minimum wage", "最低賃金を下回る可能性あり"), tone: isCompliant ? "strong" : "muted" }
         ],
         chart: [
           { name: "지급액", value: values.monthlyComparableWage },
@@ -13588,6 +13601,49 @@ export const calculators: CalculatorConfig[] = [
           { name: "거래금액", value: tradeValue },
           { name: "중개보수", value: fee },
           { name: "한도기준", value: terms.cap ?? fee }
+        ]
+      };
+    }
+  },
+  {
+    slug: "monthly-home-cost",
+    title: "월 주거비 계산기",
+    description: "주택 대출 상환액, 연간 보유세, 월 보험료와 관리비를 합산해 예상 월 주거비를 계산합니다.",
+    category: "금융",
+    keywords: ["월 주거비 계산기", "주택 보유 비용", "집 유지비", "모기지 월 비용"],
+    badge: "월 주택 유지비 합산",
+    audience: "주택 구입 전 월 고정비를 가늠하려는 예비 구매자와 주택 보유자",
+    fields: [
+      { name: "monthlyMortgage", label: "월 대출 상환액", type: "number", unit: "원", min: 0, max: 100000000, step: 10000, defaultValue: 1500000 },
+      { name: "annualHoldingTax", label: "연간 재산세·보유세", type: "number", unit: "원", min: 0, max: 100000000, step: 10000, defaultValue: 1200000 },
+      { name: "monthlyInsurance", label: "월 주택 보험료", type: "number", unit: "원", min: 0, max: 10000000, step: 1000, defaultValue: 30000 },
+      { name: "monthlyMaintenance", label: "월 관리비", type: "number", unit: "원", min: 0, max: 10000000, step: 1000, defaultValue: 250000 }
+    ],
+    guideTitle: "월 주거비 계산 기준",
+    guide: ["월 대출 상환액과 월 보험료·관리비에 연간 보유세의 12분의 1을 더합니다.", "세금은 직접 입력하거나 재산세·보유세 계산기의 연간 추정 결과를 참고해 입력하세요.", "공과금, 수선비, 취득 비용, 금리 변경은 포함하지 않습니다. 실제 지출은 계약과 주택 상태에 따라 달라질 수 있습니다."],
+    checkpoints: ["연간 보유세를 12개월로 나눠 월 비용에 반영합니다.", "관리비와 보험료는 실제 고지서 또는 견적을 기준으로 입력합니다.", "수선비와 공과금은 별도 예산으로 고려하세요."],
+    faqs: [
+      { question: "연간 보유세는 어떻게 월 비용에 반영하나요?", answer: "입력한 연간 보유세를 12로 나눠 월 주거비에 더합니다." },
+      { question: "재산세를 자동으로 불러오나요?", answer: "자동 연동하지 않습니다. 재산세·보유세 계산 결과나 고지서의 연간 금액을 직접 입력하세요." }
+    ],
+    calculate(values) {
+      const taxPerMonth = values.annualHoldingTax / 12;
+      const total = values.monthlyMortgage + taxPerMonth + values.monthlyInsurance + values.monthlyMaintenance;
+      return {
+        headline: formatWon(total),
+        subline: "대출 상환액, 월 보험료·관리비와 연간 보유세 월 환산액의 합계입니다.",
+        rows: [
+          { label: "월 대출 상환액", value: formatWon(values.monthlyMortgage) },
+          { label: "월 환산 보유세", value: formatWon(taxPerMonth) },
+          { label: "월 주택 보험료", value: formatWon(values.monthlyInsurance) },
+          { label: "월 관리비", value: formatWon(values.monthlyMaintenance) },
+          { label: "예상 월 주거비", value: formatWon(total), tone: "strong" }
+        ],
+        chart: [
+          { name: "대출 상환", value: values.monthlyMortgage },
+          { name: "보유세", value: taxPerMonth },
+          { name: "보험료", value: values.monthlyInsurance },
+          { name: "관리비", value: values.monthlyMaintenance }
         ]
       };
     }

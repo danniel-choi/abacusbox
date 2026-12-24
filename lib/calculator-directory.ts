@@ -131,6 +131,7 @@ export function getLocalizedGroupMeta(locale: Locale, group: CalculatorGroup) {
 }
 
 export const CALCULATOR_ICON_BY_SLUG: Record<CalculatorSlug, string> = {
+  "monthly-home-cost": "🏠",
   "minimum-wage": "₩",
   "unpaid-wage": "⚠",
   unemployment: "🧾",
@@ -347,6 +348,7 @@ export const CALCULATOR_ICON_BY_SLUG: Record<CalculatorSlug, string> = {
 };
 
 const GROUP_BY_SLUG: Record<CalculatorSlug, CalculatorGroup> = {
+  "monthly-home-cost": "loan",
   "tarot-birth-card-calculator": "saju",
   "korean-zodiac": "saju",
   "samjae-calculator": "saju",

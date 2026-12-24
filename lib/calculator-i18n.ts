@@ -180,6 +180,15 @@ export function getLocalizedOptionLabel(label: string, locale: Locale) {
 }
 
 const RESULT_LABELS: Record<string, LocalizedText> = {
+  "지급액": { en: "Pay received", ja: "支給額" },
+  "필요액": { en: "Required pay", ja: "必要額" },
+  "월 유급시간": { en: "Monthly paid hours", ja: "月間有給時間" },
+  "환산 시급": { en: "Equivalent hourly wage", ja: "時間給換算額" },
+  "적용 기준 시급": { en: "Applicable hourly minimum", ja: "適用最低時給" },
+  "필요 월 임금": { en: "Required monthly pay", ja: "必要月額賃金" },
+  "월 기준 초과액": { en: "Monthly surplus", ja: "月額超過分" },
+  "월 기준 부족액": { en: "Monthly shortfall", ja: "月額不足分" },
+  "판정": { en: "Assessment", ja: "判定" },
   "합계": { en: "Total", ja: "合計" }, "총액": { en: "Total amount", ja: "総額" }, "예상 금액": { en: "Estimated amount", ja: "予想金額" },
   "월 납입액": { en: "Monthly payment", ja: "月々の支払額" }, "월 상환액": { en: "Monthly repayment", ja: "月々の返済額" },
   "총이자": { en: "Total interest", ja: "総利息" }, "원금": { en: "Principal", ja: "元金" }, "이자": { en: "Interest", ja: "利息" },

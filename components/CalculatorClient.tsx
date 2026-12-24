@@ -222,7 +222,9 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
   const { locale, t } = useLanguage();
   const searchParams = useSearchParams();
   const fieldIdPrefix = useId();
-  const resultRef = useRef<HTMLDivElement>(null);
+  const shareHeadingRef = useRef<HTMLHeadingElement>(null);
+  const fieldsRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLElement>(null);
   const [resultNonce, setResultNonce] = useState(0);
   const [savedResults, setSavedResults] = useState<SavedCalculatorResult[]>([]);
   const favorites = useSyncExternalStore(favoriteCalculators.subscribe, favoriteCalculators.snapshot, () => null);
@@ -315,8 +317,8 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
   }, [calculator.fields, reset, searchParams, slug]);
 
   const result = useMemo(
-    () => activeCalculator.calculate(normalizedValues, { refreshKey: resultNonce }),
-    [activeCalculator, normalizedValues, resultNonce]
+    () => activeCalculator.calculate(normalizedValues, { refreshKey: resultNonce, locale }),
+    [activeCalculator, normalizedValues, resultNonce, locale]
   );
   const chartMax = Math.max(...result.chart.map((point) => point.value), 1);
   const highlightedRows = result.rows.filter((row) => row.tone === "strong");
@@ -326,6 +328,9 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
     [activeCalculator.slug, locale, localizedCalculator.title]
   );
   const quickPresets = CALCULATOR_QUICK_PRESETS[activeCalculator.slug] || [];
+  const matchingPreset = quickPresets.find((preset) =>
+    Object.entries(preset.values).every(([name, value]) => values[name] === value)
+  );
   const actionPlan = useMemo(
     () => locale === "ko" ? getActionPlan(activeCalculator.slug) : getLocalizedActionPlan(locale, localizedCalculator.title),
     [activeCalculator.slug, locale, localizedCalculator.title]
@@ -436,6 +441,20 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
   useEffect(() => {
     updateRecentCalculators(slug);
   }, [slug]);
+
+  function viewResult(method: "view_result" | "view_result_top") {
+    trackResultView();
+    trackAnalyticsEvent("calculator_complete", { calculator_slug: activeCalculator.slug, completion_method: method });
+    focusAndScroll(resultRef.current, "start");
+  }
+
+  function focusAndScroll(element: HTMLElement | null, block: ScrollLogicalPosition) {
+    element?.focus({ preventScroll: true });
+    element?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      block
+    });
+  }
 
   function resetToDefaults() {
     reset(Object.fromEntries(activeCalculator.fields.map((field) => [field.name, field.defaultValue])));
@@ -558,11 +577,7 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                trackResultView();
-                trackAnalyticsEvent("calculator_complete", { calculator_slug: activeCalculator.slug, completion_method: "view_result_top" });
-                resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
+              onClick={() => viewResult("view_result_top")}
               className="rounded-full bg-brand px-3 py-2 text-xs font-extrabold text-white transition hover:bg-[#029b72] sm:hidden"
             >
               {t("calculator.viewResult")}
@@ -589,20 +604,22 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
               {quickPresets.map((preset) => (
                 <button
                   key={preset.label}
+                  aria-pressed={preset === matchingPreset}
                   type="button"
                   onClick={() => {
                     Object.entries(preset.values).forEach(([fieldName, value]) => setValue(fieldName, value, { shouldDirty: true }));
                     trackAnalyticsEvent("calculator_preset_select", { calculator_slug: activeCalculator.slug, preset_label: preset.label });
                   }}
-                  className="rounded-full border border-brand/30 bg-white px-3 py-2 text-xs font-extrabold text-brand transition hover:bg-brand hover:text-white"
+                  className="rounded-full border border-brand/30 bg-white px-3 py-2 text-xs font-extrabold text-brand transition hover:bg-brand hover:text-white aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
                 >
+                  {preset === matchingPreset && <span aria-hidden="true">✓ </span>}
                   {preset.label}
                 </button>
               ))}
             </div>
           </div>
         )}
-        <div className="grid gap-5">
+        <div ref={fieldsRef} className="grid gap-5">
           {usesUnifiedBirthDateInput && isSunriseSunset && (
             <label className="grid gap-2">
               <span className="flex items-center justify-between text-sm font-extrabold text-ink">
@@ -770,30 +787,26 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
           )}
         </div>
         <div className="mt-6 rounded-[18px] border border-line bg-paper p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-extrabold text-ink">{t("calculator.inputSummary")}</p>
-              <p className="mt-1 text-xs font-semibold text-slate-500">{t("calculator.autoSaved")}</p>
+          <details className="mb-4">
+            <summary className="cursor-pointer rounded-lg py-2 text-sm font-extrabold text-ink">{t("calculator.inputSummary")}</summary>
+            <div className="mt-4 grid gap-2">
+              {inputSummary.map((item) => (
+                <div key={item.label} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl bg-white px-4 py-3">
+                  <span className="text-sm font-bold text-slate-500">{item.label}</span>
+                  <span className="text-sm font-extrabold text-ink">{item.value}</span>
+                </div>
+              ))}
             </div>
+          </details>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs font-semibold text-slate-500">{t("calculator.autoSaved")}</p>
             <button
               type="button"
-              onClick={() => {
-                trackResultView();
-                trackAnalyticsEvent("calculator_complete", { calculator_slug: activeCalculator.slug, completion_method: "view_result" });
-                resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
+              onClick={() => viewResult("view_result")}
               className="w-full rounded-full bg-white px-4 py-3 text-xs font-extrabold text-brand shadow-sm transition hover:bg-brand hover:text-white sm:w-auto"
             >
               {t("calculator.viewResult")}
             </button>
-          </div>
-          <div className="mt-4 grid gap-2">
-            {inputSummary.map((item) => (
-              <div key={item.label} className="flex items-center justify-between rounded-2xl bg-white px-4 py-3">
-                <span className="text-sm font-bold text-slate-500">{item.label}</span>
-                <span className="text-sm font-extrabold text-ink">{item.value}</span>
-              </div>
-            ))}
           </div>
           <div className="mt-4 sm:hidden">
             <button
@@ -807,23 +820,32 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
         </div>
       </form>
 
-      <section ref={resultRef} aria-labelledby="calculator-result-panel-title" className="min-w-0 overflow-hidden rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
+      <section ref={resultRef} tabIndex={-1} aria-labelledby="calculator-result-panel-title" className="scroll-mt-24 min-w-0 overflow-hidden rounded-[28px] border border-line bg-white p-5 shadow-panel sm:p-7">
         <div className="rounded-[18px] bg-ink p-5 text-white">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-sm font-extrabold text-brand">{t("calculator.resultEyebrow")}</p>
             <h2 id="calculator-result-panel-title" aria-live="polite" className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">{result.headline}</h2>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                trackAnalyticsEvent("share_prompt_click", { calculator_slug: activeCalculator.slug });
-                document.getElementById("result-share-actions")?.scrollIntoView({ behavior: "smooth", block: "center" });
-              }}
-              className="rounded-full border border-brand/50 bg-white/10 px-3 py-2 text-xs font-extrabold text-brand transition hover:bg-brand hover:text-white"
-            >
-              결과 공유
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => focusAndScroll(fieldsRef.current?.querySelector<HTMLElement>("input:not(:disabled):not([type=hidden]), select:not(:disabled), button:not(:disabled)") ?? null, "center")}
+                className="rounded-full border border-white/40 px-3 py-2 text-xs font-extrabold text-white transition hover:bg-white/10"
+              >
+                {t("calculator.editInputs")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  trackAnalyticsEvent("share_prompt_click", { calculator_slug: activeCalculator.slug });
+                  focusAndScroll(shareHeadingRef.current, "start");
+                }}
+                className="rounded-full border border-brand/50 bg-white/10 px-3 py-2 text-xs font-extrabold text-brand transition hover:bg-brand hover:text-white"
+              >
+                {t("share.options")}
+              </button>
+            </div>
           </div>
           <p className="mt-3 text-sm font-semibold text-white/62">{result.subline}</p>
         </div>
@@ -939,8 +961,8 @@ export function CalculatorClient({ slug }: { slug: CalculatorSlug }) {
         )}
 
         <div id="result-share-actions" className="mt-5 rounded-[18px] border border-brand/20 bg-[#f0fffa] p-4">
-          <p className="text-sm font-extrabold text-ink">결과 저장·공유</p>
-          <p className="mt-1 text-xs font-semibold text-slate-500">계산 결과를 이미지나 링크로 저장해 두고 다시 확인할 수 있습니다.</p>
+          <h3 ref={shareHeadingRef} tabIndex={-1} className="scroll-mt-24 text-sm font-extrabold text-ink">{t("share.options")}</h3>
+          <p className="mt-1 text-xs font-semibold text-slate-500">{t("share.optionsHelp")}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <ShareActions slug={activeCalculator.slug} title={localizedCalculator.title} result={result} fileName={`${activeCalculator.slug}-result.png`} />
           </div>
@@ -1339,14 +1361,14 @@ function ShareActions({
   result: Pick<CalculatorResult, "headline" | "subline" | "rows">;
   fileName: string;
 }) {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const [notice, setNotice] = useState("");
-  const [manualText, setManualText] = useState("");
+  const [manualCopy, setManualCopy] = useState<{ id: number; text: string } | null>(null);
   const actionId = useRef(0);
 
   function startAction() {
     setNotice("");
-    setManualText("");
+    setManualCopy(null);
     return ++actionId.current;
   }
 
@@ -1356,9 +1378,18 @@ function ShareActions({
       if (id === actionId.current) setNotice(message);
     } catch {
       if (id !== actionId.current) return;
-      setManualText(text);
+      setManualCopy({ id, text });
       setNotice(t("share.manual"));
     }
+  }
+
+  const shareLine = locale === "ko" ? buildShareLine(slug, title, result) : `${title} · ${result.headline}`;
+  const brand = locale === "ko" ? "계산의정석" : "ABACUSBOX";
+  const rows = result.rows.map(row => ({ ...row, label: getLocalizedResultLabel(row.label, locale) }));
+
+  function shareText(url: string) {
+    const details = rows.slice(0, 5).map(row => `${row.label}: ${row.value}`).join("\n");
+    return [shareLine, `[${brand}] ${title}`, result.subline, details, url].filter(Boolean).join("\n");
   }
 
   function copyLink() {
@@ -1368,18 +1399,18 @@ function ShareActions({
 
   function copyResultText() {
     trackAnalyticsEvent("share_click", { calculator_slug: slug, share_method: "result_text" });
-    return copyText(buildShareText(slug, title, result, window.location.href), t("share.resultCopied"));
+    return copyText(shareText(window.location.href), t("share.resultCopied"));
   }
 
   async function shareResult() {
     const id = startAction();
     const url = window.location.href;
-    const text = buildShareText(slug, title, result, url);
+    const text = shareText(url);
     const supportsNativeShare = typeof navigator.share === "function";
     trackAnalyticsEvent("share_click", { calculator_slug: slug, share_method: supportsNativeShare ? "native" : "clipboard" });
     if (supportsNativeShare) {
       try {
-        await navigator.share({ title: buildShareLine(slug, title, result), text, url });
+        await navigator.share({ title: shareLine, text, url });
         if (id === actionId.current) setNotice(t("share.shared"));
         return;
       } catch (error) {
@@ -1392,17 +1423,22 @@ function ShareActions({
   function downloadImage() {
     startAction();
     trackAnalyticsEvent("share_click", { calculator_slug: slug, share_method: "image" });
-    downloadResultCard({
-      slug,
-      title,
-      shareLine: buildShareLine(slug, title, result),
-      headline: result.headline,
-      subline: result.subline,
-      rows: result.rows,
-      url: window.location.href,
-      fileName
-    });
-    setNotice(t("share.downloadStarted"));
+    try {
+      downloadResultCard({
+        slug,
+        title,
+        shareLine,
+        brand,
+        headline: result.headline,
+        subline: result.subline,
+        rows,
+        url: window.location.href,
+        fileName
+      });
+      setNotice(t("share.downloadStarted"));
+    } catch {
+      setNotice(t("share.downloadFailed"));
+    }
   }
 
   return (
@@ -1436,28 +1472,20 @@ function ShareActions({
         {t("share.download")}
       </button>
       <p role="status" className="w-full text-sm font-bold text-ink empty:sr-only">{notice}</p>
-      {manualText && (
+      {manualCopy && (
         <textarea
+          key={manualCopy.id}
+          autoFocus
           aria-label={t("share.manualLabel")}
           readOnly
           rows={4}
-          value={manualText}
+          value={manualCopy.text}
           onFocus={(event) => event.currentTarget.select()}
           className="w-full rounded-xl border border-line p-3 text-sm text-ink"
         />
       )}
     </>
   );
-}
-
-function buildShareText(slug: CalculatorSlug, title: string, result: Pick<CalculatorResult, "headline" | "subline" | "rows">, url: string) {
-  const rows = result.rows
-    .slice(0, 5)
-    .map((row) => `${row.label}: ${row.value}`)
-    .join("\n");
-  const shareLine = buildShareLine(slug, title, result);
-
-  return [shareLine, `[계산의정석] ${title}`, result.subline, rows, url].filter(Boolean).join("\n");
 }
 
 function buildShareLine(slug: CalculatorSlug, title: string, result: Pick<CalculatorResult, "headline" | "subline" | "rows">) {
@@ -1482,6 +1510,7 @@ function downloadResultCard({
   slug,
   title,
   shareLine,
+  brand,
   headline,
   subline,
   rows,
@@ -1491,6 +1520,7 @@ function downloadResultCard({
   slug: CalculatorSlug;
   title: string;
   shareLine: string;
+  brand: string;
   headline: string;
   subline: string;
   rows: ResultRow[];
@@ -1506,7 +1536,7 @@ function downloadResultCard({
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
   const context = canvas.getContext("2d");
-  if (!context) return;
+  if (!context) throw new Error("Canvas rendering unavailable");
   context.scale(scale, scale);
 
   context.fillStyle = "#f7f9fb";
@@ -1516,7 +1546,7 @@ function downloadResultCard({
 
   context.fillStyle = "#02b585";
   context.font = "800 34px sans-serif";
-  context.fillText("계산의정석", 128, 150);
+  context.fillText(brand, 128, 150);
   context.fillStyle = "#ffffff";
   context.font = "800 58px sans-serif";
   wrapCanvasText(context, shareLine, 128, 218, width - 256, 66, 2);
@@ -1557,7 +1587,9 @@ function downloadResultCard({
 
   const link = document.createElement("a");
   link.download = fileName;
-  link.href = canvas.toDataURL("image/png");
+  const image = canvas.toDataURL("image/png");
+  if (!image.startsWith("data:image/png;base64,")) throw new Error("PNG export failed");
+  link.href = image;
   link.click();
 }
 
