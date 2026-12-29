@@ -56,6 +56,10 @@ type CalculatorQuickPreset = {
 };
 
 const CALCULATOR_QUICK_PRESETS: Partial<Record<CalculatorSlug, CalculatorQuickPreset[]>> = {
+  "monthly-home-cost": [
+    { label: "아파트 예시", values: { monthlyMortgage: 1500000, annualHoldingTax: 1200000, monthlyInsurance: 30000, monthlyMaintenance: 250000 } },
+    { label: "대출 없는 주택", values: { monthlyMortgage: 0, annualHoldingTax: 900000, monthlyInsurance: 25000, monthlyMaintenance: 180000 } }
+  ],
   "minimum-wage": [
     { label: "주 40시간 기본", values: { monthlyComparableWage: 2156880, weeklyHours: 40, weeklyPaidHolidayHours: 8, probationDiscount: 0 } },
     { label: "주 20시간", values: { monthlyComparableWage: 1100000, weeklyHours: 20, weeklyPaidHolidayHours: 4, probationDiscount: 0 } }

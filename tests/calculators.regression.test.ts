@@ -71,6 +71,25 @@ test("representative financial calculations preserve expected relationships", ()
   assert.match(result.headline, /25/);
 });
 
+test("Lineage Classic growth result reports model range position, not player percentile", () => {
+  const calculator = calculators.find((item) => item.slug === "lineage-classic-lucky-character");
+  assert.ok(calculator);
+  const result = calculator.calculate({
+    ...valuesFor(calculator, "default"),
+    characterClass: 1,
+    level: 2,
+    con: 10,
+    wis: 9,
+    currentHp: 31,
+    currentMp: 3
+  });
+
+  assert.equal(result.rows.find((row) => row.label === "HP 기대 범위 내 위치")?.value, "C급 · 50.0%");
+  assert.equal(result.rows.find((row) => row.label === "MP 기대 범위 내 위치")?.value, "S급 · 100.0%");
+  assert.doesNotMatch(`${result.headline} ${result.subline} ${result.rows.map((row) => row.value).join(" ")}`, /상위 약|상위 5%권/);
+  assert.match(calculator.faqs.find((faq) => faq.question.includes("전체 이용자"))?.answer || "", /실제 확률 분포/);
+});
+
 test("shared input normalization protects calculations from invalid values", () => {
   const calculator = calculators.find((item) => item.slug === "loan-interest");
   assert.ok(calculator);

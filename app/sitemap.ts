@@ -16,20 +16,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: SITE_URL
     },
     ...calculators.map((calculator) => ({
-      url: `${SITE_URL}/calculators/${calculator.slug}`
+      url: `${SITE_URL}/calculators/${calculator.slug}`,
+      ...(calculator.slug === "monthly-home-cost" ? { lastModified: new Date("2026-12-28T00:00:00+09:00") } : {})
     })),
     ...SEO_LOCALES.flatMap((locale) => [
       { url: `${SITE_URL}/${locale}` },
       { url: `${SITE_URL}/${locale}/calculators` },
       ...calculators.map((calculator) => ({
-        url: `${SITE_URL}/${locale}/calculators/${calculator.slug}`
+        url: `${SITE_URL}/${locale}/calculators/${calculator.slug}`,
+        ...(calculator.slug === "monthly-home-cost" ? { lastModified: new Date("2026-12-28T00:00:00+09:00") } : {})
       })),
       { url: `${SITE_URL}/${locale}/toolbox` },
       ...TOOLBOX_SLUGS.map((tool) => ({ url: `${SITE_URL}/${locale}/toolbox/${tool}` })),
       ...TOOLBOX_FEATURE_ROUTES.map(([tool, feature]) => ({ url: `${SITE_URL}/${locale}/toolbox/${tool}/${feature}` }))
     ]),
     ...blogPosts.map((post) => ({
-      url: `${SITE_URL}/blog/${post.slug}`
+      url: `${SITE_URL}/blog/${post.slug}`,
+      ...(post.updatedAt ? { lastModified: new Date(`${post.updatedAt}T00:00:00+09:00`) } : {})
     })),
     ...hubOrder.map((key) => ({
       url: `${SITE_URL}${hubContents[key].path}`

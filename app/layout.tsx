@@ -95,6 +95,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ko" suppressHydrationWarning>
       <head>
+        <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="계산의정석 블로그 RSS" />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="AI-readable site overview" />
         <meta name="google-adsense-account" content="ca-pub-5568924428249376" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }} />

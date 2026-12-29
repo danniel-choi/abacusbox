@@ -155,7 +155,14 @@ async function run() {
       `${siteUrl.replace(/\/$/, "")}/blog/loan-prepayment-before-refinance`,
       `${siteUrl.replace(/\/$/, "")}/resources/business-template`,
       `${siteUrl.replace(/\/$/, "")}/calculators/revenue-goal-planner`,
-      `${siteUrl.replace(/\/$/, "")}/business/widget-demo`
+      `${siteUrl.replace(/\/$/, "")}/business/widget-demo`,
+      `${siteUrl.replace(/\/$/, "")}/calculators/money-value-calculator`,
+      `${siteUrl.replace(/\/$/, "")}/calculators/earned-income-tax`,
+      `${siteUrl.replace(/\/$/, "")}/calculators/blox-fruits-calculator`,
+      `${siteUrl.replace(/\/$/, "")}/calculators/retirement-income-tax`,
+      `${siteUrl.replace(/\/$/, "")}/calculators/daily-intake`,
+      `${siteUrl.replace(/\/$/, "")}/calculators/absolute-magnitude-calculator`,
+      `${siteUrl.replace(/\/$/, "")}/calculators/silver-price-calculator`
     ];
     const inspectionResults = [];
     for (const inspectionUrl of inspectionTargets) {
@@ -189,6 +196,32 @@ async function run() {
       body: JSON.stringify({ dateRanges, dimensions: [{ name: "landingPagePlusQueryString" }], metrics: [{ name: "sessions" }, { name: "activeUsers" }, { name: "screenPageViews" }], limit: "200" })
     });
     const rows = (body.rows || []).map((row) => ({ landingPage: row.dimensionValues?.[0]?.value || "", sessions: Number(row.metricValues?.[0]?.value || 0), activeUsers: Number(row.metricValues?.[1]?.value || 0), screenPageViews: Number(row.metricValues?.[2]?.value || 0) })).sort((a, b) => b.sessions - a.sessions || b.screenPageViews - a.screenPageViews);
+    let sources = null;
+    let channels = null;
+    let channelLandings = null;
+    try {
+      const sourceBody = await request(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(propertyId)}:runReport`, token, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ dateRanges, dimensions: [{ name: "sessionSourceMedium" }], metrics: [{ name: "sessions" }, { name: "activeUsers" }], limit: "100" })
+      });
+      sources = (sourceBody.rows || []).map((row) => ({ sourceMedium: row.dimensionValues?.[0]?.value || "", sessions: Number(row.metricValues?.[0]?.value || 0), activeUsers: Number(row.metricValues?.[1]?.value || 0) })).sort((a, b) => b.sessions - a.sessions);
+
+      const channelBody = await request(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(propertyId)}:runReport`, token, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ dateRanges, dimensions: [{ name: "sessionDefaultChannelGroup" }], metrics: [{ name: "sessions" }, { name: "activeUsers" }], limit: "50" })
+      });
+      channels = (channelBody.rows || []).map((row) => ({ channel: row.dimensionValues?.[0]?.value || "", sessions: Number(row.metricValues?.[0]?.value || 0), activeUsers: Number(row.metricValues?.[1]?.value || 0) })).sort((a, b) => b.sessions - a.sessions);
+
+      const landingChannelBody = await request(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(propertyId)}:runReport`, token, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ dateRanges, dimensions: [{ name: "sessionDefaultChannelGroup" }, { name: "landingPagePlusQueryString" }], metrics: [{ name: "sessions" }, { name: "activeUsers" }], limit: "200" })
+      });
+      channelLandings = (landingChannelBody.rows || []).map((row) => ({ channel: row.dimensionValues?.[0]?.value || "", landingPage: row.dimensionValues?.[1]?.value || "", sessions: Number(row.metricValues?.[0]?.value || 0), activeUsers: Number(row.metricValues?.[1]?.value || 0) })).sort((a, b) => b.sessions - a.sessions);
+    } catch (error) {
+      sources = { status: "FAIL", reason: error.message };
+      channels = { status: "FAIL", reason: error.message };
+      channelLandings = { status: "FAIL", reason: error.message };
+    }
     const trackedEventNames = [
       "calculator_view",
       "calculator_start",
@@ -233,7 +266,7 @@ async function run() {
       events = { status: "FAIL", reason: error.message };
       eventPages = { status: "FAIL", reason: error.message };
     }
-    report.ga4 = { status: "PASS", ...summarize(rows, ["sessions", "activeUsers", "screenPageViews"]), events, eventPages };
+    report.ga4 = { status: "PASS", ...summarize(rows, ["sessions", "activeUsers", "screenPageViews"]), sources, channels, channelLandings, events, eventPages };
   } catch (error) { report.ga4 = { status: "FAIL", reason: error.message }; }
 
   try {

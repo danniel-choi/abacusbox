@@ -8,9 +8,30 @@ export type CalculatorSeoContent = {
   searchIntents: string[];
   sections: { title: string; body: string }[];
   internalLinks: { href: string; label: string; text: string }[];
+  sources?: { href: string; label: string; text: string }[];
 };
 
 export const calculatorSeoContent: Partial<Record<CalculatorSlug, CalculatorSeoContent>> = {
+  "monthly-home-cost": {
+    title: "월 주거비 계산기 | 대출·보유세·보험료·관리비 합산",
+    description: "월 대출 상환액과 관리비, 주택 보험료에 연간 보유세의 월 환산액을 더해 주택 보유에 필요한 월 비용을 항목별로 확인하세요.",
+    keywords: ["월 주거비 계산기", "주택 유지비 계산", "월 주택 보유 비용", "대출 관리비 보유세"],
+    searchIntents: [
+      "집을 구입하기 전 대출 상환액과 매달 드는 주거 비용을 함께 추정할 때",
+      "연간 재산세와 보유세를 월 예산으로 나누어 반영할 때",
+      "대출이 없는 주택의 관리비와 보험료를 포함한 고정 비용을 비교할 때"
+    ],
+    sections: [
+      { title: "연간 보유세를 월 예산에 나누어 반영합니다.", body: "연간 재산세·보유세 입력액을 12개월로 나누고 월 대출 상환액, 주택 보험료, 관리비와 합산합니다. 연간 세액은 재산세·보유세 계산기 결과나 실제 고지액을 참고해 입력할 수 있습니다." },
+      { title: "실제 고지액과 계약 조건을 입력하세요.", body: "대출 상환액은 선택한 상품의 월 납부액, 관리비와 보험료는 고지서나 견적을 기준으로 입력해야 비교에 도움이 됩니다. 기본값은 사용자의 실제 비용을 의미하지 않습니다." },
+      { title: "합계에 포함되지 않는 비용도 따로 살펴보세요.", body: "공과금, 수선비, 취득 비용, 변동 금리에 따른 상환액 변화는 합계에 포함되지 않습니다. 해당 비용은 별도 예산으로 검토해야 합니다." }
+    ],
+    internalLinks: [
+      { href: "/calculators/property-tax", label: "재산세·보유세 계산기", text: "주택 공시가격과 보유 주택 수로 연간 보유세를 추정합니다." },
+      { href: "/calculators/loan-interest", label: "대출 이자 계산기", text: "대출 원금과 금리, 상환방식으로 월 납부액을 계산합니다." },
+      { href: "/real-estate", label: "부동산 계산기 허브", text: "매수·보유·임대 단계별 부동산 계산기를 확인합니다." }
+    ]
+  },
   "revenue-goal-planner": {
     title: "월 수익 목표 플래너 | 광고·상품·B2B 매출 역산 계산기",
     description: "월 목표 수익을 광고·디지털 상품·B2B로 배분하고 필요한 페이지뷰, 상품 판매량, B2B 계약 수를 입력값으로 역산하세요.",
@@ -1075,14 +1096,17 @@ export const calculatorSeoContent: Partial<Record<CalculatorSlug, CalculatorSeoC
       {
         title: "등급은 서버와 패치에 따른 참고용 결과입니다.",
         body:
-          "S/A/B/C/F 등급은 입력값이 기대 성장 범위의 어느 위치에 있는지 보여주는 참고 판정입니다. 서버 설정, 패치, 표기 방식이 다르면 실제 게임 수치와 달라질 수 있으므로 캐릭터 비교와 성장 기록용으로 활용하세요."
+          "S/A/B/C/F는 이 계산기가 설정한 기대 HP·MP 범위 안의 위치 구간입니다. 전체 이용자 중 순위나 실제 확률 백분위가 아니며, 현재 공식 시스템과 다를 수 있는 참고 모형입니다."
       }
     ],
     internalLinks: [
       { href: "/calculators/lineage-classic-hunting-efficiency", label: "리니지 클래식 사냥 효율 계산기", text: "사냥터별 경험치·아데나·비용을 비교해 성장 계획을 세웁니다." },
-      { href: "/calculators/draw-probability", label: "뽑기 확률 계산기", text: "게임 확률과 기대값을 함께 확인합니다." },
-      { href: "/calculators/diablo3-gem-calculator", label: "디아블로3 보석 계산기", text: "보석 제작 재료와 비용을 계산합니다." },
+      { href: "/calculators/game-effective-health-calculator", label: "게임 유효 체력 계산기", text: "방어력·마법 저항을 반영한 생존 지표를 비교합니다." },
       { href: "/game", label: "게임 계산기 모음", text: "게임 확률, 제작, 수수료 계산기를 함께 확인합니다." }
+    ],
+    sources: [
+      { href: "https://probability.plaync.com/lineageclassic/index", label: "PLAYNC 리니지 클래식 확률 정보", text: "회상의 촛불 HP·MP 확률표와 최신 공시 내용을 확인합니다." },
+      { href: "https://lounge.plaync.com/feed/71927", label: "PLAYNC 개발실 스탯 시스템 Q&A", text: "현재 스탯 기준으로 능력치를 산정하는 공식 안내를 확인합니다." }
     ]
   },
   "lineage-classic-hunting-efficiency": {

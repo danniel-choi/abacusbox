@@ -1,5 +1,11 @@
 # 테스트 보고서
 
+## 2026-12-29
+
+성장 계획 1차 구현으로 큐레이션한 블로그 글 3개를 포함하는 정적 `/feed.xml` RSS를 추가했다. 공통 HTML head의 RSS alternate 링크와 블로그 페이지 피드 링크를 확인했다. `npm run build`에서 TypeScript 검사와 정적 페이지 생성이 통과했고 `out/feed.xml` 산출물에 3개 글의 본문·canonical URL이 포함됐다. `npm run lint` 통과.
+
+Search Console·GA4 읽기 전용 최신 집계를 수집하고 URL 검사 자동 표본을 20개로 확대했다. GA4 source/medium에서 `naver / organic` 299세션과 `m.search.naver.com / referral` 244세션을 확인했다. `www` 없는 퇴직금·실수령액·DSR 주소는 HTTP 301로 `www` 주소에 이동하며 퇴직금·실수령액·DSR·근로소득세 공개 canonical도 `www`를 가리킨다. 리니지 클래식 축캐 계산기에서 모델 내 위치를 사용자 백분위로 오해할 수 있는 문구를 수정하고 등급·출처 설명을 보강했다. 회귀 테스트 238개 통과, `npm run lint` 통과, `npm run build` 성공, SEO 검사 1,068 PASS·0 FAIL.
+
 ## 2026-12-22
 
 월 임금 100만·300만 원 입력으로 영어·일본어 판정과 한국어 결과의 수치 일치를 검증했다. Chrome에서 영·일 카드 및 복사 문구의 통화 표기를 확인했다. 운영용 빌드·자동 테스트 236개 통과.

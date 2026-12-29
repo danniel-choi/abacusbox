@@ -48,6 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       url: `${SITE_URL}/blog/${post.slug}`,
       publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt || post.publishedAt,
       authors: ["계산의정석"],
       tags: post.tags,
       images: [
@@ -88,7 +89,7 @@ export default async function BlogPostPage({ params }: Props) {
     headline: post.title,
     description: post.excerpt,
     datePublished: post.publishedAt,
-    dateModified: post.publishedAt,
+    dateModified: post.updatedAt || post.publishedAt,
     author: {
       "@type": "Organization",
       name: "계산의정석",
@@ -171,6 +172,21 @@ export default async function BlogPostPage({ params }: Props) {
             </div>
           ))}
         </div>
+
+        {post.references && post.references.length > 0 && (
+          <section className="mt-8 rounded-2xl border border-line bg-paper p-5" aria-labelledby="blog-references-title">
+            <h2 id="blog-references-title" className="text-sm font-extrabold text-ink">참고 자료</h2>
+            <ul className="mt-3 grid gap-2">
+              {post.references.map((reference) => (
+                <li key={reference.url}>
+                  <a href={reference.url} target="_blank" rel="noreferrer" className="text-sm font-bold text-brand underline underline-offset-4">
+                    {reference.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {linkedCalculator && (
           <div className="mt-8 rounded-[22px] border border-line bg-paper p-5">

@@ -98,7 +98,7 @@ export const hubContents: Record<HubKey, HubContent> = {
     eyebrow: "부동산 의사결정 허브",
     title: "집을 사고·팔고·보유할 때 필요한 부동산 계산기",
     description: "매수·매도·보유·대출·전월세 단계별로 필요한 세금, 자금, 대출, 임대 비용 계산기를 한곳에서 비교하세요.",
-    featuredSlugs: ["real-estate-acquisition-tax", "capital-gains-tax", "property-tax", "loan-dsr", "jeonse-vs-monthly-rent", "real-estate-brokerage-fee"],
+    featuredSlugs: ["real-estate-acquisition-tax", "capital-gains-tax", "property-tax", "monthly-home-cost", "loan-dsr", "jeonse-vs-monthly-rent", "real-estate-brokerage-fee"],
     blogSlugs: ["loan-interest-scenario-20261108-01", "dsr-ltv-practical-difference", "loan-prepayment-before-refinance", "property-tax-holding-cost-guide"],
     sections: [
       {

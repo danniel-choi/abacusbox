@@ -35,7 +35,7 @@ export default function BlogPage() {
             <p className="text-sm font-extrabold text-brand">계산기와 함께 보는 가이드</p>
             <h2 id="featured-blog-links" className="mt-1 text-xl font-extrabold text-ink">최근 계산·금융 가이드</h2>
           </div>
-          <span className="text-xs font-semibold text-slate-500">주요 글 바로가기</span>
+          <Link href="/feed.xml" className="text-xs font-bold text-brand underline underline-offset-4">RSS 피드</Link>
         </div>
         <nav className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="주요 블로그 글">
           {fallbackItems.slice(0, 6).map((item) => (

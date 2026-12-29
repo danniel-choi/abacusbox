@@ -1,6 +1,6 @@
 # AI 사이트 감사 보고서
 
-- 생성 시각: 2026-12-07T09:39:27.070Z
+- 생성 시각: 2026-12-29 (공개 응답 재확인)
 - 감사 방식: 로컬 소스·빌드 산출물 기반 읽기 전용 점검
 - 외부 URL: https://www.abacusbox.com 응답 점검 포함
 - Google 데이터: Search Console·GA4 읽기 전용 스냅샷은 별도 수집하며, AdSense 수익·RPM은 OAuth 인증 전까지 미확인
@@ -28,10 +28,11 @@
 
 | 상태 | 항목 | 결과 |
 | --- | --- | --- |
-| PASS | 홈페이지 응답 | 200 https://www.abacusbox.com/ |
-| PASS | robots.txt 응답 | 200 https://www.abacusbox.com/robots.txt |
-| PASS | sitemap.xml 응답 | 200 https://www.abacusbox.com/sitemap.xml |
-| PASS | 레거시 도메인 301 이전 | 301 https://www.abacusbox.com/calculators/net-salary?utm_source=legacy-check |
+| PASS | 홈페이지 응답 | HTTP 200 https://www.abacusbox.com/ |
+| PASS | robots.txt 응답 | HTTP 200 https://www.abacusbox.com/robots.txt |
+| PASS | sitemap.xml 응답 | HTTP 200 https://www.abacusbox.com/sitemap.xml |
+| PASS | 레거시 호스트 canonical 경로 | https://abacusbox.com/calculators/net-salary 는 www 주소로 이동해 최종 HTTP 200 |
+| MANUAL | 신규 RSS 피드 | /feed.xml 은 이번 배포에 포함 예정이며 배포 후 HTTP 200 확인 필요 |
 
 ## AI 에이전트 다음 작업 후보
 

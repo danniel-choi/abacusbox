@@ -261,6 +261,18 @@ export default async function CalculatorPage({ params }: Props) {
             <span className="text-sm text-slate-600">객관식 3문항 · 단답형 2문항</span>
           </Link>
         )}
+        {calculator.slug === "property-tax" && (
+          <Link href="/calculators/monthly-home-cost" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-brand/30 bg-white px-5 py-4 font-bold text-ink">
+            <span>월 주거비 계산기로 보유세와 주택 유지비 합산하기 →</span>
+            <span className="text-sm text-slate-600">대출 상환액 · 보험료 · 관리비</span>
+          </Link>
+        )}
+        {calculator.slug === "monthly-home-cost" && (
+          <Link href="/calculators/property-tax" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-brand/30 bg-white px-5 py-4 font-bold text-ink">
+            <span>연간 보유세 추정이 필요하신가요? →</span>
+            <span className="text-sm text-slate-600">재산세·보유세 계산기</span>
+          </Link>
+        )}
         <Suspense fallback={<div className="rounded-[20px] border border-line bg-white p-6 shadow-panel"><LocalizedCalculatorCopy id="loading" /></div>}>
           <CalculatorClient slug={calculator.slug} />
         </Suspense>
@@ -347,6 +359,19 @@ export default async function CalculatorPage({ params }: Props) {
                 </Link>
               ))}
             </div>
+            {seoContent.sources && seoContent.sources.length > 0 && (
+              <div className="mt-6 rounded-2xl border border-line bg-white p-5">
+                <h3 className="text-sm font-extrabold text-ink">공식 참고 자료</h3>
+                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {seoContent.sources.map((source) => (
+                    <li key={source.href}>
+                      <a href={source.href} target="_blank" rel="noreferrer" className="text-sm font-extrabold text-brand underline underline-offset-4">{source.label}</a>
+                      <p className="mt-1 text-xs font-medium leading-5 text-slate-600">{source.text}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </section>
         )}
 
