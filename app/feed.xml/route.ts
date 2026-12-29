@@ -1,4 +1,5 @@
 import { blogPosts } from "@/lib/content";
+import { getCalculator } from "@/lib/calculators";
 import { SITE_URL } from "@/lib/constants";
 
 export const dynamic = "force-static";
@@ -34,7 +35,15 @@ export function GET() {
 
   const items = posts.map((post) => {
     const url = `${SITE_URL}/blog/${post.slug}`;
-    const htmlContent = post.content.map((paragraph) => `<p>${escapeXml(paragraph)}</p>`).join("\n");
+    const linkedCalculator = post.calculatorSlug ? getCalculator(post.calculatorSlug) : undefined;
+    const paragraphs = post.content.map((paragraph) => `<p>${escapeXml(paragraph)}</p>`).join("\n");
+    const calculatorLink = linkedCalculator
+      ? `<p><a href="${escapeXml(`${SITE_URL}/calculators/${linkedCalculator.slug}`)}">${escapeXml(linkedCalculator.title)} 바로가기</a></p>`
+      : "";
+    const references = post.references?.length
+      ? `<section><h2>참고 자료</h2><ul>${post.references.map((reference) => `<li><a href="${escapeXml(reference.url)}">${escapeXml(reference.label)}</a></li>`).join("")}</ul></section>`
+      : "";
+    const htmlContent = `${paragraphs}${calculatorLink}${references}`;
 
     return `
       <item>

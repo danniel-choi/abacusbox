@@ -1,5 +1,9 @@
 # 테스트 보고서
 
+## 2026-12-30
+
+네이버 RSS 제출 가이드에 맞춰 3개 선택 글의 전체 본문 문단과 계산기·공식 참고 자료 링크를 `/feed.xml`의 `content:encoded`에 포함했다. `tests/feed.test.ts`가 각 글의 본문과 연결 링크 포함 여부를 검사한다. RSS 전용 테스트와 전체 계산기 테스트 239개가 통과했고 lint 및 프로덕션 빌드가 통과했다. 정적 RSS 산출물은 XML 파싱 성공, 항목 3개, 전체 본문 3개, 출처가 있는 항목 3개, www 도메인 링크만 포함했다.
+
 ## 2026-12-29
 
 성장 계획 1차 구현으로 큐레이션한 블로그 글 3개를 포함하는 정적 `/feed.xml` RSS를 추가했다. 공통 HTML head의 RSS alternate 링크와 블로그 페이지 피드 링크를 확인했다. `npm run build`에서 TypeScript 검사와 정적 페이지 생성이 통과했고 `out/feed.xml` 산출물에 3개 글의 본문·canonical URL이 포함됐다. `npm run lint` 통과.
