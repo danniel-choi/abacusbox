@@ -6,6 +6,8 @@
 
 Search Console·GA4 읽기 전용 최신 집계를 수집하고 URL 검사 자동 표본을 20개로 확대했다. GA4 source/medium에서 `naver / organic` 299세션과 `m.search.naver.com / referral` 244세션을 확인했다. `www` 없는 퇴직금·실수령액·DSR 주소는 HTTP 301로 `www` 주소에 이동하며 퇴직금·실수령액·DSR·근로소득세 공개 canonical도 `www`를 가리킨다. 리니지 클래식 축캐 계산기에서 모델 내 위치를 사용자 백분위로 오해할 수 있는 문구를 수정하고 등급·출처 설명을 보강했다. 회귀 테스트 238개 통과, `npm run lint` 통과, `npm run build` 성공, SEO 검사 1,068 PASS·0 FAIL.
 
+커밋 `bcebb44`의 GitHub Actions 품질 게이트, Cloudflare Pages 배포, sitemap 제출, 스케줄러 Worker 배포가 모두 성공했다. 배포 뒤 `/feed.xml`은 HTTP 200·`application/xml`을 반환했고 RSS XML 3개 항목과 www 링크를 파싱했다. 12:06 UTC URL 검사에서 표본의 미발견 9개는 sitemap에 포함되어 있고, 운영 URL 10개 직접 확인 결과 모두 HTTP 200이었다. 이 확인은 색인을 보장하지 않으며 다음 Google 크롤링 후 상태 비교가 남는다.
+
 ## 2026-12-22
 
 월 임금 100만·300만 원 입력으로 영어·일본어 판정과 한국어 결과의 수치 일치를 검증했다. Chrome에서 영·일 카드 및 복사 문구의 통화 표기를 확인했다. 운영용 빌드·자동 테스트 236개 통과.

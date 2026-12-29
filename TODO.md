@@ -1,16 +1,17 @@
 # AbacusBox TODO
 
-- [ ] Search Console 서비스 계정을 Owner로 변경한 뒤 sitemap 제출
+- [x] Search Console 서비스 계정 Owner 확인 및 sitemap 제출 자동화
 - [ ] 서비스 계정 키 교체 및 GitHub/Cloudflare Secret 갱신
 - [x] calculator registry 기반 전체 정적 사이트맵 URL inventory 자동 생성
 - [ ] 핵심 계산기 모바일·접근성 회귀 테스트 추가
 - [ ] AdSense OAuth 연결 후 실제 RPM·수익 측정
-- [ ] 미색인 핵심 URL 재검사 결과 기록
+- [x] 미색인 핵심 URL 20개 재검사 결과 기록 (다음 Google 크롤링 후 재검사는 대기)
 - [ ] Core Web Vitals 실측 및 개선 전후 기록
 - [x] Search Console·GA4 2026-12-01~28 기준선 수집 및 20개 URL 색인 검사
 - [x] 큐레이션 RSS 피드 `/feed.xml` 생성·빌드 검증
 - [x] GA4 세션 상위 리니지 클래식 계산기의 오해 소지가 있는 백분위 문구 수정
 - [ ] 네이버 서치어드바이저 검색 노출·클릭 리포트 확인 후 페이지 우선순위 보정
-- [ ] 배포 후 `/feed.xml` 200 응답 및 RSS 파서 호환성 확인
-- [ ] Google URL 검사 표본에서 미발견·크롤링 후 미색인 URL을 다시 확인하고 색인 제외 사유별 조치
+- [x] 배포 후 `/feed.xml` 200 응답과 RSS XML 파싱 확인
+- [x] Google URL 검사 표본에서 미발견 URL sitemap·HTTP 응답 및 canonical 신호 확인
+- [ ] 다음 Google 크롤링 후 미발견·크롤링 후 미색인 URL 상태 재검사
 

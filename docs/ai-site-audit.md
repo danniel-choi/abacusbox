@@ -4,7 +4,7 @@
 - 감사 방식: 로컬 소스·빌드 산출물 기반 읽기 전용 점검
 - 외부 URL: https://www.abacusbox.com 응답 점검 포함
 - Google 데이터: Search Console·GA4 읽기 전용 스냅샷은 별도 수집하며, AdSense 수익·RPM은 OAuth 인증 전까지 미확인
-- 결과: 13 PASS / 0 FAIL / 0 MANUAL
+- 결과: 18 PASS / 0 FAIL / 0 MANUAL
 
 ## 점검 결과
 
@@ -32,7 +32,7 @@
 | PASS | robots.txt 응답 | HTTP 200 https://www.abacusbox.com/robots.txt |
 | PASS | sitemap.xml 응답 | HTTP 200 https://www.abacusbox.com/sitemap.xml |
 | PASS | 레거시 호스트 canonical 경로 | https://abacusbox.com/calculators/net-salary 는 www 주소로 이동해 최종 HTTP 200 |
-| MANUAL | 신규 RSS 피드 | /feed.xml 은 이번 배포에 포함 예정이며 배포 후 HTTP 200 확인 필요 |
+| PASS | 신규 RSS 피드 | HTTP 200, application/xml, 큐레이션 항목 3개 XML 파싱 성공 |
 
 ## AI 에이전트 다음 작업 후보
 

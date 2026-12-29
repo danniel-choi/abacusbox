@@ -12,9 +12,10 @@
 ## 외부 관측
 
 - 최신 Search Console 스냅샷(2026-12-01~12-28): 클릭 3, 노출 29. 페이지 기준 응답은 홈페이지 1개.
-- 2026-12-29 sitemap 리포트: 12월 28일 제출·다운로드, 오류 0·경고 0.
+- 2026-12-29 sitemap 리포트: 12월 29일 11:28 UTC 제출·다운로드, 오류 0·경고 0. 배포 workflow의 sitemap 제출도 성공했다.
 - URL 검사 표본 20개: 색인 1, 크롤링 후 미색인 5, Google 선택 canonical 불일치 3, Google 미발견 9, 적절한 canonical 대체 2.
-- 퇴직금·실수령액·DSR 계산기는 Search Console의 저장 상태에서 Google이 apex URL을 선택했다. 2026-12-29 공개 응답에서 apex 경로는 www로 HTTP 301 이동했다. 퇴직금·실수령액·DSR·근로소득세 4개 페이지의 live HTML canonical도 www 주소다. 코드 변경 대신 Google 재수집 후 다시 검사한다.
+- 퇴직금·실수령액·DSR은 Search Console이 Google canonical을 apex로 기록했지만 user canonical은 www로 기록했다. 2026-12-29 재검사에서 apex 응답은 www로 HTTP 301이며 세 페이지의 live HTML canonical도 www다. 근로소득세 페이지도 API 검사 데이터의 user canonical은 apex였지만 live HTML은 www canonical이다. 현시점 코드·운영 신호는 정합하므로 방향을 바꾸지 않고 Google의 다음 크롤링 후 재검사한다.
+- Search Console 미발견 표본 9개는 모두 현재 sitemap에 포함되어 있고 공개 응답이 HTTP 200이다. sitemap은 검사 당일 Google에 제출·다운로드됐다. 미발견은 robots 차단이나 HTTP 오류로 설명되지 않으며, sitemap 제출 직후의 Google 탐색 지연 가능성을 남긴다.
 - GA4(2026-12-01~12-28): 세션 657, 활성 사용자 570, 페이지 조회 3,371. 리니지 클래식 축캐 계산기가 랜딩 세션 349, 계산 시작 이벤트 242, 완료 이벤트 187로 가장 큰 유입·사용 페이지였다. 이벤트 카운트는 사용자 전환율이 아니다.
 - GA4 출처/매체: `naver / organic` 299세션, `m.search.naver.com / referral` 244세션, `bing / organic` 36세션, `google / organic` 24세션. Naver 문자열을 포함한 두 source/medium은 543세션(약 83%)이다. 모바일 Naver 검색 referrer 세부 분류는 Search Advisor와 대조해야 한다.
 - GSC 클릭 3과 GA4 Google organic 세션 24는 지표 정의와 수집 경로가 다르므로, 차이를 검색 실적으로 합산하지 않고 측정 검증 대상으로 기록한다. `m.blog.naver.com / referral`은 1세션.
@@ -25,7 +26,7 @@
 ## 우선순위
 
 1. 배포 후 퇴직금·실수령액·DSR·근로소득세·리니지 클래식 핵심 URL을 다시 검사하고 Google 선택 canonical 변화를 확인
-2. 미발견 9개 URL의 현재 sitemap 포함·HTML 내부 링크·실제 응답을 확인하고 중요도 순으로 재검사
+2. 확인 완료: 미발견 9개 URL이 sitemap에 있고 200 응답이다. Google 재탐색 후 발견·크롤링 상태를 다음 스냅샷에서 확인
 3. 크롤링 후 미색인된 최저임금·BMI·리니지 클래식 페이지의 고유 가치와 공식 근거를 추가 검토
 4. Search Console의 페이지별 노출·클릭과 GA4 랜딩·계산 완료를 매주 같은 기간으로 비교
 5. 네이버 서치어드바이저 소유 확인·RSS 제출 후 네이버 수집·노출 리포트를 GA4 Naver source/medium과 대조
