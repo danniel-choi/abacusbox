@@ -44,3 +44,9 @@
 - `/feed.xml`의 각 선택 항목에 전체 본문 문단, 관련 계산기 링크와 참고 자료 링크를 넣었다. 빌드 결과는 3개 항목, 전체 본문 3개, www 도메인 링크, XML 파싱 성공으로 확인했다.
 - 운영 계정에서 피드를 실제 제출하고 수집 리포트를 확인하는 단계는 아직 수행하지 못했다. 제출과 검색 노출은 같은 결과가 아니다.
 
+## 2026-12-30 IndexNow 준비
+
+- 네이버 Search Advisor 수집요청 API 문서는 사이트 소유 확인과 별도로 제휴 신청 및 Search Advisor에서 발급된 accessToken을 요구한다. 현재 로컬 환경에는 Naver 관련 token variable이 없어 이 API를 호출하지 않는다.
+- 네이버는 IndexNow 참여 검색엔진으로 등록돼 있으며, IndexNow는 별도 key 파일로 host 소유를 증명한 뒤 변경 URL을 알릴 수 있다. 공개 key 파일과 `npm run ai:indexnow-submit -- <URL>` 제출 도구를 구현했다. 스크립트는 canonical 호스트·HTTP 200·key 파일을 확인하고 `AI_ALLOW_EXTERNAL_WRITE=1`이 있을 때만 네이버 endpoint에 요청한다.
+- IndexNow HTTP 200/202는 접수 응답이며 색인 완료가 아니다. 의미 있게 변경된 URL만 제출한다. 이번 배포에 피드 URL을 제출한 뒤 HTTP 응답을 기록한다.
+

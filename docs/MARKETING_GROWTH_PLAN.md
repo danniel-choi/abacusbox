@@ -13,6 +13,7 @@
 - [x] 2026-12-29: Search Console·GA4 읽기 전용 스냅샷과 20개 URL 검사 표본을 확보했다. 결과는 아래 최신 기준선에 기록했다.
 - [x] 배포 후 2026-12-29 12:06 UTC에 URL 표본을 재검사했다. 미발견 URL 9개는 모두 sitemap에 포함되고 운영 HTTP 200이며, robots 차단·fetch 실패는 없었다.
 - [x] canonical 표본 4개 운영 HTML을 재확인했다. 퇴직금·실수령액·DSR apex 요청은 www로 301되고, 네 페이지의 현재 canonical은 www다.
+- [x] 네이버 제휴 수집요청 API가 제휴 계정 전용임을 확인했다. 일반 사이트 소유자가 사용할 수 있는 IndexNow 공개 키와 네이버 endpoint 제출 도구를 구현하고, 기존 변경 URL만 제출하도록 명시적 외부쓰기 가드를 추가했다.
 - [x] 2026-12-29: 최근 GA4 세션이 집중된 리니지 클래식 계산기의 모델 위치를 실제 이용자 백분위처럼 읽을 수 있는 결과 문구를 바로잡고 공식 안내 링크를 추가했다.
 - [ ] 다음: Google의 다음 크롤링 이후 같은 URL 표본을 비교하고, 네이버 서치어드바이저 노출·클릭 리포트와 GA4 Naver source/medium을 대조한다.
 
@@ -151,3 +152,5 @@ Google의 2026 한국 검색 트렌드에는 `연금`, `고유가 피해 지원�
 - [네이버 노출·클릭 리포트](https://searchadvisor.naver.com/guide/report-expose-ctr) — 네이버 검색 성과 측정
 - [네이버 RSS 및 사이트맵 제출](https://searchadvisor.naver.com/guide/request-feed) — RSS 항목·도메인·본문 전체 등 제출 요구 사항
 - [네이버 robots.txt 설정](https://searchadvisor.naver.com/guide/seo-basic-robots) — 로봇 규칙과 sitemap 안내
+- [네이버 수집요청 API](https://searchadvisor.naver.com/guide/crawl-request-api) — 소유 확인 외에 제휴와 accessToken이 필요한 URL 제출 API
+- [네이버 IndexNow FAQ](https://searchadvisor.naver.com/guide/indexnow-faq) 및 [IndexNow 프로토콜 문서](https://www.indexnow.org/documentation) — 참여 검색엔진, key 검증, URL 접수 응답과 한계
