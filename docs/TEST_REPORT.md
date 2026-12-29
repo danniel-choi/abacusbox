@@ -2,7 +2,7 @@
 
 ## 2026-12-30
 
-네이버 RSS 제출 가이드에 맞춰 3개 선택 글의 전체 본문 문단과 계산기·공식 참고 자료 링크를 `/feed.xml`의 `content:encoded`에 포함했다. `tests/feed.test.ts`가 각 글의 본문과 연결 링크 포함 여부를 검사한다. 공개 IndexNow key 파일 검사와 외부 쓰기 보호를 추가했고, 전체 테스트 240개 통과·lint 통과·프로덕션 빌드 성공을 확인했다. 정적 RSS 산출물은 XML 파싱 성공, 항목 3개, 전체 본문 3개, 출처가 있는 항목 3개, www 도메인 링크만 포함했다. `473ac28` 배포 workflow와 sitemap 제출이 성공했고 배포 후 `/feed.xml`도 HTTP 200·application/xml로 응답하며 3개 본문과 참고 자료를 파싱했다. IndexNow 접수는 key 배포 전이라 아직 보내지 않았다.
+네이버 RSS 제출 가이드에 맞춰 3개 선택 글의 전체 본문 문단과 계산기·공식 참고 자료 링크를 `/feed.xml`의 `content:encoded`에 포함했다. `tests/feed.test.ts`와 `tests/indexnow-key.test.ts`가 본문·링크 및 공개 key 형식을 검사한다. 전체 테스트 240개 통과·lint 통과·프로덕션 빌드 성공을 확인했다. 정적 RSS 산출물은 XML 파싱 성공, 항목 3개, 전체 본문 3개, 출처가 있는 항목 3개, www 도메인 링크만 포함했다. `9502e7f` 품질 게이트, Pages·Worker 배포, sitemap 제출이 성공했다. 운영 key 파일은 HTTP 200으로 로컬 key와 일치했고, `/feed.xml` IndexNow 요청은 HTTP 200으로 접수됐다. 접수 응답은 실제 색인 생성과 구분한다.
 
 ## 2026-12-29
 

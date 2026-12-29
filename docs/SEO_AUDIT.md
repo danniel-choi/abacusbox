@@ -48,5 +48,5 @@
 
 - 네이버 Search Advisor 수집요청 API 문서는 사이트 소유 확인과 별도로 제휴 신청 및 Search Advisor에서 발급된 accessToken을 요구한다. 현재 로컬 환경에는 Naver 관련 token variable이 없어 이 API를 호출하지 않는다.
 - 네이버는 IndexNow 참여 검색엔진으로 등록돼 있으며, IndexNow는 별도 key 파일로 host 소유를 증명한 뒤 변경 URL을 알릴 수 있다. 공개 key 파일과 `npm run ai:indexnow-submit -- <URL>` 제출 도구를 구현했다. 스크립트는 canonical 호스트·HTTP 200·key 파일을 확인하고 `AI_ALLOW_EXTERNAL_WRITE=1`이 있을 때만 네이버 endpoint에 요청한다.
-- IndexNow HTTP 200/202는 접수 응답이며 색인 완료가 아니다. 의미 있게 변경된 URL만 제출한다. 이번 배포에 피드 URL을 제출한 뒤 HTTP 응답을 기록한다.
+- IndexNow HTTP 200/202는 접수 응답이며 색인 완료가 아니다. 의미 있게 변경된 URL만 제출한다. 운영 key 파일을 HTTP 200으로 확인하고 변경된 `/feed.xml` 제출도 HTTP 200으로 접수됐다. Search Advisor의 실제 크롤링·색인 리포트는 계정 UI에서 이어서 확인해야 한다.
 

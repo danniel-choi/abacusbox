@@ -16,6 +16,7 @@
 - [x] Google URL 검사 표본에서 미발견 URL sitemap·HTTP 응답 및 canonical 신호 확인
 - [ ] 네이버 서치어드바이저에서 소유 확인된 도메인에 `/feed.xml`을 제출하고 수집 리포트 기록
 - [x] 공개 IndexNow key와 명시적 외부쓰기 제출 도구 추가
-- [ ] key 배포 검증 후 변경된 `/feed.xml`만 네이버 IndexNow에 제출하고 접수 응답 기록
+- [x] key 배포 검증 후 변경된 `/feed.xml`을 네이버 IndexNow에 제출 (HTTP 200 접수)
+- [ ] Search Advisor 리포트에서 RSS/IndexNow 이후 실제 크롤링·색인 상태 기록
 - [ ] 다음 Google 크롤링 후 미발견·크롤링 후 미색인 URL 상태 재검사
 
