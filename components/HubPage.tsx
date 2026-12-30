@@ -13,6 +13,7 @@ import type { HubContent } from "@/lib/hub-content";
 import { getLocalizedHubContent } from "@/lib/hub-i18n";
 import { SITE_URL } from "@/lib/constants";
 import { getFeaturedFortuneYear } from "@/lib/fortune-year";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 
 export function HubPage({ hub }: { hub: HubContent }) {
   const { locale, t } = useLanguage();
@@ -98,20 +99,59 @@ export function HubPage({ hub }: { hub: HubContent }) {
               <p className="mt-4 max-w-xl text-sm font-medium leading-7 text-white/80 sm:text-base">
                 생년월일을 입력해 분야별 신년운세를 보거나, 12개월 토정비결 흐름을 확인해 보세요. 결과는 한 해 계획을 돌아보는 재미·참고용 콘텐츠입니다.
               </p>
+              <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-white/85" aria-label="이용 안내">
+                <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5">무료 이용</span>
+                <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5">회원가입 없이</span>
+                <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5">양력·음력 선택</span>
+              </div>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/calculators/new-year-fortune" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#e85d3f] px-5 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-[#d64e32] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                <Link href="/calculators/new-year-fortune" onClick={() => trackSajuFortuneChoice("new-year-fortune", "hero_primary")} className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#e85d3f] px-5 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-[#d64e32] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                   {getFeaturedFortuneYear()} 신년운세 무료로 보기 <span aria-hidden="true" className="ml-2">→</span>
                 </Link>
-                <Link href="/calculators/tojeong-bigyeol" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/55 bg-white/10 px-5 py-3 text-sm font-extrabold text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                <Link href="/calculators/tojeong-bigyeol" onClick={() => trackSajuFortuneChoice("tojeong-bigyeol", "hero_secondary")} className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/55 bg-white/10 px-5 py-3 text-sm font-extrabold text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                   {getFeaturedFortuneYear()} 토정비결 확인하기
                 </Link>
               </div>
             </div>
           </div>
-          <div className="grid gap-3 border-t border-white/10 bg-[#171a20] p-4 sm:grid-cols-3 sm:p-5">
-            <SeasonalFortuneLink href="/calculators/samjae-calculator" title="삼재 확인" text="확인 연도를 고르고 입력 조건을 살펴보세요." />
-            <SeasonalFortuneLink href="/calculators/korean-zodiac" title="내 띠 계산" text="양력·음력 생년월일 기준을 확인하세요." />
-            <SeasonalFortuneLink href="/calculators/yearly-fortune-keyword" title="올해 운세 키워드" text="간단한 키워드와 분야별 흐름을 살펴보세요." />
+          <div className="border-t border-white/10 bg-[#171a20] p-4 sm:p-6">
+            <p className="text-xs font-extrabold tracking-wide text-[#f2c98e]">PICK YOUR READING</p>
+            <h3 className="mt-1.5 text-lg font-extrabold text-white sm:text-xl">어떤 운세가 가장 궁금하세요?</h3>
+            <div className="mt-4 grid gap-3 md:grid-cols-3">
+              <SeasonalFortuneChoice
+                href="/calculators/new-year-fortune"
+                slug="new-year-fortune"
+                source="choice_overall"
+                eyebrow="한 해 전체 흐름"
+                title={`${getFeaturedFortuneYear()} 신년운세`}
+                text="종합 흐름과 금전·일·관계 키워드를 한 번에 살펴보세요."
+                action="분야별 운세 보기"
+                featured
+              />
+              <SeasonalFortuneChoice
+                href="/calculators/tojeong-bigyeol"
+                slug="tojeong-bigyeol"
+                source="choice_monthly"
+                eyebrow="1월부터 12월까지"
+                title={`${getFeaturedFortuneYear()} 토정비결`}
+                text="월별 흐름과 상대적으로 좋은 달, 점검할 달을 확인하세요."
+                action="월별 흐름 보기"
+              />
+              <SeasonalFortuneChoice
+                href="/calculators/samjae-calculator"
+                slug="samjae-calculator"
+                source="choice_samjae"
+                eyebrow="띠와 확인 연도 선택"
+                title="삼재·띠 확인"
+                text="출생 연도와 조회 연도를 넣어 해당 연도의 삼재 여부를 살펴보세요."
+                action="내 조건 확인하기"
+              />
+            </div>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-3 text-xs font-bold text-white/65">
+              <Link href="/calculators/korean-zodiac" onClick={() => trackSajuFortuneChoice("korean-zodiac", "quick_link")} className="transition hover:text-white">내 띠 계산 →</Link>
+              <Link href="/calculators/yearly-fortune-keyword" onClick={() => trackSajuFortuneChoice("yearly-fortune-keyword", "quick_link")} className="transition hover:text-white">올해 운세 키워드 →</Link>
+              <span>양력·음력 생년월일 기준을 확인하세요.</span>
+            </div>
           </div>
           <p className="bg-[#171a20] px-5 pb-5 text-xs font-medium leading-5 text-white/60 sm:px-6">
             {getFeaturedFortuneYear() === 2027 ? "2027년 설날(음력 1월 1일)은 2월 7일입니다." : `${getFeaturedFortuneYear()}년 설날 날짜는 한국천문연구원 달력자료에서 확인하세요.`} 양력·음력 생일 기준을 확인하고 원하는 조회 연도를 선택하세요. <a href={getFeaturedFortuneYear() === 2027 ? "https://www.kasa.go.kr/bbs/BBSMSTR_000000000018/B000000003234Li6nD2.do" : `https://astro.kasi.re.kr/life/post/calendardata?year=${getFeaturedFortuneYear()}`} target="_blank" rel="noreferrer" className="font-bold text-[#f2c98e] underline underline-offset-2">{getFeaturedFortuneYear() === 2027 ? "우주항공청 2027년 월력요항" : `한국천문연구원 ${getFeaturedFortuneYear()}년 달력자료`} ↗</a> 운세는 미래를 보장하지 않는 참고 콘텐츠입니다.
@@ -231,11 +271,42 @@ export function HubPage({ hub }: { hub: HubContent }) {
   );
 }
 
-function SeasonalFortuneLink({ href, title, text }: { href: string; title: string; text: string }) {
+function trackSajuFortuneChoice(calculatorSlug: string, source: string) {
+  trackAnalyticsEvent("related_calculator_click", {
+    calculator_slug: calculatorSlug,
+    source: `saju_fortune_${source}`
+  });
+}
+
+function SeasonalFortuneChoice({
+  href,
+  slug,
+  source,
+  eyebrow,
+  title,
+  text,
+  action,
+  featured = false
+}: {
+  href: string;
+  slug: string;
+  source: string;
+  eyebrow: string;
+  title: string;
+  text: string;
+  action: string;
+  featured?: boolean;
+}) {
   return (
-    <Link href={href} className="group rounded-2xl border border-white/12 bg-white/5 p-4 transition hover:border-[#f2c98e]/60 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-      <h3 className="text-sm font-extrabold text-white">{title}<span aria-hidden="true" className="ml-2 text-[#f2c98e] transition group-hover:translate-x-0.5">→</span></h3>
-      <p className="mt-1.5 text-xs font-medium leading-5 text-white/65">{text}</p>
+    <Link
+      href={href}
+      onClick={() => trackSajuFortuneChoice(slug, source)}
+      className={`group flex min-h-40 flex-col rounded-2xl border p-4 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:p-5 ${featured ? "border-[#f2c98e]/55 bg-[#f2c98e]/10 hover:bg-[#f2c98e]/15" : "border-white/12 bg-white/5 hover:border-[#f2c98e]/60 hover:bg-white/10"}`}
+    >
+      <p className="text-[11px] font-extrabold tracking-wide text-[#f2c98e]">{eyebrow}</p>
+      <h4 className="mt-2 text-base font-extrabold text-white sm:text-lg">{title}</h4>
+      <p className="mt-2 text-xs font-medium leading-5 text-white/70 sm:text-sm">{text}</p>
+      <span className="mt-auto inline-flex items-center pt-4 text-xs font-extrabold text-white sm:text-sm">{action}<span aria-hidden="true" className="ml-2 text-[#f2c98e] transition group-hover:translate-x-1">→</span></span>
     </Link>
   );
 }
