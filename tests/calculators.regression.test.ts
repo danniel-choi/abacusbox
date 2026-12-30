@@ -127,3 +127,18 @@ test("minimum wage translations preserve amounts and both assessment outcomes", 
     }
   }
 });
+
+test("minimum wage calculator applies the selected year's official rate and 209-hour monthly basis", () => {
+  const calculator = calculators.find(item => item.slug === "minimum-wage")!;
+  const defaults = valuesFor(calculator, "default");
+  const result2026 = calculator.calculate({ ...defaults, applicableYear: 2026, monthlyComparableWage: 2156880 });
+  const result2027 = calculator.calculate({ ...defaults, applicableYear: 2027, monthlyComparableWage: 2236300 });
+  assert.equal(result2026.rows.find(row => row.label === "적용 기준 시급")?.value, "10,320원");
+  assert.equal(result2027.rows.find(row => row.label === "적용 기준 시급")?.value, "10,700원");
+  for (const result of [result2026, result2027]) {
+    assert.equal(result.rows.find(row => row.label === "월 유급시간")?.value, "209.0시간");
+    assert.equal(result.rows.find(row => row.label === "필요 월 임금")?.value, result === result2026 ? "2,156,880원" : "2,236,300원");
+  }
+  const partTime = calculator.calculate({ ...defaults, applicableYear: 2027, weeklyHours: 20, weeklyPaidHolidayHours: 4 });
+  assert.equal(partTime.rows.find(row => row.label === "월 유급시간")?.value, "104.5시간");
+});

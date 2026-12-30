@@ -61,8 +61,9 @@ const CALCULATOR_QUICK_PRESETS: Partial<Record<CalculatorSlug, CalculatorQuickPr
     { label: "대출 없는 주택", values: { monthlyMortgage: 0, annualHoldingTax: 900000, monthlyInsurance: 25000, monthlyMaintenance: 180000 } }
   ],
   "minimum-wage": [
-    { label: "주 40시간 기본", values: { monthlyComparableWage: 2156880, weeklyHours: 40, weeklyPaidHolidayHours: 8, probationDiscount: 0 } },
-    { label: "주 20시간", values: { monthlyComparableWage: 1100000, weeklyHours: 20, weeklyPaidHolidayHours: 4, probationDiscount: 0 } }
+    { label: "2026년 주 40시간", values: { applicableYear: 2026, monthlyComparableWage: 2156880, weeklyHours: 40, weeklyPaidHolidayHours: 8, probationDiscount: 0 } },
+    { label: "2027년 주 40시간", values: { applicableYear: 2027, monthlyComparableWage: 2236300, weeklyHours: 40, weeklyPaidHolidayHours: 8, probationDiscount: 0 } },
+    { label: "2026년 주 20시간", values: { applicableYear: 2026, monthlyComparableWage: 1100000, weeklyHours: 20, weeklyPaidHolidayHours: 4, probationDiscount: 0 } }
   ],
   severance: [
     { label: "3년·월 300만 원", values: { monthlyPay: 3000000, months: 36 } },

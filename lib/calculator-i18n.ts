@@ -114,7 +114,9 @@ const OPTION_LABELS: Record<string, LocalizedText> = {
   "남성": { en: "Male", ja: "男性" }, "여성": { en: "Female", ja: "女性" }, "예": { en: "Yes", ja: "はい" }, "아니오": { en: "No", ja: "いいえ" },
   "양력": { en: "Solar calendar", ja: "新暦" }, "음력": { en: "Lunar calendar", ja: "旧暦" }, "평달": { en: "Regular month", ja: "平月" }, "윤달": { en: "Leap month", ja: "閏月" },
   "미혼": { en: "Single", ja: "未婚" }, "기혼": { en: "Married", ja: "既婚" }, "없음": { en: "None", ja: "なし" }, "있음": { en: "Yes", ja: "あり" },
-  "개인": { en: "Individual", ja: "個人" }, "법인": { en: "Corporation", ja: "法人" }, "주간": { en: "Day", ja: "昼" }, "야간": { en: "Night", ja: "夜" }
+  "개인": { en: "Individual", ja: "個人" }, "법인": { en: "Corporation", ja: "法人" }, "주간": { en: "Day", ja: "昼" }, "야간": { en: "Night", ja: "夜" },
+  "2026년 (시급 10,320원)": { en: "2026 (KRW 10,320/hour)", ja: "2026年（時給10,320ウォン）" },
+  "2027년 (1월 1일부터 · 시급 10,700원)": { en: "2027 (from Jan 1 · KRW 10,700/hour)", ja: "2027年（1月1日から・時給10,700ウォン）" }
 };
 
 function humanizeFieldName(name: string, locale: "en" | "ja") {

@@ -383,8 +383,8 @@ const hourlyAutoBlogMeta: Record<string, AutoBlogMeta> = {
     title: "최저임금 모의 계산기",
     category: "노무 가이드",
     audience: "아르바이트, 근로자, 급여 담당자",
-    description: "월 지급액과 주 소정근로시간을 기준으로 환산 시급이 2026년 최저임금 이상인지 확인합니다.",
-    tags: ["최저임금", "최저시급", "월급"]
+    description: "월 지급액과 주 유급시간을 입력해 2026년 또는 2027년 적용 최저임금 기준으로 환산 시급을 비교합니다.",
+    tags: ["최저임금", "최저시급", "월급", "2027 최저임금"]
   },
   "unpaid-wage": {
     title: "임금체불 계산기",

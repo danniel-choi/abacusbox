@@ -3,6 +3,8 @@ import Decimal from "decimal.js";
 import { floorToTen, formatPercent, formatWon } from "@/lib/format";
 import { legalStandards } from "@/lib/constants";
 
+const minimumWageDefaultYear = Number(new Intl.DateTimeFormat("en", { timeZone: "Asia/Seoul", year: "numeric" }).format(new Date())) >= 2027 ? 2027 : 2026;
+
 export type CalculatorSlug =
   | "minimum-wage"
   | "unpaid-wage"
@@ -3870,13 +3872,17 @@ export const calculators: CalculatorConfig[] = [
   {
     slug: "minimum-wage",
     title: "최저임금 모의 계산기",
-    description: "월 지급액과 주 소정근로시간을 기준으로 환산 시급이 2026년 최저임금 이상인지 확인합니다.",
+    description: "월 임금과 주 유급시간을 선택한 적용 연도의 최저임금 기준과 비교합니다.",
     category: "노무",
-    keywords: ["최저임금 계산기", "최저시급 계산기", "최저임금 모의 계산기", "월급 최저임금"],
-    badge: "2026년 최저시급 10,320원",
+    keywords: ["최저임금 계산기", "최저시급 계산기", "최저임금 모의 계산기", "월급 최저임금", "2027 최저임금"],
+    badge: "2026·2027 적용 연도 선택",
     audience: "아르바이트, 근로자, 급여 담당자",
     fields: [
-      { name: "monthlyComparableWage", label: "월 최저임금 산입 대상 임금", type: "number", unit: "원", min: 0, max: 30000000, step: 100000, defaultValue: 2156880 },
+      { name: "applicableYear", label: "적용 연도", type: "select", defaultValue: minimumWageDefaultYear, options: [
+        { label: "2026년 (시급 10,320원)", value: 2026 },
+        { label: "2027년 (1월 1일부터 · 시급 10,700원)", value: 2027 }
+      ] },
+      { name: "monthlyComparableWage", label: "월 최저임금 산입 대상 임금", type: "number", unit: "원", min: 0, max: 30000000, step: 100000, defaultValue: minimumWageDefaultYear === 2027 ? 2236300 : 2156880 },
       { name: "weeklyHours", label: "주 소정근로시간", type: "number", unit: "시간", min: 1, max: 40, step: 0.5, defaultValue: 40 },
       { name: "weeklyPaidHolidayHours", label: "주 유급주휴시간", type: "number", unit: "시간", min: 0, max: 8, step: 0.5, defaultValue: 8 },
       {
@@ -3893,8 +3899,8 @@ export const calculators: CalculatorConfig[] = [
     ],
     guideTitle: "최저임금 판정 기준",
     guide: [
-      "2026년 적용 최저임금은 시간급 10,320원입니다. 주 40시간에 유급주휴 8시간을 포함한 월 환산 기준은 209시간, 월 2,156,880원입니다.",
-      "월급제는 월 지급액 중 최저임금 산입 대상 임금을 월 유급시간으로 나누어 환산 시급을 계산한 뒤 최저임금과 비교합니다.",
+      "2026년 최저임금은 시간급 10,320원이며, 2027년 최저임금은 2027년 1월 1일부터 시간급 10,700원입니다. 주 40시간과 유급주휴 8시간의 월 환산 기준은 각각 2,156,880원(209시간)과 2,236,300원(209시간)입니다.",
+      "월급제는 월 지급액 중 최저임금 산입 대상 임금을 월 유급시간으로 나누어 환산 시급을 계산한 뒤 선택한 적용 연도의 최저임금과 비교합니다. 주 40시간·유급주휴 8시간 이외의 시간표는 209시간에 비례한 참고 환산입니다.",
       "수습 감액은 모든 근로자에게 적용되는 것이 아닙니다. 1년 이상 근로계약, 수습 3개월 이내 등 요건과 단순노무직 제외 여부를 함께 확인해야 합니다."
     ],
     checkpoints: [
@@ -3907,9 +3913,11 @@ export const calculators: CalculatorConfig[] = [
       { question: "세전 월급으로 입력하나요?", answer: "네. 최저임금 판정은 공제 전 임금 중 최저임금 산입 대상 임금을 기준으로 보는 것이 일반적입니다." }
     ],
     calculate(values, context) {
+      const applicableYear = values.applicableYear === 2027 ? 2027 : 2026;
+      const hourlyMinimum = applicableYear === 2027 ? 10700 : 10320;
       const weeklyPaidHours = values.weeklyHours + values.weeklyPaidHolidayHours;
-      const monthlyPaidHours = d(weeklyPaidHours).mul(365).div(7).div(12).toNumber();
-      const standardHourlyWage = values.probationDiscount === 1 ? legalStandards.minimumWage * 0.9 : legalStandards.minimumWage;
+      const monthlyPaidHours = d(weeklyPaidHours).mul(209).div(48).toNumber();
+      const standardHourlyWage = values.probationDiscount === 1 ? hourlyMinimum * 0.9 : hourlyMinimum;
       const requiredMonthlyWage = d(standardHourlyWage).mul(monthlyPaidHours).toNumber();
       const hourlyEquivalent = monthlyPaidHours > 0 ? values.monthlyComparableWage / monthlyPaidHours : 0;
       const shortage = Math.max(requiredMonthlyWage - values.monthlyComparableWage, 0);
@@ -3929,8 +3937,9 @@ export const calculators: CalculatorConfig[] = [
         headline: isCompliant
           ? localized("최저임금 충족", "Meets the minimum wage", "最低賃金を満たしています")
           : localized(`월 ${money(shortage)} 부족`, `Monthly shortfall: ${money(shortage)}`, `月額不足分：${money(shortage)}`),
-        subline: localized(`환산 시급 ${hourly} · 기준 시급 ${standard}`, `Equivalent hourly wage: ${hourly} · Hourly minimum: ${standard}`, `時間給換算額：${hourly} · 適用最低時給：${standard}`),
+        subline: localized(`${applicableYear}년 기준 · 환산 시급 ${hourly} · 기준 시급 ${standard}`, `${applicableYear} minimum · Equivalent hourly wage: ${hourly} · Hourly minimum: ${standard}`, `${applicableYear}年基準 · 時間給換算額：${hourly} · 適用最低時給：${standard}`),
         rows: [
+          { label: "적용 연도", value: localized(`${applicableYear}년`, `${applicableYear}`, `${applicableYear}年`) },
           { label: "월 유급시간", value: localized(`${hours}시간`, `${hours} hours`, `${hours}時間`) },
           { label: "환산 시급", value: hourly, tone: isCompliant ? "strong" : undefined },
           { label: "적용 기준 시급", value: standard },
