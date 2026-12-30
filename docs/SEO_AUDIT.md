@@ -11,7 +11,7 @@
 
 ## 외부 관측
 
-- 최신 Search Console 스냅샷(2026-12-01~12-28): 클릭 3, 노출 29. 페이지 기준 응답은 홈페이지 1개.
+- 2026-12-29 Search Console 스냅샷(2026-12-01~12-28): 클릭 3, 노출 29. 페이지 기준 응답은 홈페이지 1개.
 - 2026-12-29 sitemap 리포트: 12월 29일 11:28 UTC 제출·다운로드, 오류 0·경고 0. 배포 workflow의 sitemap 제출도 성공했다.
 - URL 검사 표본 20개: 색인 1, 크롤링 후 미색인 5, Google 선택 canonical 불일치 3, Google 미발견 9, 적절한 canonical 대체 2.
 - 퇴직금·실수령액·DSR은 Search Console이 Google canonical을 apex로 기록했지만 user canonical은 www로 기록했다. 2026-12-29 재검사에서 apex 응답은 www로 HTTP 301이며 세 페이지의 live HTML canonical도 www다. 근로소득세 페이지도 API 검사 데이터의 user canonical은 apex였지만 live HTML은 www canonical이다. 현시점 코드·운영 신호는 정합하므로 방향을 바꾸지 않고 Google의 다음 크롤링 후 재검사한다.
@@ -23,10 +23,22 @@
 
 원본 집계: `.ai-reports/google-data-2026-12-29.json`. 검색어 단위 데이터와 개인 식별 데이터는 수집하지 않았다.
 
+## 2026-12-30 최신 집계
+
+읽기 전용 Google API 수집 결과 `.ai-reports/google-data-2026-12-30.json` 기준 기간은 2026-12-02~12-29다.
+
+- Search Console은 클릭 3·노출 29를 반환했고, 페이지 집계 행은 홈페이지 1개다. 12월 30일 sitemap 제출·다운로드가 기록됐고 오류·경고는 0이다.
+- URL 검사 20개 표본 결과는 12월 29일 표본과 같았다. 홈페이지 1개 색인, 5개 크롤링 후 미색인, 3개 canonical 불일치, 9개 미발견, 2개 대체 페이지다. 홈페이지 외 URL의 색인 개선이 확인되지 않았다.
+- GA4는 세션 667, 활성 사용자 581, 조회 3,431을 기록했다. 리니지 클래식 계산기는 랜딩 356세션이며, 돈의 가치 계산기 21세션·근로소득세 계산기 14세션이 뒤를 이었다.
+- 계산 시작 335회·완료 242회는 이벤트 건수이며 고유 사용자 퍼널이나 전환율로 해석하지 않는다. `/saju`는 해당 기간에 광고 슬롯 이벤트 9건이 있고, 운세 CTA 관련 클릭 이벤트는 기록되지 않았다. 이 기간은 후킹 카드 배포 전날까지이므로 배포 후 효과 비교 기준으로만 사용한다.
+- Search Console과 GA4 조회 권한은 통과했고, AdSense는 OAuth refresh token이 없어 여전히 미확인이다.
+
+2026-12-31 URL 검사 표본을 23개로 늘려 `/saju`, `/calculators/new-year-fortune`, `/calculators/tojeong-bigyeol`을 포함했다. 전체 표본 판정은 색인 1, 크롤링 후 미색인 6, Google 선택 canonical 불일치 3, 미발견 11, 적절한 canonical 대체 2다. `/saju`는 Google이 크롤링했지만 현재 미색인으로 판정했고, robots 허용·fetch 성공·Google/user canonical 일치를 확인했다. 신년운세와 토정비결 URL은 Google에 아직 알려지지 않은 상태다. 이 결과만으로 미색인의 구체 원인을 단정할 수 없다. sitemap 제출은 성공했지만 실제 발견·색인은 후속 크롤링을 기다려야 한다.
+
 ## 우선순위
 
-1. 배포 후 퇴직금·실수령액·DSR·근로소득세·리니지 클래식 핵심 URL을 다시 검사하고 Google 선택 canonical 변화를 확인
-2. 확인 완료: 미발견 9개 URL이 sitemap에 있고 200 응답이다. Google 재탐색 후 발견·크롤링 상태를 다음 스냅샷에서 확인
+1. 다음 Google 크롤링 뒤 `/saju`의 크롤링 후 미색인 판정과 신년운세·토정비결의 미발견 상태가 변했는지 확인
+2. 미발견 11개 중 신규 운세 URL 2개의 sitemap 제출 후 발견 여부를 다음 스냅샷에서 확인
 3. 크롤링 후 미색인된 최저임금·BMI·리니지 클래식 페이지의 고유 가치와 공식 근거를 추가 검토
 4. Search Console의 페이지별 노출·클릭과 GA4 랜딩·계산 완료를 매주 같은 기간으로 비교
 5. 네이버 서치어드바이저 소유 확인·RSS 제출 후 네이버 수집·노출 리포트를 GA4 Naver source/medium과 대조

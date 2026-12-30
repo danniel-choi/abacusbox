@@ -144,6 +144,9 @@ async function run() {
 
     const inspectionTargets = [
       `${siteUrl.replace(/\/$/, "")}/`,
+      `${siteUrl.replace(/\/$/, "")}/saju`,
+      `${siteUrl.replace(/\/$/, "")}/calculators/new-year-fortune`,
+      `${siteUrl.replace(/\/$/, "")}/calculators/tojeong-bigyeol`,
       `${siteUrl.replace(/\/$/, "")}/calculators/minimum-wage`,
       `${siteUrl.replace(/\/$/, "")}/calculators/severance`,
       `${siteUrl.replace(/\/$/, "")}/calculators/net-salary`,
@@ -164,26 +167,33 @@ async function run() {
       `${siteUrl.replace(/\/$/, "")}/calculators/absolute-magnitude-calculator`,
       `${siteUrl.replace(/\/$/, "")}/calculators/silver-price-calculator`
     ];
-    const inspectionResults = [];
-    for (const inspectionUrl of inspectionTargets) {
-      try {
-        const inspection = await inspectUrl(matchedSite.siteUrl, inspectionUrl, token);
-        const result = inspection.inspectionResult || {};
-        const indexStatus = result.indexStatusResult || {};
-        inspectionResults.push({
-          url: inspectionUrl,
-          verdict: indexStatus.verdict || null,
-          coverageState: indexStatus.coverageState || null,
-          robotsTxtState: indexStatus.robotsTxtState || null,
-          indexingState: indexStatus.indexingState || null,
-          pageFetchState: indexStatus.pageFetchState || null,
-          googleCanonical: indexStatus.googleCanonical || null,
-          userCanonical: indexStatus.userCanonical || null
-        });
-      } catch (error) {
-        inspectionResults.push({ url: inspectionUrl, status: "FAIL", reason: error.message });
+    const inspectionResults = new Array(inspectionTargets.length);
+    let nextInspectionIndex = 0;
+    async function inspectNextUrl() {
+      while (nextInspectionIndex < inspectionTargets.length) {
+        const index = nextInspectionIndex++;
+        const inspectionUrl = inspectionTargets[index];
+        try {
+          const inspection = await inspectUrl(matchedSite.siteUrl, inspectionUrl, token);
+          const result = inspection.inspectionResult || {};
+          const indexStatus = result.indexStatusResult || {};
+          inspectionResults[index] = {
+            url: inspectionUrl,
+            verdict: indexStatus.verdict || null,
+            coverageState: indexStatus.coverageState || null,
+            robotsTxtState: indexStatus.robotsTxtState || null,
+            indexingState: indexStatus.indexingState || null,
+            pageFetchState: indexStatus.pageFetchState || null,
+            googleCanonical: indexStatus.googleCanonical || null,
+            userCanonical: indexStatus.userCanonical || null
+          };
+        } catch (error) {
+          inspectionResults[index] = { url: inspectionUrl, status: "FAIL", reason: error.message };
+        }
       }
     }
+    const inspectionConcurrency = Math.min(4, inspectionTargets.length);
+    await Promise.all(Array.from({ length: inspectionConcurrency }, () => inspectNextUrl()));
     report.urlInspection = { status: "PASS", items: inspectionResults };
   } catch (error) { report.searchConsole = { status: "FAIL", reason: error.message }; }
 

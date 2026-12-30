@@ -159,6 +159,27 @@ export function HubPage({ hub }: { hub: HubContent }) {
         </section>
       )}
 
+      {hub.key === "saju" && locale === "ko" && (
+        <section className="mt-6 rounded-[28px] border border-line bg-white p-6 shadow-panel md:p-8" aria-labelledby="saju-fortune-faq-title">
+          <p className="text-sm font-extrabold text-brand">시작하기 전에</p>
+          <h2 id="saju-fortune-faq-title" className="mt-2 text-2xl font-extrabold text-ink">새해 운세, 이렇게 골라 보세요</h2>
+          <dl className="mt-5 grid gap-4 md:grid-cols-3">
+            <div className="rounded-2xl border border-line bg-paper p-5">
+              <dt className="font-extrabold leading-6 text-ink">신년운세와 토정비결 중 무엇부터 볼까요?</dt>
+              <dd className="mt-2 text-sm font-medium leading-6 text-slate-600">분야별 키워드와 연간 흐름이 궁금하면 신년운세를, 1월부터 12월까지의 흐름을 살펴보고 싶다면 토정비결을 선택하세요.</dd>
+            </div>
+            <div className="rounded-2xl border border-line bg-paper p-5">
+              <dt className="font-extrabold leading-6 text-ink">음력 생일도 입력할 수 있나요?</dt>
+              <dd className="mt-2 text-sm font-medium leading-6 text-slate-600">두 계산기에서 양력·음력 기준을 선택할 수 있습니다. 음력 생일은 평달인지 윤달인지 확인해 입력하세요.</dd>
+            </div>
+            <div className="rounded-2xl border border-line bg-paper p-5">
+              <dt className="font-extrabold leading-6 text-ink">결과가 미래를 확정해 주나요?</dt>
+              <dd className="mt-2 text-sm font-medium leading-6 text-slate-600">아닙니다. 전통 운세 형식을 단순화한 재미·참고용 결과입니다. 재정·건강·진로의 중요한 결정은 실제 정보와 전문가 조언을 함께 확인하세요.</dd>
+            </div>
+          </dl>
+        </section>
+      )}
+
       <section className="mt-8 grid gap-4 md:grid-cols-3">
         {localizedHub.sections.map((section) => (
           <article key={section.title} className="rounded-[24px] border border-line bg-white p-6 shadow-panel">
