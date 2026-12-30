@@ -2,7 +2,9 @@
 
 ## 2026-12-30 사주·운세 시즌 랜딩
 
-2027년 신년운세·토정비결 SEO 메타데이터와 정적 HTML을 확인했다. 자체 제작 이미지 `public/saju-newyear-2027.jpg`(약 483KB)가 정적 산출물에 포함됐고 `/saju` H1·CTA·우주항공청 월력요항 링크와 운세 계산기 이동 경로가 생성된다. 연도 기본값 KST 9월 경계 검사를 포함해 자동 테스트 242개, ESLint, Next.js 빌드(822개 정적 경로)가 통과했다. `npm run ai:seo-check`는 계산기 페이지 1,068 PASS·0 FAIL이다. 실제 모바일 브라우저의 픽셀 단위 화면 검사와 검색 노출·CTR 증가는 아직 확인하지 않았다.
+2027년 신년운세·토정비결 SEO 메타데이터와 정적 HTML을 확인했다. 자체 제작 이미지 `public/saju-newyear-2027.jpg`(약 483KB)가 정적 산출물에 포함됐고 `/saju` H1·CTA·우주항공청 월력요항 링크와 운세 계산기 이동 경로가 생성된다. 연도 기본값 KST 9월 경계 검사를 포함해 자동 테스트 242개, ESLint, Next.js 빌드(822개 정적 경로)가 통과했다. `npm run ai:seo-check`는 계산기 페이지 1,068 PASS·0 FAIL이다.
+
+`ccc0200` GitHub Actions 품질 게이트·Cloudflare Pages 배포·스케줄러 Worker 배포·Google sitemap 제출이 성공했다. 운영 `/saju`, 신년운세, 토정비결, 연간 키워드, 삼재 계산기와 히어로 이미지가 HTTP 200이다. 운영 `/saju` HTML에서 시즌 제목, CTA 두 개, 공식 달력 링크, 이미지 참조가 확인됐다. 5개 변경 URL의 네이버 IndexNow 제출은 각각 HTTP 200 접수됐다. 접수 응답은 실제 색인을 뜻하지 않으며, 모바일 브라우저 시각 검사와 Search Console 노출·CTR 비교는 남아 있다.
 
 ## 2026-12-30 최저임금 연도별 기준
 
