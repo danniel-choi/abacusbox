@@ -1,5 +1,8 @@
 import type { CalculatorSlug } from "@/lib/calculators";
 import { legalStandards } from "@/lib/constants";
+import { getFeaturedFortuneYear } from "@/lib/fortune-year";
+
+const featuredFortuneYear = getFeaturedFortuneYear();
 
 export type CalculatorSeoContent = {
   title: string;
@@ -180,9 +183,9 @@ export const calculatorSeoContent: Partial<Record<CalculatorSlug, CalculatorSeoC
     ]
   },
   "new-year-fortune": {
-    title: "신년운세 계산기 | 생년월일·연도별 새해 운세 키워드",
-    description: "생년월일과 확인 연도를 입력해 신년운세 핵심 키워드와 금전·일·관계 분야별 흐름을 오락·참고용으로 확인하세요.",
-    keywords: ["신년운세 계산기", "새해 운세", "신년 운세 무료", "연도별 운세", "생년월일 운세"],
+    title: `${featuredFortuneYear} 신년운세 무료 계산기 | 생년월일로 보는 새해 운세`,
+    description: `${featuredFortuneYear}년 새해 운세를 생년월일과 양력·음력 기준으로 확인하세요. 금전·일·관계의 핵심 키워드와 참고 흐름을 무료로 살펴볼 수 있습니다.`,
+    keywords: [`${featuredFortuneYear} 신년운세`, `${featuredFortuneYear} 새해 운세`, "신년운세 계산기", "신년운세 무료", "연도별 운세", "생년월일 운세"],
     searchIntents: [
       "생년월일로 새해 운세 키워드를 확인할 때",
       "금전·일·관계 분야의 연간 흐름을 한눈에 비교할 때",
@@ -191,7 +194,7 @@ export const calculatorSeoContent: Partial<Record<CalculatorSlug, CalculatorSeoC
     sections: [
       {
         title: "새해 운세 키워드와 분야별 흐름을 함께 확인합니다.",
-        body: "생년월일과 확인 연도를 입력하면 신년운세의 핵심 키워드, 종합 흐름, 금전·일·관계 분야의 참고 점수를 보여줍니다. 양력과 음력 입력 기준도 선택할 수 있습니다."
+        body: `생년월일과 확인 연도 ${featuredFortuneYear}년을 입력하면 신년운세의 핵심 키워드, 종합 흐름, 금전·일·관계 분야의 참고 점수를 보여줍니다. 양력과 음력 입력 기준도 선택할 수 있습니다.`
       },
       {
         title: "운세 결과는 계획을 점검하는 참고 자료입니다.",
@@ -205,9 +208,9 @@ export const calculatorSeoContent: Partial<Record<CalculatorSlug, CalculatorSeoC
     ]
   },
   "tojeong-bigyeol": {
-    title: "토정비결 계산기 | 생년월일로 보는 월별 운세 흐름",
-    description: "생년월일과 확인 연도를 입력해 토정비결 형식의 연간 평균, 좋은 달, 점검할 달과 12개월 흐름을 확인하세요.",
-    keywords: ["토정비결 계산기", "토정비결 무료", "월별 운세", "연간 운세", "생년월일 토정비결"],
+    title: `${featuredFortuneYear} 토정비결 무료 계산기 | 생년월일 월별 운세`,
+    description: `${featuredFortuneYear}년 토정비결 형식의 연간 흐름, 12개월 참고 점수, 상대적으로 좋은 달과 점검할 달을 생년월일로 확인하세요.`,
+    keywords: [`${featuredFortuneYear} 토정비결`, `${featuredFortuneYear}년 운세`, "토정비결 계산기", "토정비결 무료", "월별 운세", "생년월일 토정비결"],
     searchIntents: [
       "생년월일로 토정비결을 간단히 확인할 때",
       "월별 운세 흐름과 좋은 달을 비교할 때",
@@ -216,7 +219,7 @@ export const calculatorSeoContent: Partial<Record<CalculatorSlug, CalculatorSeoC
     sections: [
       {
         title: "토정비결 형식의 월별 흐름을 확인합니다.",
-        body: "생년월일과 확인 연도를 입력하면 1월부터 12월까지의 참고 점수, 연간 평균 흐름, 상대적으로 좋은 달과 점검할 달을 보여줍니다."
+        body: `생년월일과 확인 연도 ${featuredFortuneYear}년을 입력하면 1월부터 12월까지의 참고 점수, 연간 평균 흐름, 상대적으로 좋은 달과 점검할 달을 보여줍니다.`
       },
       {
         title: "전통 해석과 동일한 공식으로 보기는 어렵습니다.",

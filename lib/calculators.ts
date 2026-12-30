@@ -2,8 +2,10 @@ import { planningCalculators } from "./planning-calculators";
 import Decimal from "decimal.js";
 import { floorToTen, formatPercent, formatWon } from "@/lib/format";
 import { legalStandards } from "@/lib/constants";
+import { getFeaturedFortuneYear } from "@/lib/fortune-year";
 
 const minimumWageDefaultYear = Number(new Intl.DateTimeFormat("en", { timeZone: "Asia/Seoul", year: "numeric" }).format(new Date())) >= 2027 ? 2027 : 2026;
+const defaultFortuneYear = getFeaturedFortuneYear();
 
 export type CalculatorSlug =
   | "minimum-wage"
@@ -2201,7 +2203,7 @@ function makeAnnualFortuneCalculator(config: {
     description: config.description,
     badge: config.badge,
     mode: "fortune",
-    extraFields: [{ name: "targetYear", label: "확인 연도", type: "number", unit: "년", min: 1900, max: 2100, step: 1, defaultValue: 2026 }],
+    extraFields: [{ name: "targetYear", label: "확인 연도", type: "number", unit: "년", min: 1900, max: 2100, step: 1, defaultValue: defaultFortuneYear }],
     keywords: config.keywords
   });
   return {
@@ -2338,13 +2340,13 @@ const sajuCalculators: CalculatorConfig[] = [
     calculate: calculateTarotBirthCard
   },
   makeSajuCalculator({ slug: "korean-zodiac", title: "띠 계산기", description: "양력 또는 음력 생년월일을 입력해 쥐띠부터 돼지띠까지 내 띠와 연도 간지를 계산합니다.", badge: "띠", mode: "zodiac", keywords: ["띠 계산", "태어난 해 띠", "음력 띠 계산", "양력 띠 계산"] }),
-  makeSajuCalculator({ slug: "samjae-calculator", title: "삼재 계산기", description: "태어난 해와 확인 연도를 기준으로 들삼재, 눌삼재, 날삼재 여부를 계산합니다.", badge: "삼재", mode: "samjae", extraFields: [{ name: "targetYear", label: "확인 연도", type: "number", unit: "년", min: 1900, max: 2100, step: 1, defaultValue: 2026 }] }),
+  makeSajuCalculator({ slug: "samjae-calculator", title: "삼재 계산기", description: "태어난 해와 확인 연도를 기준으로 들삼재, 눌삼재, 날삼재 여부를 계산합니다.", badge: "삼재", mode: "samjae", extraFields: [{ name: "targetYear", label: "확인 연도", type: "number", unit: "년", min: 1900, max: 2100, step: 1, defaultValue: defaultFortuneYear }] }),
   makeSajuCalculator({ slug: "sexagenary-cycle", title: "육십갑자(간지) 계산기", description: "생년 또는 날짜 기준 연도 간지와 60갑자 순번을 계산합니다.", badge: "간지", mode: "ganji" }),
   makeSajuCalculator({ slug: "lunar-leap-month", title: "평달 윤달 계산기", description: "입력한 날짜의 월이 평달인지 윤달 가능성이 있는지 간단히 확인합니다.", badge: "윤달", mode: "leap-month" }),
   makeSajuCalculator({ slug: "saju-five-elements", title: "사주 오행 계산기", description: "생년월일시의 천간과 지지를 기준으로 목·화·토·금·수 오행 분포를 계산합니다.", badge: "오행", mode: "elements", includeHour: true }),
   makeSajuCalculator({ slug: "ipchun-calculator", title: "입춘 계산기", description: "입춘 기준 사주 연도와 생년 적용 기준을 계산합니다.", badge: "입춘", mode: "ipchun" }),
   makeSajuCalculator({ slug: "saju-day-master", title: "사주 일간 계산기", description: "생년월일로 나의 일간과 일주를 계산합니다.", badge: "일간", mode: "day-master" }),
-  makeSajuCalculator({ slug: "yearly-fortune-keyword", title: "올해 운세 키워드 계산기", description: "입춘 기준 세운과 일간을 조합해 올해 운세 키워드를 계산합니다.", badge: "운세", mode: "fortune", extraFields: [{ name: "targetYear", label: "확인 연도", type: "number", unit: "년", min: 1900, max: 2100, step: 1, defaultValue: 2026 }] }),
+  makeSajuCalculator({ slug: "yearly-fortune-keyword", title: "올해 운세 키워드 계산기", description: "입춘 기준 세운과 일간을 조합해 올해 운세 키워드를 계산합니다.", badge: "운세", mode: "fortune", extraFields: [{ name: "targetYear", label: "확인 연도", type: "number", unit: "년", min: 1900, max: 2100, step: 1, defaultValue: defaultFortuneYear }] }),
   makeAnnualFortuneCalculator({ slug: "new-year-fortune", title: "신년운세 계산기", description: "생년월일과 확인 연도를 바탕으로 새해 운세 키워드와 분야별 흐름을 확인합니다.", badge: "신년운세", keywords: ["새해 운세", "신년 운세", "새해 운세 무료", "연도별 운세"], calculate: calculateNewYearFortune }),
   makeAnnualFortuneCalculator({ slug: "tojeong-bigyeol", title: "토정비결 계산기", description: "생년월일과 확인 연도를 바탕으로 토정비결 형식의 월별 운세 흐름을 확인합니다.", badge: "토정비결", keywords: ["토정비결", "토정비결 무료", "월별 운세", "연간 운세"], calculate: calculateTojeongBigyeol }),
   makeSajuCalculator({ slug: "saju-time-pillar", title: "사주 시간 계산기", description: "출생시각의 시지와 시주를 계산하고 같은 생일의 두 후보 시각을 비교합니다.", badge: "시주", mode: "time", includeHour: true,

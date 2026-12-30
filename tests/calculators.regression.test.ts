@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { calculators, type CalculatorConfig } from "../lib/calculators";
 import { hasCalculatorValueError, normalizeCalculatorValues } from "../lib/calculator-validation";
+import { getFeaturedFortuneYear } from "../lib/fortune-year";
 
 function valuesFor(calculator: CalculatorConfig, mode: "default" | "min" | "max") {
   return Object.fromEntries(calculator.fields.map((field) => {
@@ -141,4 +142,15 @@ test("minimum wage calculator applies the selected year's official rate and 209-
   }
   const partTime = calculator.calculate({ ...defaults, applicableYear: 2027, weeklyHours: 20, weeklyPaidHolidayHours: 4 });
   assert.equal(partTime.rows.find(row => row.label === "월 유급시간")?.value, "104.5시간");
+});
+
+test("new-year fortune tools default to the upcoming year during the autumn search season", () => {
+  assert.equal(getFeaturedFortuneYear(new Date("2026-08-31T14:59:59.000Z")), 2026);
+  assert.equal(getFeaturedFortuneYear(new Date("2026-08-31T15:00:00.000Z")), 2027);
+  assert.equal(getFeaturedFortuneYear(new Date("2027-08-31T14:59:59.000Z")), 2027);
+  assert.equal(getFeaturedFortuneYear(new Date("2027-08-31T15:00:00.000Z")), 2028);
+  for (const slug of ["new-year-fortune", "tojeong-bigyeol", "yearly-fortune-keyword", "samjae-calculator"] as const) {
+    const calculator = calculators.find(item => item.slug === slug)!;
+    assert.equal(calculator.fields.find(field => field.name === "targetYear")?.defaultValue, getFeaturedFortuneYear());
+  }
 });

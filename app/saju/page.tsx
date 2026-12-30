@@ -3,8 +3,16 @@ import { HubPage } from "@/components/HubPage";
 import { hubContents } from "@/lib/hub-content";
 import { buildHubMetadata } from "@/lib/seo";
 import Link from "next/link";
+import { getFeaturedFortuneYear } from "@/lib/fortune-year";
 
-export const metadata: Metadata = buildHubMetadata("/saju", "사주 계산기", "띠, 삼재, 육십갑자, 만세력, 사주 오행, 일간, 시주, 타로 탄생 카드, 별자리 궁합, 신살·귀인 계산기를 확인하세요.");
+const featuredFortuneYear = getFeaturedFortuneYear();
+const pageTitle = `사주·운세 계산기 | ${featuredFortuneYear} 신년운세·토정비결·띠별 운세`;
+const pageDescription = `${featuredFortuneYear} 신년운세와 토정비결을 생년월일로 확인하고, 삼재·띠별 운세·만세력·사주 오행 계산기를 무료로 이용하세요.`;
+
+export const metadata: Metadata = {
+  ...buildHubMetadata("/saju", pageTitle, pageDescription),
+  keywords: [`${featuredFortuneYear} 신년운세`, `${featuredFortuneYear} 토정비결`, `${featuredFortuneYear} 띠별 운세`, "신년운세 무료", "토정비결 무료", "삼재 계산기", "띠별 운세", "사주 계산기"]
+};
 
 export default function SajuHubPage() {
   return (

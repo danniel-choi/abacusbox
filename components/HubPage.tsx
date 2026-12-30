@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { AdSenseAd } from "@/components/AdSenseAd";
 import { useLanguage } from "@/components/LanguageProvider";
 import { getCalculatorsByGroup } from "@/lib/calculator-directory";
@@ -11,6 +12,7 @@ import { blogPosts, type BlogPost } from "@/lib/content";
 import type { HubContent } from "@/lib/hub-content";
 import { getLocalizedHubContent } from "@/lib/hub-i18n";
 import { SITE_URL } from "@/lib/constants";
+import { getFeaturedFortuneYear } from "@/lib/fortune-year";
 
 export function HubPage({ hub }: { hub: HubContent }) {
   const { locale, t } = useLanguage();
@@ -75,6 +77,47 @@ export function HubPage({ hub }: { hub: HubContent }) {
           </Link>
         </div>
       </section>
+
+      {hub.key === "saju" && locale === "ko" && (
+        <section className="mt-6 overflow-hidden rounded-[28px] border border-[#ead7be] bg-[#211a1b] shadow-panel" aria-labelledby="new-year-fortune-title">
+          <div className="relative isolate min-h-[420px] overflow-hidden sm:min-h-[360px]">
+            <Image
+              src="/saju-newyear-2027.jpg"
+              alt="한옥 창 너머 붉은 해가 떠오르는 새해 풍경"
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 1152px"
+              className="z-0 object-cover object-[58%_center]"
+            />
+            <div className="absolute inset-0 z-[1] bg-gradient-to-r from-[#11151d]/95 via-[#11151d]/80 to-[#11151d]/15" />
+            <div className="relative z-10 flex min-h-[420px] max-w-3xl flex-col justify-center px-6 py-8 text-white sm:min-h-[360px] sm:px-10 md:px-12">
+              <p className="text-xs font-black tracking-[0.16em] text-[#f2c98e]">{getFeaturedFortuneYear()} NEW YEAR · 무료 운세</p>
+              <h2 id="new-year-fortune-title" className="mt-3 text-3xl font-black leading-tight sm:text-4xl md:text-5xl">
+                {getFeaturedFortuneYear()}년, 새해의 흐름을 먼저 살펴보세요
+              </h2>
+              <p className="mt-4 max-w-xl text-sm font-medium leading-7 text-white/80 sm:text-base">
+                생년월일을 입력해 분야별 신년운세를 보거나, 12개월 토정비결 흐름을 확인해 보세요. 결과는 한 해 계획을 돌아보는 재미·참고용 콘텐츠입니다.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/calculators/new-year-fortune" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#e85d3f] px-5 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-[#d64e32] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  {getFeaturedFortuneYear()} 신년운세 무료로 보기 <span aria-hidden="true" className="ml-2">→</span>
+                </Link>
+                <Link href="/calculators/tojeong-bigyeol" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/55 bg-white/10 px-5 py-3 text-sm font-extrabold text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  {getFeaturedFortuneYear()} 토정비결 확인하기
+                </Link>
+              </div>
+            </div>
+          </div>
+          <div className="grid gap-3 border-t border-white/10 bg-[#171a20] p-4 sm:grid-cols-3 sm:p-5">
+            <SeasonalFortuneLink href="/calculators/samjae-calculator" title="삼재 확인" text="확인 연도를 고르고 입력 조건을 살펴보세요." />
+            <SeasonalFortuneLink href="/calculators/korean-zodiac" title="내 띠 계산" text="양력·음력 생년월일 기준을 확인하세요." />
+            <SeasonalFortuneLink href="/calculators/yearly-fortune-keyword" title="올해 운세 키워드" text="간단한 키워드와 분야별 흐름을 살펴보세요." />
+          </div>
+          <p className="bg-[#171a20] px-5 pb-5 text-xs font-medium leading-5 text-white/60 sm:px-6">
+            {getFeaturedFortuneYear() === 2027 ? "2027년 설날(음력 1월 1일)은 2월 7일입니다." : `${getFeaturedFortuneYear()}년 설날 날짜는 한국천문연구원 달력자료에서 확인하세요.`} 양력·음력 생일 기준을 확인하고 원하는 조회 연도를 선택하세요. <a href={getFeaturedFortuneYear() === 2027 ? "https://www.kasa.go.kr/bbs/BBSMSTR_000000000018/B000000003234Li6nD2.do" : `https://astro.kasi.re.kr/life/post/calendardata?year=${getFeaturedFortuneYear()}`} target="_blank" rel="noreferrer" className="font-bold text-[#f2c98e] underline underline-offset-2">{getFeaturedFortuneYear() === 2027 ? "우주항공청 2027년 월력요항" : `한국천문연구원 ${getFeaturedFortuneYear()}년 달력자료`} ↗</a> 운세는 미래를 보장하지 않는 참고 콘텐츠입니다.
+          </p>
+        </section>
+      )}
 
       <section className="mt-8 grid gap-4 md:grid-cols-3">
         {localizedHub.sections.map((section) => (
@@ -185,6 +228,15 @@ export function HubPage({ hub }: { hub: HubContent }) {
         </div>
       </section>
     </main>
+  );
+}
+
+function SeasonalFortuneLink({ href, title, text }: { href: string; title: string; text: string }) {
+  return (
+    <Link href={href} className="group rounded-2xl border border-white/12 bg-white/5 p-4 transition hover:border-[#f2c98e]/60 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+      <h3 className="text-sm font-extrabold text-white">{title}<span aria-hidden="true" className="ml-2 text-[#f2c98e] transition group-hover:translate-x-0.5">→</span></h3>
+      <p className="mt-1.5 text-xs font-medium leading-5 text-white/65">{text}</p>
+    </Link>
   );
 }
 

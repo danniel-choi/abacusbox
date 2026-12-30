@@ -1,4 +1,7 @@
 import type { CalculatorGroup } from "@/lib/calculator-directory";
+import { getFeaturedFortuneYear } from "@/lib/fortune-year";
+
+const featuredFortuneYear = getFeaturedFortuneYear();
 
 export type HubKey = "tax" | "labor" | "loan" | "real-estate" | "stock" | "health" | "daily" | "life" | "game" | "saju" | "business" | "math" | "science";
 
@@ -274,9 +277,9 @@ export const hubContents: Record<HubKey, HubContent> = {
     group: "saju",
     path: "/saju",
     eyebrow: "사주 계산 허브",
-    title: "띠, 삼재, 만세력, 오행, 타로 탄생 카드 계산기",
-    description: "띠, 삼재, 육십갑자, 만세력, 사주 오행, 일간, 시주, 타로 탄생 카드, 별자리 궁합, 신살·귀인 계산기를 한곳에 모았습니다.",
-    featuredSlugs: ["mbti-compatibility", "tarot-birth-card-calculator", "manse-ryeok", "saju-five-elements", "samjae-calculator", "korean-zodiac", "zodiac-compatibility"],
+    title: `${featuredFortuneYear} 신년운세·토정비결·띠별 운세 계산기`,
+    description: `${featuredFortuneYear}년 새해 운세를 생년월일로 확인하세요. 신년운세와 토정비결, 삼재·띠별 운세부터 만세력과 오행까지 무료 계산기를 한곳에 모았습니다.`,
+    featuredSlugs: ["new-year-fortune", "tojeong-bigyeol", "yearly-fortune-keyword", "samjae-calculator", "korean-zodiac", "manse-ryeok", "saju-five-elements", "tarot-birth-card-calculator", "mbti-compatibility", "zodiac-compatibility"],
     blogSlugs: ["samjae-calculator-solar-lunar-guide-20261109", "one-in-eight-billion-life-calculator", "calcrule-content-hub-launch", "zodiac-sign-guide-20260901-17-hourly", "lunar-solar-converter-checklist-20260902-21-hourly"],
     sections: [
       {
