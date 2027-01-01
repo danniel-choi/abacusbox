@@ -9879,7 +9879,7 @@ export const calculators: CalculatorConfig[] = [
   {
     slug: "lineage-classic-lucky-character",
     title: "리니지 클래식 축캐 계산기",
-    description: "직업, 레벨, CON/WIS, 현재 HP/MP를 입력해 HP 성장과 MP 성장 기준으로 내 캐릭터의 축캐 등급을 추정합니다.",
+    description: "직업·레벨·현재 CON/WIS와 순수 HP/MP를 입력해 NC 공개 HP·MP 확률표와 스탯 보너스 공식 기준의 이론 분포상 등급을 확인합니다.",
     category: "게임",
     keywords: ["리니지 클래식 축캐 계산기", "리니지 축캐", "리니지 HP 성장", "리니지 MP 성장", "리니지 클래식 스탯"],
     badge: "HP·MP 성장 등급",
@@ -9900,37 +9900,38 @@ export const calculators: CalculatorConfig[] = [
       { name: "level", label: "현재 레벨", type: "number", unit: "Lv", min: 1, max: 99, step: 1, defaultValue: 52 },
       { name: "con", label: "CON (체력)", type: "number", min: 8, max: 25, step: 1, defaultValue: 18, help: "장비·버프를 제외한 캐릭터 기본 CON 기준으로 입력하세요." },
       { name: "wis", label: "WIS (지혜)", type: "number", min: 8, max: 25, step: 1, defaultValue: 12, help: "장비·버프를 제외한 캐릭터 기본 WIS 기준으로 입력하세요." },
-      { name: "currentHp", label: "현재 HP", type: "number", unit: "HP", min: 0, max: 5000, step: 1, defaultValue: 520 },
-      { name: "currentMp", label: "현재 MP", type: "number", unit: "MP", min: 0, max: 5000, step: 1, defaultValue: 120 }
+      { name: "currentHp", label: "현재 HP", type: "number", unit: "HP", min: 0, max: 5000, step: 1, defaultValue: 520, help: "장비·버프·마법 효과를 제외한 캐릭터 HP를 입력하세요." },
+      { name: "currentMp", label: "현재 MP", type: "number", unit: "MP", min: 0, max: 5000, step: 1, defaultValue: 120, help: "장비·버프·마법 효과를 제외한 캐릭터 MP를 입력하세요." }
     ],
     guideTitle: "리니지 클래식 축캐 판정 기준",
     guide: [
-      "참고 페이지처럼 직업, 레벨, CON/WIS, 현재 HP/MP를 입력해 같은 조건 안에서 성장 수치가 어느 위치인지 계산합니다.",
-      "HP는 CON, MP는 WIS 보정을 반영해 기대 최저·최고 성장 범위를 만들고, 입력한 현재 수치의 위치를 S/A/B/C/F 등급으로 표시합니다.",
+      "직업, 레벨, 현재 CON/WIS, 장비를 제외한 HP/MP를 입력해 NC가 공개한 회상의 촛불 성장 확률 분포 안에서 현재 수치가 어느 위치인지 계산합니다.",
+      "직업별 HP·MP 증가 확률과 현재 스탯 보너스를 적용하고, 누적 확률 분포의 중간 순위(mid-rank)를 S/A/B/C/F 등급으로 표시합니다.",
+      "종합 등급은 HP와 MP의 mid-rank를 단순 평균한 참고값입니다. HP·MP 결과가 독립적이라는 뜻이나 공식 서버 랭킹은 아닙니다.",
       "장비, 버프, 마법, 음식, 혈맹 효과가 포함된 HP/MP를 입력하면 실제 성장보다 높게 판정될 수 있으므로 순수 수치 입력이 중요합니다.",
-      "계산 과정에서는 직업별 기본 성장값에 레벨업 횟수와 CON/WIS 보정을 반영한 뒤 현재 HP·MP를 기대 범위와 비교합니다.",
-      "등급의 퍼센트는 계산기가 설정한 기대 범위 안에서의 위치이며 전체 캐릭터 이용자 중 순위나 실제 확률 백분위가 아닙니다.",
-      "현재 공식 확률 정보와 스탯 시스템이 계산 모형과 다를 수 있으므로 결과는 캐릭터 성장 기록과 조건 비교를 위한 참고값으로 활용하세요."
+      "HP 보너스는 CON 15 이하 0, 16~18은 레벨×(CON−15), 19 이상은 레벨×(CON−13)×3/5를 적용해 소수점을 버립니다. MP 보너스는 WIS 10 이상에서 (WIS−7)×(레벨−1)×직업 계수÷1000을 버림 처리합니다.",
+      "표시 퍼센트는 공개 확률표를 합성한 이론 분포상 위치이며 전체 캐릭터 이용자 중 순위나 실제 플레이어 백분위가 아닙니다.",
+      "공식 확률표·스탯 산정 방식과 실제 서버 설정이 바뀔 수 있으므로 결과는 참고값으로 활용하고 NC 공지를 함께 확인하세요."
     ],
     checkpoints: [
-      "등급 구간은 S 95% 이상, A 85~95%, B 65~85%, C 35~65%, F 35% 미만으로 계산한 기대 범위 내 위치입니다.",
-      "표시한 위치는 플레이어 전체의 통계적 백분위가 아니며, 서버·패치·공식 확률표에 따른 실제 분포를 뜻하지 않습니다.",
+      "등급 구간은 공식 확률표를 합성한 이론 분포의 mid-rank를 기준으로 S 95% 이상, A 85~95%, B 65~85%, C 35~65%, F 35% 미만으로 나눕니다.",
+      "표시한 위치는 이론 분포 안의 mid-rank이며 플레이어 전체의 통계적 백분위나 서버 랭킹이 아닙니다.",
       "서버 설정, 패치, 스탯 재분배 방식, 표기 방식에 따라 실제 게임 내 성장값과 차이가 있을 수 있습니다.",
       "기사처럼 HP가 중요한 직업은 HP 등급을, 마법사처럼 MP 의존도가 높은 직업은 MP 등급을 더 비중 있게 보세요.",
       "HP와 MP 중 하나만 알고 싶어도 둘 다 기본값이 들어가므로, 입력값을 현재 캐릭터 수치로 바꾼 뒤 비교하세요."
     ],
     faqs: [
-      { question: "축캐는 무슨 뜻인가요?", answer: "레벨업 과정에서 HP나 MP 성장값이 평균보다 좋게 붙은 캐릭터를 말합니다. 이 계산기는 현재 HP/MP가 기대 범위의 어느 위치인지 등급으로 보여줍니다." },
-      { question: "결과의 ‘상위 몇 %’가 전체 이용자 중 순위인가요?", answer: "아닙니다. 결과는 계산 모형이 정한 기대 범위 안에서의 위치입니다. 전체 캐릭터의 실제 확률 분포나 이용자 순위를 나타내지 않습니다." },
+      { question: "축캐는 무슨 뜻인가요?", answer: "레벨업 시 HP나 MP가 확률적으로 높게 성장한 캐릭터를 가리키는 커뮤니티 표현입니다. 이 계산기는 NC 공개 확률표와 현재 CON/WIS 보너스 공식을 적용해 이론 분포상 위치를 보여줍니다." },
+      { question: "결과의 퍼센트가 전체 이용자 중 순위인가요?", answer: "아닙니다. NC 확률표로 계산한 이론 분포의 중간 순위(mid-rank)입니다. 실제 이용자 데이터나 서버 전체 캐릭터 순위를 뜻하지 않습니다." },
       { question: "장비 포함 HP/MP를 넣어도 되나요?", answer: "추천하지 않습니다. 장비, 버프, 음식, 마법 효과가 포함되면 축캐 등급이 과대평가될 수 있어 기본 상태의 순수 HP/MP를 입력하는 편이 좋습니다." },
-      { question: "결과가 실제 게임과 다를 수 있나요?", answer: "네. 공개된 참고 정보와 일반적인 성장 범위를 바탕으로 한 추정 계산이므로 서버 설정이나 패치에 따라 실제 수치와 다를 수 있습니다." }
+      { question: "결과가 실제 게임과 다를 수 있나요?", answer: "네. 공개 확률표와 안내된 스탯 보너스식을 계산에 적용했지만, 게임 패치·서버 설정·입력한 장비나 버프 수치에 따라 실제 결과와 다를 수 있습니다." }
     ],
     calculate(values) {
       const classes = [
-        { name: "군주", baseHp: 14, baseMp: 2, hpMin: 10, hpMax: 12, mpMin: 1, mpMax: 3, focus: "HP와 MP 균형" },
-        { name: "기사", baseHp: 16, baseMp: 1, hpMin: 14, hpMax: 16, mpMin: 1, mpMax: 2, focus: "HP 성장" },
-        { name: "요정", baseHp: 15, baseMp: 4, hpMin: 11, hpMax: 13, mpMin: 2, mpMax: 4, focus: "HP와 MP 밸런스" },
-        { name: "마법사", baseHp: 12, baseMp: 6, hpMin: 7, hpMax: 9, mpMin: 4, mpMax: 6, focus: "MP 성장" }
+        { name: "군주", baseHp: 14, baseMp: 2, hpOutcomes: [5, 6, 7, 8, 9, 10], hpWeights: [1, 5, 10, 10, 5, 1], mpOutcomes: [1, 2, 3], mpWeights: [1, 1, 1], mpBonusRate: 250, focus: "HP와 MP 균형" },
+        { name: "기사", baseHp: 16, baseMp: 1, hpOutcomes: [6, 7, 8, 9, 10, 11, 12], hpWeights: [1, 6, 15, 20, 15, 6, 1], mpOutcomes: [0, 1, 2], mpWeights: [1, 1, 1], mpBonusRate: 185, focus: "HP 성장" },
+        { name: "요정", baseHp: 15, baseMp: 4, hpOutcomes: [5, 6, 7, 8, 9, 10], hpWeights: [1, 5, 10, 10, 5, 1], mpOutcomes: [1, 2, 3, 4], mpWeights: [1, 1, 1, 1], mpBonusRate: 400, focus: "HP와 MP 밸런스" },
+        { name: "마법사", baseHp: 12, baseMp: 6, hpOutcomes: [3, 4, 5, 6], hpWeights: [1, 3, 3, 1], mpOutcomes: [2, 3, 4, 5, 6], mpWeights: [1, 1, 1, 1, 1], mpBonusRate: 500, focus: "MP 성장" }
       ];
       const characterClass = classes[Math.max(0, Math.min(classes.length - 1, Math.floor(values.characterClass)))] ?? classes[1];
       const level = Math.max(1, Math.min(99, Math.floor(values.level)));
@@ -9939,50 +9940,81 @@ export const calculators: CalculatorConfig[] = [
       const currentHp = Math.max(0, Math.floor(values.currentHp));
       const currentMp = Math.max(0, Math.floor(values.currentMp));
       const growthLevels = Math.max(level - 1, 0);
-      const hpBonus = Math.max(0, Math.floor((con - 10) / 2));
-      const mpBonus = Math.max(0, Math.floor((wis - 11) / 3));
-      const hpMin = characterClass.baseHp + growthLevels * (characterClass.hpMin + hpBonus);
-      const hpMax = characterClass.baseHp + growthLevels * (characterClass.hpMax + hpBonus);
-      const mpMin = characterClass.baseMp + growthLevels * (characterClass.mpMin + mpBonus);
-      const mpMax = characterClass.baseMp + growthLevels * (characterClass.mpMax + mpBonus);
-      const clampRatio = (value: number, min: number, max: number) => {
-        if (max <= min) return 0;
-        return Math.max(0, Math.min(1, (value - min) / (max - min)));
+      const hpBonus = con <= 15 ? 0 : con <= 18 ? Math.floor(level * (con - 15)) : Math.floor(level * (con - 13) * 3 / 5);
+      const mpBonus = wis < 10 ? 0 : Math.floor((wis - 7) * growthLevels * characterClass.mpBonusRate / 1000);
+      const makeDistribution = (outcomes: number[], weights: number[]) => {
+        const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+        const oneLevel = outcomes.map((value, index) => ({ value, probability: weights[index] / totalWeight }));
+        let distribution = new Map<number, number>([[0, 1]]);
+        for (let levelIndex = 0; levelIndex < growthLevels; levelIndex += 1) {
+          const next = new Map<number, number>();
+          for (const [sum, probability] of distribution) {
+            for (const outcome of oneLevel) {
+              const total = sum + outcome.value;
+              next.set(total, (next.get(total) ?? 0) + probability * outcome.probability);
+            }
+          }
+          distribution = next;
+        }
+        return distribution;
       };
-      const gradeFromRatio = (ratio: number) => {
-        if (ratio >= 0.95) return { grade: "S급", text: "기대 범위 상단에 가까운 성장", score: 100 };
-        if (ratio >= 0.85) return { grade: "A급", text: "기대 범위 상단 구간 성장", score: 88 };
-        if (ratio >= 0.65) return { grade: "B급", text: "기대 범위 중상단 성장", score: 74 };
-        if (ratio >= 0.35) return { grade: "C급", text: "기대 범위 중간 구간 성장", score: 55 };
-        return { grade: "F급", text: "기대 범위 하단 또는 미만", score: 30 };
+      const getModelPercentile = (observed: number, base: number, bonus: number, distribution: Map<number, number>) => {
+        const growthTotal = observed - base - bonus;
+        let below = 0;
+        let equal = 0;
+        for (const [value, probability] of distribution) {
+          if (value < growthTotal) below += probability;
+          else if (value === growthTotal) equal += probability;
+        }
+        return Math.max(0, Math.min(1, below + equal / 2));
       };
-      const cutoff = (min: number, max: number, ratio: number) => Math.ceil(min + (max - min) * ratio);
-      const hpRatio = clampRatio(currentHp, hpMin, hpMax);
-      const mpRatio = clampRatio(currentMp, mpMin, mpMax);
-      const hpGrade = gradeFromRatio(hpRatio);
-      const mpGrade = gradeFromRatio(mpRatio);
-      const focusWeight = characterClass.name === "기사" ? 0.7 : characterClass.name === "마법사" ? 0.35 : 0.55;
-      const totalRatio = hpRatio * focusWeight + mpRatio * (1 - focusWeight);
-      const totalGrade = gradeFromRatio(totalRatio);
+      const getCutoff = (base: number, bonus: number, distribution: Map<number, number>, percentile: number) => {
+        const sorted = [...distribution.entries()].sort(([a], [b]) => a - b);
+        let below = 0;
+        for (const [value, probability] of sorted) {
+          if (below + probability / 2 >= percentile) return base + bonus + value;
+          below += probability;
+        }
+        return base + bonus + (sorted.at(-1)?.[0] ?? 0);
+      };
+      const gradeFromPercentile = (percentile: number) => {
+        if (percentile >= 0.95) return "S급";
+        if (percentile >= 0.85) return "A급";
+        if (percentile >= 0.65) return "B급";
+        if (percentile >= 0.35) return "C급";
+        return "F급";
+      };
+      const hpDistribution = makeDistribution(characterClass.hpOutcomes, characterClass.hpWeights);
+      const mpDistribution = makeDistribution(characterClass.mpOutcomes, characterClass.mpWeights);
+      const hpMin = characterClass.baseHp + Math.min(...characterClass.hpOutcomes) * growthLevels + hpBonus;
+      const hpMax = characterClass.baseHp + Math.max(...characterClass.hpOutcomes) * growthLevels + hpBonus;
+      const mpMin = characterClass.baseMp + Math.min(...characterClass.mpOutcomes) * growthLevels + mpBonus;
+      const mpMax = characterClass.baseMp + Math.max(...characterClass.mpOutcomes) * growthLevels + mpBonus;
+      const hpPercentile = getModelPercentile(currentHp, characterClass.baseHp, hpBonus, hpDistribution);
+      const mpPercentile = getModelPercentile(currentMp, characterClass.baseMp, mpBonus, mpDistribution);
+      const hpGrade = gradeFromPercentile(hpPercentile);
+      const mpGrade = gradeFromPercentile(mpPercentile);
+      const totalPercentile = (hpPercentile + mpPercentile) / 2;
+      const totalGrade = gradeFromPercentile(totalPercentile);
       return {
-        headline: `${characterClass.name} ${totalGrade.grade}`,
-        subline: `${level}레벨 · HP ${hpGrade.grade}(기대 범위 ${formatPercent(hpRatio * 100, 1)} 위치) · MP ${mpGrade.grade}(기대 범위 ${formatPercent(mpRatio * 100, 1)} 위치)`,
+        headline: `${characterClass.name} ${totalGrade}`,
+        subline: `${level}레벨 · HP ${hpGrade}(모형상 ${formatPercent(hpPercentile * 100, 1)}) · MP ${mpGrade}(모형상 ${formatPercent(mpPercentile * 100, 1)})`,
         rows: [
-          { label: "종합 축캐 등급", value: `${totalGrade.grade} · ${totalGrade.text}`, tone: "strong" },
+          { label: "종합 참고 등급", value: `${totalGrade} · HP/MP mid-rank 단순 평균`, tone: "strong" },
           { label: "직업", value: `${characterClass.name} · ${characterClass.focus}`, tone: "strong" },
-          { label: "HP 기대 범위 내 위치", value: `${hpGrade.grade} · ${formatPercent(hpRatio * 100, 1)}`, tone: "strong" },
-          { label: "MP 기대 범위 내 위치", value: `${mpGrade.grade} · ${formatPercent(mpRatio * 100, 1)}`, tone: "strong" },
+          { label: "HP 공식 확률 모형 위치", value: `${hpGrade} · ${formatPercent(hpPercentile * 100, 1)}`, tone: "strong" },
+          { label: "MP 공식 확률 모형 위치", value: `${mpGrade} · ${formatPercent(mpPercentile * 100, 1)}`, tone: "strong" },
           { label: "HP 기대 범위", value: `${formatNumber(hpMin)} ~ ${formatNumber(hpMax)} HP` },
           { label: "MP 기대 범위", value: `${formatNumber(mpMin)} ~ ${formatNumber(mpMax)} MP` },
-          { label: "HP 컷", value: `S ${formatNumber(cutoff(hpMin, hpMax, 0.95))} · A ${formatNumber(cutoff(hpMin, hpMax, 0.85))} · B ${formatNumber(cutoff(hpMin, hpMax, 0.65))} · C ${formatNumber(cutoff(hpMin, hpMax, 0.35))}` },
-          { label: "MP 컷", value: `S ${formatNumber(cutoff(mpMin, mpMax, 0.95))} · A ${formatNumber(cutoff(mpMin, mpMax, 0.85))} · B ${formatNumber(cutoff(mpMin, mpMax, 0.65))} · C ${formatNumber(cutoff(mpMin, mpMax, 0.35))}` },
+          { label: "HP 등급 컷", value: `S ${formatNumber(getCutoff(characterClass.baseHp, hpBonus, hpDistribution, 0.95))} · A ${formatNumber(getCutoff(characterClass.baseHp, hpBonus, hpDistribution, 0.85))} · B ${formatNumber(getCutoff(characterClass.baseHp, hpBonus, hpDistribution, 0.65))} · C ${formatNumber(getCutoff(characterClass.baseHp, hpBonus, hpDistribution, 0.35))}` },
+          { label: "MP 등급 컷", value: `S ${formatNumber(getCutoff(characterClass.baseMp, mpBonus, mpDistribution, 0.95))} · A ${formatNumber(getCutoff(characterClass.baseMp, mpBonus, mpDistribution, 0.85))} · B ${formatNumber(getCutoff(characterClass.baseMp, mpBonus, mpDistribution, 0.65))} · C ${formatNumber(getCutoff(characterClass.baseMp, mpBonus, mpDistribution, 0.35))}` },
           { label: "입력 스탯", value: `CON ${con} · WIS ${wis}` },
-          { label: "주의", value: "모델 범위 내 위치이며 실제 이용자 백분위가 아닙니다. 장비·버프 효과는 제외하세요." }
+          { label: "주의", value: "NC 공개 확률표의 이론 분포에서 계산한 mid-rank 위치이며 실제 이용자 순위가 아닙니다. 장비·버프는 제외하세요." }
         ],
         chart: [
-          { name: "HP 위치", value: hpRatio * 100 },
-          { name: "MP 위치", value: mpRatio * 100 },
-          { name: "종합", value: totalRatio * 100 }
+          { name: "HP 모형상 위치", value: hpPercentile * 100 },
+          { name: "MP 모형상 위치", value: mpPercentile * 100 },
+          { name: "HP·MP 평균 참고 점수", value: totalPercentile * 100 }
         ]
       };
     }

@@ -1077,7 +1077,7 @@ export const calculatorSeoContent: Partial<Record<CalculatorSlug, CalculatorSeoC
   "lineage-classic-lucky-character": {
     title: "리니지 클래식 축캐 계산기 | HP·MP 성장 등급 판정",
     description:
-      "리니지 클래식 축캐 계산기로 직업, 레벨, CON/WIS, 현재 HP/MP를 입력해 HP 성장과 MP 성장 기준 S/A/B/C/F 등급을 확인하세요.",
+      "리니지 클래식 축캐 계산기에서 직업, 레벨, CON/WIS와 순수 HP/MP를 입력해 NC 공개 확률표와 현재 스탯 보너스 공식 기준의 이론 등급을 확인하세요.",
     keywords: ["리니지 클래식 축캐 계산기", "리니지 축캐", "리니지 HP 성장", "리니지 MP 성장", "리니지 클래식 CON WIS"],
     searchIntents: [
       "리니지 클래식 내 캐릭터가 축캐인지 확인하고 싶을 때",
@@ -1088,22 +1088,22 @@ export const calculatorSeoContent: Partial<Record<CalculatorSlug, CalculatorSeoC
       {
         title: "직업과 스탯을 함께 반영해 축캐 등급을 계산합니다.",
         body:
-          "군주, 기사, 요정, 마법사 중 직업을 고르고 레벨, CON, WIS, 현재 HP/MP를 입력하면 HP와 MP 성장 위치를 각각 등급화합니다."
+          "군주, 기사, 요정, 마법사 중 직업을 고르고 레벨, 현재 CON/WIS, 장비를 제외한 HP/MP를 입력하면 NC 공개 확률표를 합성한 이론 분포 안에서 HP와 MP 위치를 각각 등급화합니다."
       },
       {
-        title: "S/A/B/C/F 컷을 같이 보여줍니다.",
+        title: "확률 분포에 따른 S/A/B/C/F 컷을 같이 보여줍니다.",
         body:
-          "입력한 조건에서 S급, A급, B급, C급으로 보기 위한 HP·MP 기준 컷을 함께 표시해 현재 캐릭터가 어느 구간인지 빠르게 비교할 수 있습니다."
+          "각 직업의 레벨별 HP·MP 공개 확률을 누적해 S급, A급, B급, C급에 해당하는 수치 컷을 표시합니다. 종합 등급은 HP와 MP의 mid-rank 단순 평균인 참고값입니다."
       },
       {
-        title: "판정은 레벨업 횟수와 기본 스탯을 기준으로 합니다.",
+        title: "현재 CON/WIS에 따른 공식 보너스를 적용합니다.",
         body:
-          "계산기는 현재 레벨에서의 성장 구간을 만들 때 직업별 기본 성장값과 레벨업 횟수, CON·WIS 보정을 함께 사용합니다. 장비·버프가 아닌 캐릭터 기본 HP·MP를 입력해야 같은 조건의 비교가 가능합니다."
+          "공식 안내의 현재 스탯 재산정 방식에 맞춰 HP는 CON, MP는 WIS 보너스식을 현재 레벨에서 적용합니다. 장비·버프가 아닌 캐릭터 기본 HP·MP를 입력해야 같은 조건의 비교가 가능합니다."
       },
       {
         title: "등급은 서버와 패치에 따른 참고용 결과입니다.",
         body:
-          "S/A/B/C/F는 이 계산기가 설정한 기대 HP·MP 범위 안의 위치 구간입니다. 전체 이용자 중 순위나 실제 확률 백분위가 아니며, 현재 공식 시스템과 다를 수 있는 참고 모형입니다."
+          "퍼센트는 공개된 HP 또는 MP 확률을 레벨업 횟수만큼 합성한 이론 분포에서 동률 확률의 절반을 더한 mid-rank입니다. 전체 이용자 중 순위나 실제 서버 이용자 통계가 아니며, 업데이트된 확률이나 시스템 변경에 따라 달라질 수 있습니다."
       }
     ],
     internalLinks: [
@@ -1112,8 +1112,9 @@ export const calculatorSeoContent: Partial<Record<CalculatorSlug, CalculatorSeoC
       { href: "/game", label: "게임 계산기 모음", text: "게임 확률, 제작, 수수료 계산기를 함께 확인합니다." }
     ],
     sources: [
-      { href: "https://probability.plaync.com/lineageclassic/index", label: "PLAYNC 리니지 클래식 확률 정보", text: "회상의 촛불 HP·MP 확률표와 최신 공시 내용을 확인합니다." },
-      { href: "https://lounge.plaync.com/feed/71927", label: "PLAYNC 개발실 스탯 시스템 Q&A", text: "현재 스탯 기준으로 능력치를 산정하는 공식 안내를 확인합니다." }
+      { href: "https://probability.plaync.com/lineageclassic/view?probCategoryId=6a98feb6e00849180c97fe70", label: "PLAYNC 회상의 촛불 HP 확률표", text: "직업별 레벨업 HP 증가 확률의 공식 공시를 확인합니다." },
+      { href: "https://probability.plaync.com/lineageclassic/view?probCategoryId=6a98febc94508937f3143e2c", label: "PLAYNC 회상의 촛불 MP 확률표", text: "직업별 레벨업 MP 증가 확률의 공식 공시를 확인합니다." },
+      { href: "https://lounge.plaync.com/feed/71927", label: "PLAYNC 개발실 스탯 시스템 Q&A", text: "현 시점 스탯 기준값으로 HP·MP를 산정하는 공식 안내를 확인합니다." }
     ]
   },
   "lineage-classic-hunting-efficiency": {

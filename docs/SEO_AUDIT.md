@@ -44,6 +44,20 @@
 - GA4는 세션 656, 활성 사용자 574, 조회 3,401을 기록했다. `/saju`에서 `ad_slot_view` 20회가 집계됐지만 `related_calculator_click`은 집계되지 않았다. 이벤트 카운트는 사용자 수나 전환율이 아니며, 새 홈페이지 배너 배포 전 기간을 기준선으로 삼는다.
 - AdSense 조회는 OAuth 사용자 인증이 없어 미확인이다.
 
+## 2027-01-01 리니지 클래식 축캐 계산기 정확도 갱신
+
+- 최근 28일 GA4에서 `/calculators/lineage-classic-lucky-character`가 랜딩 세션 337, 활성 사용자 319, 조회 2,284로 가장 큰 사용 페이지였다. 계산 완료 이벤트 243회는 전체 이벤트 건수이며 이 페이지의 세션 전환율로 해석하지 않는다.
+- NC 개발실 Q&A는 현재 CON을 기준으로 HP를 다시 산정하는 방식과 과거 성장형 스탯과의 차이를 설명한다. 공식 회상의 촛불 확률 공시에는 직업별 HP·MP 확률표와 현재 스탯 보너스식이 연결되어 있다.
+- 계산 로직은 단순 균등 범위와 레벨별 스탯 가산을 제거하고 직업별 공개 HP·MP 확률을 레벨업 횟수만큼 합성한다. CON HP 보너스와 WIS MP 보너스를 현재 스탯 공식으로 계산하며, 각 outcome 분포의 mid-rank와 대응 컷을 산출한다.
+- 결과 설명을 이론 분포 위치로 바꾸고 플레이어 순위로 오해하지 않도록 명시했다. 구현은 로컬 빌드와 자동 회귀 테스트에 반영됐으며, 운영 공개 여부는 별도 배포 기록으로 추적한다.
+- 출처: [NC 회상의 촛불 HP 확률표](https://probability.plaync.com/lineageclassic/view?probCategoryId=6a98feb6e00849180c97fe70), [NC 회상의 촛불 MP 확률표](https://probability.plaync.com/lineageclassic/view?probCategoryId=6a98febc94508937f3143e2c), [NC 개발실 스탯 시스템 Q&A](https://lounge.plaync.com/feed/71927).
+
+같은 날 07:39 UTC에 읽기 전용 스냅샷을 다시 생성했다. 집계 기간은 2026-12-04~12-31로 동일하며, Search Console 4클릭·29노출, GA4 655세션·573 활성 사용자·3,401 조회다. sitemap은 2027-01-01 01:00 UTC에 제출·다운로드됐고 오류·경고는 0이다. URL 검사 상태는 앞 스냅샷과 동일하므로 새 페이지 색인 효과로 해석할 수 없다.
+
+배포된 `/`, `/saju`, `/calculators/new-year-fortune`, `/calculators/tojeong-bigyeol`의 응답은 모두 HTTP 200이고 세 운세 페이지의 공개 canonical은 `https://www.abacusbox.com` 호스트와 경로에 일치한다. 네 URL은 IndexNow에 제출되어 모두 HTTP 200 접수를 받았다. IndexNow 접수는 Google 색인이나 실제 검색 노출을 뜻하지 않는다.
+
+GA4 기준 기간은 시즌 홈페이지 배너 배포 전까지다. `related_calculator_click` 총 4회는 기존 계산기 상세 페이지에서 발생했고 홈 시즌 배너 효과를 나타내지 않는다. 배너 이후 성과는 다음 날짜가 포함되는 스냅샷부터 별도로 비교한다.
+
 ## 우선순위
 
 1. 다음 Google 크롤링 뒤 `/saju`의 크롤링 후 미색인 판정과 신년운세·토정비결의 미발견 상태가 변했는지 확인

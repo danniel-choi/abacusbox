@@ -73,23 +73,68 @@ test("representative financial calculations preserve expected relationships", ()
   assert.match(result.headline, /25/);
 });
 
-test("Lineage Classic growth result reports model range position, not player percentile", () => {
+test("Lineage Classic growth result uses official discrete distributions, not a linear player percentile", () => {
   const calculator = calculators.find((item) => item.slug === "lineage-classic-lucky-character");
   assert.ok(calculator);
   const result = calculator.calculate({
     ...valuesFor(calculator, "default"),
     characterClass: 1,
     level: 2,
-    con: 10,
-    wis: 9,
-    currentHp: 31,
+    con: 16,
+    wis: 10,
+    currentHp: 30,
     currentMp: 3
   });
 
-  assert.equal(result.rows.find((row) => row.label === "HP 기대 범위 내 위치")?.value, "C급 · 50.0%");
-  assert.equal(result.rows.find((row) => row.label === "MP 기대 범위 내 위치")?.value, "S급 · 100.0%");
+  assert.equal(result.rows.find((row) => row.label === "HP 공식 확률 모형 위치")?.value, "S급 · 99.2%");
+  assert.equal(result.rows.find((row) => row.label === "MP 공식 확률 모형 위치")?.value, "B급 · 83.3%");
+  assert.equal(result.rows.find((row) => row.label === "HP 기대 범위")?.value, "24 ~ 30 HP");
+  assert.equal(result.rows.find((row) => row.label === "HP 등급 컷")?.value, "S 30 · A 29 · B 28 · C 27");
   assert.doesNotMatch(`${result.headline} ${result.subline} ${result.rows.map((row) => row.value).join(" ")}`, /상위 약|상위 5%권/);
-  assert.match(calculator.faqs.find((faq) => faq.question.includes("전체 이용자"))?.answer || "", /실제 확률 분포/);
+  assert.match(calculator.faqs.find((faq) => faq.question.includes("전체 이용자"))?.answer || "", /중간 순위/);
+});
+
+test("Lineage Classic applies current CON and WIS bonus formulas at thresholds", () => {
+  const calculator = calculators.find((item) => item.slug === "lineage-classic-lucky-character");
+  assert.ok(calculator);
+  const calculate = (con: number, wis: number) => calculator.calculate({
+    ...valuesFor(calculator, "default"),
+    characterClass: 3,
+    level: 2,
+    con,
+    wis,
+    currentHp: 12,
+    currentMp: 13
+  });
+
+  const con18 = calculate(18, 10);
+  const con19 = calculate(19, 10);
+  assert.equal(con18.rows.find((row) => row.label === "HP 기대 범위")?.value, "21 ~ 24 HP");
+  assert.equal(con19.rows.find((row) => row.label === "HP 기대 범위")?.value, "22 ~ 25 HP");
+  assert.equal(con19.rows.find((row) => row.label === "MP 기대 범위")?.value, "9 ~ 13 MP");
+});
+
+test("Lineage Classic uses the published HP and MP supports for all four classes", () => {
+  const calculator = calculators.find((item) => item.slug === "lineage-classic-lucky-character");
+  assert.ok(calculator);
+  const expected = [
+    ["19 ~ 24 HP", "3 ~ 5 MP"],
+    ["22 ~ 28 HP", "1 ~ 3 MP"],
+    ["20 ~ 25 HP", "5 ~ 8 MP"],
+    ["15 ~ 18 HP", "8 ~ 12 MP"]
+  ];
+
+  expected.forEach(([hp, mp], characterClass) => {
+    const result = calculator.calculate({
+      ...valuesFor(calculator, "default"),
+      characterClass,
+      level: 2,
+      con: 15,
+      wis: 9
+    });
+    assert.equal(result.rows.find((row) => row.label === "HP 기대 범위")?.value, hp);
+    assert.equal(result.rows.find((row) => row.label === "MP 기대 범위")?.value, mp);
+  });
 });
 
 test("shared input normalization protects calculations from invalid values", () => {
