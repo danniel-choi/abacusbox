@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
-import { interpolate } from "@/lib/i18n";
+import { interpolate, SUPPORTED_LOCALES } from "@/lib/i18n";
 import { calculators } from "@/lib/calculators";
 import {
   CALCULATOR_GROUP_META,
@@ -12,7 +12,6 @@ import {
 } from "@/lib/calculator-directory";
 import { getLatestBlogPosts } from "@/lib/content";
 import { getLocalizedCalculatorPresentation } from "@/lib/calculator-i18n";
-import { legalStandards } from "@/lib/constants";
 import { formatWon } from "@/lib/format";
 import { hubContents, hubOrder } from "@/lib/hub-content";
 import { AdSenseAd } from "@/components/AdSenseAd";
@@ -24,6 +23,8 @@ import { HomeFormulaCalculator } from "@/components/HomeFormulaCalculator";
 import { FavoriteCalculatorsSection } from "@/components/FavoriteCalculatorsSection";
 import { RecentCalculatorsSection } from "@/components/RecentCalculatorsSection";
 import { trackAnalyticsEvent } from "@/lib/analytics";
+import { getFeaturedFortuneYear } from "@/lib/fortune-year";
+import { getMinimumWageDefaultYear, getMinimumWageStandard } from "@/lib/minimum-wage";
 
 const brandRelatedLinks: Array<{ href: string; label: string; eventName?: string }> = [
   { href: "/calculators", label: "계산의정석 계산기 모음" },
@@ -57,6 +58,8 @@ const laborFocusLinks = [
 
 export default function HomePage() {
   const { locale, t } = useLanguage();
+  const minimumWageYear = getMinimumWageDefaultYear();
+  const minimumWageStandard = getMinimumWageStandard(minimumWageYear);
   const featured = getFeaturedCalculators().slice(0, 4);
   const latestBlogPosts = getLatestBlogPosts(3);
   const groups = Object.entries(CALCULATOR_GROUP_META).map(([key]) => ({
@@ -72,7 +75,7 @@ export default function HomePage() {
           <div className="max-w-3xl">
             <p className="home-eyebrow mb-5 inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/10 px-4 py-2 text-xs font-black uppercase tracking-[0.12em] text-brand">
               <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_0_4px_rgba(2,181,133,0.16)]" />
-              {interpolate(t("home.heroBadge"), { year: legalStandards.year, count: calculators.length })}
+              {interpolate(t("home.heroBadge"), { count: calculators.length })}
             </p>
             <h1 className="max-w-3xl text-[clamp(2.35rem,9vw,4.5rem)] font-extrabold leading-[1.08] tracking-[-0.06em] md:text-7xl">
               필요한 계산을<br />
@@ -105,7 +108,7 @@ export default function HomePage() {
             <div className="mt-8 grid gap-3 sm:grid-cols-3">
               <HeroStat label={t("home.calculatorCount")} value={`${calculators.length}${t("directory.countCalculators")}`} />
               <HeroStat label={t("home.groupCount")} value={`${Object.keys(CALCULATOR_GROUP_META).length}${t("directory.countCalculators")}`} />
-              <HeroStat label={t("home.standardYear")} value={`${legalStandards.year}`} />
+              <HeroStat label={t("home.supportedLanguages")} value={`${SUPPORTED_LOCALES.length}`} />
             </div>
           </div>
           <div className="grid gap-4 self-stretch">
@@ -115,9 +118,9 @@ export default function HomePage() {
                 <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-extrabold text-brand">{t("home.live")}</span>
               </div>
               <div className="grid gap-3 sm:grid-cols-3">
-                <Metric label={t("home.metricMinimumWage")} value={formatWon(legalStandards.minimumWage)} compact />
-                <Metric label={t("home.metricMonthlyWage")} value={formatWon(legalStandards.minimumMonthlyWage209h)} compact />
-                <Metric label={t("home.metricHealthInsurance")} value="7.19%" compact />
+                <Metric label={interpolate(t("home.metricMinimumWage"), { year: minimumWageYear })} value={formatWon(minimumWageStandard.hourlyRate)} compact />
+                <Metric label={t("home.metricMonthlyWage")} value={formatWon(minimumWageStandard.monthlyEquivalent209)} compact />
+                <Metric label={t("home.supportedLanguages")} value={`${SUPPORTED_LOCALES.length}`} compact />
               </div>
               <div className="mt-5 grid gap-3 md:grid-cols-2">
                 {featured.map((calculator) => {
@@ -138,6 +141,34 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {locale === "ko" && (
+        <section className="page-shell py-3 md:py-4" aria-labelledby="home-seasonal-fortune-title">
+          <div className="flex flex-col gap-5 rounded-[26px] border border-[#ead7be] bg-gradient-to-r from-[#211a1b] via-[#382624] to-[#4a2e28] p-5 text-white shadow-panel sm:p-6 md:flex-row md:items-center md:justify-between md:p-7">
+            <div className="max-w-2xl">
+              <p className="text-xs font-black tracking-[0.14em] text-[#f2c98e]">{getFeaturedFortuneYear()} NEW YEAR · 무료 운세</p>
+              <h2 id="home-seasonal-fortune-title" className="mt-2 text-xl font-extrabold leading-tight sm:text-2xl">{getFeaturedFortuneYear()}년 운세, 궁금한 흐름부터 살펴보세요</h2>
+              <p className="mt-2 text-sm font-medium leading-6 text-white/75">생년월일과 양력·음력 기준으로 분야별 신년운세나 12개월 토정비결 흐름을 확인할 수 있습니다. 결과는 재미·참고용 콘텐츠입니다.</p>
+            </div>
+            <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+              <Link
+                href="/calculators/new-year-fortune"
+                onClick={() => trackAnalyticsEvent("related_calculator_click", { calculator_slug: "new-year-fortune", source: "homepage_seasonal_fortune" })}
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#e85d3f] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#d64e32] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                신년운세 보기 <span aria-hidden="true" className="ml-2">→</span>
+              </Link>
+              <Link
+                href="/calculators/tojeong-bigyeol"
+                onClick={() => trackAnalyticsEvent("related_calculator_click", { calculator_slug: "tojeong-bigyeol", source: "homepage_seasonal_fortune" })}
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/35 bg-white/5 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                토정비결 보기
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       <FavoriteCalculatorsSection />
       <RecentCalculatorsSection />

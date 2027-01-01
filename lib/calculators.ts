@@ -3,8 +3,9 @@ import Decimal from "decimal.js";
 import { floorToTen, formatPercent, formatWon } from "@/lib/format";
 import { legalStandards } from "@/lib/constants";
 import { getFeaturedFortuneYear } from "@/lib/fortune-year";
+import { getMinimumWageDefaultYear, getMinimumWageStandard } from "@/lib/minimum-wage";
 
-const minimumWageDefaultYear = Number(new Intl.DateTimeFormat("en", { timeZone: "Asia/Seoul", year: "numeric" }).format(new Date())) >= 2027 ? 2027 : 2026;
+const minimumWageDefaultYear = getMinimumWageDefaultYear();
 const defaultFortuneYear = getFeaturedFortuneYear();
 
 export type CalculatorSlug =
@@ -3884,7 +3885,7 @@ export const calculators: CalculatorConfig[] = [
         { label: "2026년 (시급 10,320원)", value: 2026 },
         { label: "2027년 (1월 1일부터 · 시급 10,700원)", value: 2027 }
       ] },
-      { name: "monthlyComparableWage", label: "월 최저임금 산입 대상 임금", type: "number", unit: "원", min: 0, max: 30000000, step: 100000, defaultValue: minimumWageDefaultYear === 2027 ? 2236300 : 2156880 },
+      { name: "monthlyComparableWage", label: "월 최저임금 산입 대상 임금", type: "number", unit: "원", min: 0, max: 30000000, step: 100000, defaultValue: getMinimumWageStandard(minimumWageDefaultYear).monthlyEquivalent209 },
       { name: "weeklyHours", label: "주 소정근로시간", type: "number", unit: "시간", min: 1, max: 40, step: 0.5, defaultValue: 40 },
       { name: "weeklyPaidHolidayHours", label: "주 유급주휴시간", type: "number", unit: "시간", min: 0, max: 8, step: 0.5, defaultValue: 8 },
       {
@@ -3916,7 +3917,7 @@ export const calculators: CalculatorConfig[] = [
     ],
     calculate(values, context) {
       const applicableYear = values.applicableYear === 2027 ? 2027 : 2026;
-      const hourlyMinimum = applicableYear === 2027 ? 10700 : 10320;
+      const hourlyMinimum = getMinimumWageStandard(applicableYear).hourlyRate;
       const weeklyPaidHours = values.weeklyHours + values.weeklyPaidHolidayHours;
       const monthlyPaidHours = d(weeklyPaidHours).mul(209).div(48).toNumber();
       const standardHourlyWage = values.probationDiscount === 1 ? hourlyMinimum * 0.9 : hourlyMinimum;

@@ -35,6 +35,15 @@
 
 2026-12-31 URL 검사 표본을 23개로 늘려 `/saju`, `/calculators/new-year-fortune`, `/calculators/tojeong-bigyeol`을 포함했다. 전체 표본 판정은 색인 1, 크롤링 후 미색인 6, Google 선택 canonical 불일치 3, 미발견 11, 적절한 canonical 대체 2다. `/saju`는 Google이 크롤링했지만 현재 미색인으로 판정했고, robots 허용·fetch 성공·Google/user canonical 일치를 확인했다. 신년운세와 토정비결 URL은 Google에 아직 알려지지 않은 상태다. 이 결과만으로 미색인의 구체 원인을 단정할 수 없다. sitemap 제출은 성공했지만 실제 발견·색인은 후속 크롤링을 기다려야 한다.
 
+## 2027-01-01 최신 스냅샷
+
+`.ai-reports/google-data-2027-01-01.json`의 집계 기간은 2026-12-04~12-31이다.
+
+- Search Console은 클릭 4·노출 29, 페이지 집계는 홈페이지 1행을 반환했다. 사이트맵은 12월 31일 제출·다운로드됐고 오류·경고는 0이다.
+- URL 검사 23개 표본 상태는 색인 1, 크롤링 후 미색인 6, canonical 불일치 3, 미발견 11, 대체 페이지 2로 이전 표본과 같다. `/saju`는 계속 크롤링 후 미색인이고 신년운세·토정비결 개별 URL은 Google 미발견이다.
+- GA4는 세션 656, 활성 사용자 574, 조회 3,401을 기록했다. `/saju`에서 `ad_slot_view` 20회가 집계됐지만 `related_calculator_click`은 집계되지 않았다. 이벤트 카운트는 사용자 수나 전환율이 아니며, 새 홈페이지 배너 배포 전 기간을 기준선으로 삼는다.
+- AdSense 조회는 OAuth 사용자 인증이 없어 미확인이다.
+
 ## 우선순위
 
 1. 다음 Google 크롤링 뒤 `/saju`의 크롤링 후 미색인 판정과 신년운세·토정비결의 미발견 상태가 변했는지 확인

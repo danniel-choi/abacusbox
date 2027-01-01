@@ -3,6 +3,7 @@ import test from "node:test";
 import { calculators, type CalculatorConfig } from "../lib/calculators";
 import { hasCalculatorValueError, normalizeCalculatorValues } from "../lib/calculator-validation";
 import { getFeaturedFortuneYear } from "../lib/fortune-year";
+import { getMinimumWageDefaultYear, getMinimumWageStandard } from "../lib/minimum-wage";
 
 function valuesFor(calculator: CalculatorConfig, mode: "default" | "min" | "max") {
   return Object.fromEntries(calculator.fields.map((field) => {
@@ -142,6 +143,14 @@ test("minimum wage calculator applies the selected year's official rate and 209-
   }
   const partTime = calculator.calculate({ ...defaults, applicableYear: 2027, weeklyHours: 20, weeklyPaidHolidayHours: 4 });
   assert.equal(partTime.rows.find(row => row.label === "월 유급시간")?.value, "104.5시간");
+});
+
+test("minimum wage home standards follow the Korean New Year boundary", () => {
+  assert.equal(getMinimumWageDefaultYear(new Date("2026-12-31T14:59:59.000Z")), 2026);
+  assert.equal(getMinimumWageDefaultYear(new Date("2026-12-31T15:00:00.000Z")), 2027);
+  assert.deepEqual(getMinimumWageStandard(2027), { hourlyRate: 10700, monthlyEquivalent209: 2236300 });
+  const calculator = calculators.find(item => item.slug === "minimum-wage")!;
+  assert.equal(calculator.fields.find(field => field.name === "monthlyComparableWage")?.defaultValue, getMinimumWageStandard(getMinimumWageDefaultYear()).monthlyEquivalent209);
 });
 
 test("new-year fortune tools default to the upcoming year during the autumn search season", () => {
