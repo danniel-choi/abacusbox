@@ -6,7 +6,7 @@ Search Console·GA4 최근 28일(2026-12-04~12-31) 스냅샷을 수집했다. GS
 
 배포 후 `/`, `/saju`, 신년운세, 토정비결 URL이 HTTP 200을 반환했다. 세 운세 페이지 canonical은 공개 www URL과 일치한다. 네 URL을 IndexNow에 제출해 HTTP 200 접수를 받았다. 접수 응답은 색인 생성 완료를 뜻하지 않는다. GA4 데이터 기간은 배너 배포 전이라 홈 시즌 배너 클릭 효과는 아직 비교할 수 없다.
 
-GA4에서 랜딩 세션이 가장 많은 리니지 클래식 축캐 계산기를 NC 공개 확률표의 직업별 HP·MP 분포 합성 방식으로 갱신했다. 현재 CON HP 보너스의 15/16/19 경계, 현재 WIS MP 공식과 직업 계수, 네 직업별 분포, discrete mid-rank 및 분포에 따른 컷을 테스트했다. `npm run test:calculators` 245개, `npm run lint`, `npm run build`(822 정적 경로), `npm run ai:seo-check`(1,068 PASS·0 FAIL)가 통과했다. 수정은 로컬 산출물이며 운영 배포 후 브라우저 확인은 남아 있다.
+GA4에서 랜딩 세션이 가장 많은 리니지 클래식 축캐 계산기를 NC 공개 확률표의 직업별 HP·MP 분포 합성 방식으로 갱신했다. 현재 CON HP 보너스의 15/16/19 경계, 현재 WIS MP 공식과 직업 계수, 네 직업별 분포, discrete mid-rank 및 분포에 따른 컷을 테스트했다. `npm run test:calculators` 245개, `npm run lint`, `npm run build`(822 정적 경로), `npm run ai:seo-check`(1,068 PASS·0 FAIL)가 통과했다. `6fba52e` 품질 게이트·Cloudflare Pages 배포·sitemap 제출도 성공했다. 운영 URL은 HTTP 200이며 공개 HTML에서 NC HP/MP 확률표 링크, CON/WIS 설명, mid-rank 안내가 확인됐다. 실제 입력·계산 결과의 운영 브라우저 상호작용과 배포 후 GA4 이벤트는 미검증이다.
 
 ## 2026-12-31 Google 색인 표본 확장
 

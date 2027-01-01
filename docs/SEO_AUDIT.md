@@ -49,7 +49,7 @@
 - 최근 28일 GA4에서 `/calculators/lineage-classic-lucky-character`가 랜딩 세션 337, 활성 사용자 319, 조회 2,284로 가장 큰 사용 페이지였다. 계산 완료 이벤트 243회는 전체 이벤트 건수이며 이 페이지의 세션 전환율로 해석하지 않는다.
 - NC 개발실 Q&A는 현재 CON을 기준으로 HP를 다시 산정하는 방식과 과거 성장형 스탯과의 차이를 설명한다. 공식 회상의 촛불 확률 공시에는 직업별 HP·MP 확률표와 현재 스탯 보너스식이 연결되어 있다.
 - 계산 로직은 단순 균등 범위와 레벨별 스탯 가산을 제거하고 직업별 공개 HP·MP 확률을 레벨업 횟수만큼 합성한다. CON HP 보너스와 WIS MP 보너스를 현재 스탯 공식으로 계산하며, 각 outcome 분포의 mid-rank와 대응 컷을 산출한다.
-- 결과 설명을 이론 분포 위치로 바꾸고 플레이어 순위로 오해하지 않도록 명시했다. 구현은 로컬 빌드와 자동 회귀 테스트에 반영됐으며, 운영 공개 여부는 별도 배포 기록으로 추적한다.
+- 결과 설명을 이론 분포 위치로 바꾸고 플레이어 순위로 오해하지 않도록 명시했다. `6fba52e` 자동 품질 게이트와 Cloudflare Pages 배포·sitemap 제출이 성공했다. 운영 계산기 URL은 HTTP 200이고 공개 HTML에서 두 공식 확률표 링크, CON/WIS 설명, mid-rank 주의 문구를 확인했다.
 - 출처: [NC 회상의 촛불 HP 확률표](https://probability.plaync.com/lineageclassic/view?probCategoryId=6a98feb6e00849180c97fe70), [NC 회상의 촛불 MP 확률표](https://probability.plaync.com/lineageclassic/view?probCategoryId=6a98febc94508937f3143e2c), [NC 개발실 스탯 시스템 Q&A](https://lounge.plaync.com/feed/71927).
 
 같은 날 07:39 UTC에 읽기 전용 스냅샷을 다시 생성했다. 집계 기간은 2026-12-04~12-31로 동일하며, Search Console 4클릭·29노출, GA4 655세션·573 활성 사용자·3,401 조회다. sitemap은 2027-01-01 01:00 UTC에 제출·다운로드됐고 오류·경고는 0이다. URL 검사 상태는 앞 스냅샷과 동일하므로 새 페이지 색인 효과로 해석할 수 없다.
